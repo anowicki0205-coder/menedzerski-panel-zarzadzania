@@ -31,6 +31,7 @@ W menu bocznym (na komputerze) jest karta **„Otwórz na telefonie”** z kodem
 | **Zadania** | Tabela z wyszukiwaniem i filtrami (okres: bieżące / zaplanowane / historia / wszystkie, faza projektu), grupowaniem (status, osoba, termin, miesiąc), zmianą statusu w wierszu, panelem szczegółów (opis, checklisty, komentarze, historia, powtarzanie) i przyciskiem „Zleć zadanie”. Zadanie cykliczne po zamknięciu samo tworzy kolejne wystąpienie |
 | **Zespół** | Obciążenie każdej osoby, zadania po terminie, powiązane ryzyka, zlecanie zadań |
 | **Harmonogram** | Kalendarz i agenda, spotkania z salą, kolizje sal i osób, rekomendacja uczestników z uzasadnieniem, ustalenia zamieniane w zadania |
+| **Kadry i urlopy** | Fikcyjne dane kadrowe: saldo urlopu (przysługuje, wykorzystano, zaplanowano, oczekuje), wniosek urlopowy z wyliczaniem dni roboczych i kontrolą salda, tryb pracy (biuro, zdalnie, teren) ze schematem tygodnia, wyjątkami dla dni i polityką minimum 2 dni w biurze, wynagrodzenie (skład, netto orientacyjnie, widełki, benefity, paski wypłat do pobrania), umowa, dokumenty, cele i budżet szkoleniowy. Szef dodatkowo: wnioski do zatwierdzenia (z konfliktami terminów), kalendarz nieobecności zespołu, tabela kadrowa i koszty płac |
 | **Dashboardy** | Kreator dashboardów: pięć gotowych szablonów (Przegląd Szefa, Zespół i obciążenie, Finanse projektu, Klienci i raporty, Kalendarz i spotkania) i własne zestawienia z 12 rodzajów widżetów (kafelki KPI, mierniki, słupki w czasie i w stosie, linie i obszary, rankingi, pierścienie, mapa proporcji, kalendarz cieplny, radar zespołu, obciążenie osób, macierz ryzyk, postęp zleceń). Filtry zakresu i osoby, 3 walidowane palety kolorów, edycja układu (przeciąganie i strzałki), podgląd na żywo w kreatorze, widok tabelaryczny każdego widżetu, tryb prezentacji. Osoba z zespołu widzi te same dashboardy z własnymi danymi |
 | **Historia i plan** | Oś roku od stycznia 2026 do lutego 2027 z fazami i kamieniami milowymi, aktywność miesiąc po miesiącu (zadania, spotkania, wydatki, część zaplanowana kreskowana), trend wskaźników i lista zaplanowanych zadań z oznaczeniem cykliczności; klik w fazę pokazuje jej zadania |
 | **Ryzyka, Budżet, Karta wyników, Raport statusowy, PESTEL i SWOT, Plan działań, Karta projektu** | Moduły z dokumentu zespołu; wskaźniki, ocena ryzyka i macierz 5×5 przeliczają się na żywo |
@@ -42,6 +43,15 @@ Przycisk z buźką w prawym dolnym rogu (na telefonie po lewej) otwiera czat z a
 - **Pytania o dane:** „co jest po terminie?”, „zadania Tomasza”, „co mam jutro?”, „kiedy następny przegląd tygodniowy?”, „jak idzie projekt?”, „ile wydaliśmy?”, „kto jest najbardziej obciążony?”, „co czeka na moją decyzję?”, „wskaźniki”, „moje ryzyka”, nazwa klienta lub zadania.
 - **Działania:** „dodaj zadanie: przygotować raport do piątku dla Ewy”, „zaplanuj spotkanie: przegląd ryzyk jutro o 14:30 z Natalią”, „zatwierdź Auchan” (z potwierdzeniem; odrzucenie wymaga uzasadnienia), „zbuduj dashboard finansowy”, „otwórz budżet”. Osoba z zespołu dodaje zadania tylko sobie, a decyzje, budżet i obciążenie zespołu zostają po stronie Szefa.
 - **Pytania spoza poleceń** trafiają do Claude, gdy panel działa jako artefakt z włączoną funkcją „sample” (przy pierwszym pytaniu pojawia się prośba o zgodę). Odpowiedź opiera się na danych dostępnych rozmówcy; bez tej funkcji Szefunio podpowiada, o co można zapytać.
+
+## Kadry i urlopy (dane fikcyjne)
+
+Zakładka **Kadry i urlopy** w menu bocznym (grupa „Kadry”) zawiera wymyślone dane kadrowe sześciu osób (Szef i pięć osób zespołu): staż, umowa, saldo urlopu, historia wniosków, tryb pracy, wynagrodzenie i paski wypłat. Dane tworzą się przy pierwszym wejściu i zapisują razem z resztą panelu.
+
+- **Osoba z zespołu** widzi tylko swoje dane: przegląd (saldo urlopu w pierścieniu, najbliższe nieobecności, mój tydzień, kto gdzie pracuje bez rodzaju nieobecności), urlopy (nowy wniosek z podglądem liczby dni i salda, anulowanie), tryb pracy (schemat tygodnia i zmiana pojedynczych dni), wynagrodzenie (skład, widełki, benefity, pobranie paska), umowę i rozwój.
+- **Szef** dostaje ekran zespołu: wnioski do zatwierdzenia (z informacją o saldzie, nieobecnościach innych osób, spotkaniach i terminach zadań w tym czasie; odrzucenie wymaga uzasadnienia), oś nieobecności na 6 tygodni, tabelę kadrową z kartami osób (dane poufne) i koszty płac. Własne wnioski Szefa zatwierdzają się od razu. Liczba wniosków czekających pojawia się na menu, w „Do decyzji” i w kalendarzu (nieobecności zespołu, a u osoby z zespołu tylko jej własne).
+- **Szefunio** zna kadry: „ile mam urlopu?”, „chcę urlop od 21 do 22 grudnia”, „kto dziś w biurze?”, „kiedy mam wypłatę?”, „jakie wnioski urlopowe czekają?”. Wynagrodzenia i salda innych osób zna tylko dla Szefa.
+- Wyliczenia składek i podatku są uproszczone i tylko poglądowe. Wszystkie dane są wymyślone.
 
 ## Rekomendacja uczestników spotkania
 
@@ -91,6 +101,8 @@ js/dash-charts.js Dashboardy: wykresy SVG/HTML i widok tabelaryczny
 js/dash.js        Dashboardy: widok, kreator widżetów, szablony, prezentacja
 js/szefunio.js    Szefunio: czat z asystentem
 js/qr.js          generator kodu QR i karta „Otwórz na telefonie”
+js/hr-data.js     Kadry: dane fikcyjne, saldo urlopu, wynagrodzenie
+js/hr.js          Kadry i urlopy: widok osoby i zespołu
 js/analysis.js    ryzyka, PESTEL, SWOT, karta wyników, raport, plan, budżet
 js/app.js         start, menu boczne, nawigacja
 tools/build.py    buduje dist/panel.html i dist/artifact.html

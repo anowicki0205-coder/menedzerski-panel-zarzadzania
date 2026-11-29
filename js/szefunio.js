@@ -63,6 +63,13 @@ const SZ_RULES = [
   /* działania */
   { re: /\b(dodaj|utworz|stworz|zleć|zlec|wpisz)\b.*\bzadani\w*/, run: (q, raw) => szCreateTask(q, raw) },
   { re: /\b(zaplanuj|umow|ustaw|dodaj|zorganizuj)\b.*\bspotkani\w*/, run: (q, raw) => szCreateMeeting(q, raw) },
+
+  /* kadry i urlopy */
+  { re: /\bwnios\w*\b.*\b(urlop\w*|do zatwierdzenia|czeka\w*)|\b(urlop\w*)\b.*\b(do zatwierdzenia|czeka\w*)/, run: () => szLeavePending() },
+  { re: /\b(chce|chcialbym|chcialabym|wez|biore|zloz|zlozyc|wyslij|zaplanuj|dodaj|wnioskuj|poprosze|potrzebuje|zamow)\b.*\b(urlop\w*|wolne|dzien wolny|l4|zwolnienie|chorobow\w*)\b/, run: (q) => szLeaveRequest(q) },
+  { re: /\b(ile|saldo|stan|ostalo|zostalo|mam)\b.*\b(urlop\w*|dni wolnych)\b|\b(urlop\w*)\b.*\b(ile|saldo|zostalo)\b/, run: (q) => szLeaveBalance(q) },
+  { re: /\b(kto)\b.*\b(biur\w*|zdaln\w*|nieobecn\w*|urlop\w*|pracuje|w pracy|w terenie)\b/, run: (q) => szPresence(q) },
+  { re: /\b(wynagrodz\w*|pensj\w*|zarabi\w*|wyplat\w*|pasek\w*|premi\w*|ile dostaje)\b/, run: (q) => szPay(q) },
   { re: /\b(zatwierdz|odrzuc|zgadzam sie na)\b/, run: (q, raw) => szDecide(q, raw) },
   { re: /\b(zbuduj|zrob|stworz|utworz|przygotuj|wygeneruj)\b.*\b(dashboard\w*|dashbord\w*|pulpit\w*)\b/, run: (q) => szBuildDash(q) },
   { re: /^(otworz|przejdz|idz|pokaz mi|pokaz|wroc do|wejdz)\b/, run: (q) => szNav(q) },
@@ -155,6 +162,45 @@ function szKpi() {
   if (!isBoss()) return reply('Karta wyników jest dostępna dla Szefa. Twoje zestawienie znajdziesz w „Moim dashboardzie”.', { actions: [szGo('Mój dashboard', 'dashboards')] });
   const rows = ((S.meta.scorecard || {}).rows || []).map((k) => ({ k, e: kpiEval(k) })).filter((x) => x.e.cur !== null);
   return reply(`Wskaźniki projektu:<ul class="sz-list plain">${rows.map(({ k, e }) => `<li>${e.st === 'ok' ? '✅' : '⚠️'} ${esc(k.name.replace(/\s*\(.*\)$/, ''))}: <b>${esc(String(e.cur))}${esc(k.unit === '/5' ? '/5' : k.unit ? ' ' + k.unit : '')}</b> <small>(cel ${k.mode === 'atmost' ? '≤' : '≥'} ${esc(String(k.target))})</small></li>`).join('')}</ul>`, { actions: [szGo('Karta wyników', 'scorecard')] });
+}
+
+/* ---------- kadry i urlopy ---------- */
+function szRange(q) {
+  const MON = '(stycz|lut|marc|kwiet|maj|czerw|lip|sierp|wrzes|pazdz|listop|grud)'; let m;
+  if ((m = q.match(new RegExp(`\\b(\\d{1,2})\\s*(?:-|do)\\s*(\\d{1,2})\\s+${MON}\\w*`)))) { const a = szWhen(`${m[1]} ${m[3]}`), b = szWhen(`${m[2]} ${m[3]}`); if (a && b) return [a.from, b.from]; }
+  if ((m = q.match(/\b(\d{1,2})\s*(?:-|do)\s*(\d{1,2})\.(\d{1,2})\b/))) { const a = szWhen(`${m[1]}.${m[3]}`), b = szWhen(`${m[2]}.${m[3]}`); if (a && b) return [a.from, b.from]; }
+  const parts = q.split(/\s+(?:do|-)\s+/); if (parts.length >= 2) { const a = szWhen(parts[0]), b = szWhen(parts[parts.length - 1]); if (a && b && a.exact && b.exact) return [a.from, b.from]; }
+  const one = szWhen(q); if (one && one.exact) return [one.from, one.from]; if (one && /tydzien/.test(q)) return [one.from, addDays(one.from, 4)];
+  return null;
+}
+function szLeaveBalance(q) {
+  ensureHr(); const ppl = szPeople(q).filter((id) => id !== 'boss'); let who = ui.me; if (ppl.length) { if (!isBoss() && ppl[0] !== ui.me) return reply('Saldo urlopu innych osób widzi Szef. Twoje saldo pokażę po pytaniu „ile mam urlopu?”.'); who = ppl[0]; }
+  const b = hrBalance(who); const you = who === ui.me;
+  return reply(`${you ? 'Masz' : esc(hrFirst(who)) + ' ma'} jeszcze <b>${b.left}</b> ${plural(b.left, 'dzień', 'dni', 'dni')} urlopu z ${b.total} w ${todayStr().slice(0, 4)} (w tym zaległy ${b.carried}). Wykorzystano ${b.used}, zaplanowano ${b.planned}${b.pending ? `, a ${b.pending} ${plural(b.pending, 'dzień czeka', 'dni czeka', 'dni czeka')} na decyzję` : ''}. Urlop na żądanie: ${b.demand} z ${b.demandLimit}. ${bar(((b.used + b.planned) / b.total) * 100)}`, { actions: [szGo(you ? 'Złóż wniosek' : 'Karta kadrowa', 'hr'), szAsk('Kto dziś w biurze?')] });
+}
+function szLeaveRequest(q) {
+  ensureHr(); const rg = szRange(q); const type = /\b(l4|chorob\w*|zwolnienie)\b/.test(q) ? 'sick' : /\bna zadanie\b/.test(q) ? 'demand' : /\bopiek\w*/.test(q) ? 'care' : 'vac';
+  if (!rg) return reply('Podaj termin, np. <i>chcę urlop od 21 do 22 grudnia</i> albo <i>wniosek o urlop w piątek</i>.');
+  const r = hrSubmitLeave(ui.me, { type, from: rg[0], to: rg[1], note: 'Wniosek złożony przez Szefunia', deputy: '' });
+  if (!r.ok) return reply(`Nie mogę złożyć wniosku: ${esc(r.err)}`, { actions: [szGo('Otwórz Kadry', 'hr')] });
+  return reply(`Wniosek złożony! 🏖️ <b>${esc(LEAVE_TYPES[type].label)}</b><br><small>${esc(hrFmtRange(rg[0], rg[1]))} · ${r.req.days} ${plural(r.req.days, 'dzień roboczy', 'dni robocze', 'dni roboczych')} · ${r.req.status === 'approved' ? 'zatwierdzony od razu (jesteś Szefem)' : 'czeka na decyzję Szefa'}</small>${r.conflicts && r.conflicts.length ? `<br><small class="sz-warn">W tym czasie nieobecni będą też: ${esc(r.conflicts.join(', '))}.</small>` : ''}`, { actions: [szGo('Otwórz Kadry', 'hr')] });
+}
+function szLeavePending() {
+  if (!isBoss()) { ensureHr(); const mine = hrReqsOf(ui.me).filter((r) => r.status === 'pending'); return reply(mine.length ? `Czeka na decyzję Szefa <b>${mine.length}</b> ${plural(mine.length, 'Twój wniosek', 'Twoje wnioski', 'Twoich wniosków')}: ${mine.map((r) => esc(hrFmtRange(r.from, r.to))).join('; ')}.` : 'Nie masz wniosków oczekujących na decyzję.', { actions: [szGo('Otwórz Kadry', 'hr')] }); }
+  ensureHr(); const p = hrPendingAll(); if (!p.length) return reply('Brak wniosków urlopowych do zatwierdzenia.');
+  return reply(`Do zatwierdzenia: <b>${p.length}</b> ${plural(p.length, 'wniosek urlopowy', 'wnioski urlopowe', 'wniosków urlopowych')}.<ul class="sz-list plain">${p.map((r) => `<li><b>${esc(hrFirst(r.who))}</b>: ${esc(hrFmtRange(r.from, r.to))} (${r.days} ${plural(r.days, 'dzień', 'dni', 'dni')}), po zatwierdzeniu zostanie ${hrBalance(r.who).leftAfterPending}</li>`).join('')}</ul>`, { actions: [szGo('Zatwierdź w Kadrach', 'hr')] });
+}
+function szPresence(q) {
+  ensureHr(); let w = szWhen(q); let d = w && w.exact ? w.from : todayStr(); while (!isWorkday(d)) d = addDays(d, 1);
+  const g = { office: [], remote: [], field: [], off: [] }; hrIds().forEach((id) => { const s = hrStatusOn(id, d); if (s === 'office' || s === 'remote' || s === 'field') g[s].push(hrFirst(id)); else if (s === 'off' || s === 'sick') g.off.push(hrFirst(id)); });
+  const line = (k, lbl) => (g[k].length ? `<li><b>${lbl}:</b> ${esc(g[k].join(', '))}</li>` : '');
+  return reply(`${esc(fmtDow(d))}, ${esc(fmtShort(d))}:<ul class="sz-list plain">${line('office', 'W biurze')}${line('remote', 'Zdalnie')}${line('field', 'W terenie')}${line('off', 'Nieobecni')}</ul>`, { actions: [szGo('Kadry i urlopy', 'hr')] });
+}
+function szPay(q) {
+  ensureHr(); const ppl = szPeople(q).filter((id) => id !== 'boss'); let who = ui.me; if (ppl.length) { if (!isBoss() && ppl[0] !== ui.me) return reply('Dane o wynagrodzeniach innych osób są poufne i widzi je tylko Szef.'); who = ppl[0]; }
+  const s = hrPayslips(who)[0]; const p = hrP(who); const you = who === ui.me;
+  if (!s) return reply('Nie ma jeszcze listy płac do pokazania.');
+  return reply(`${you ? 'Twoja' : 'Wypłata ' + esc(hrFirst(who)) + ':'} ostatnia wypłata (${esc(monthTitle(s.ym))}, ${esc(fmtShort(s.paid))}): brutto <b>${esc(zl(s.gross))}</b>, netto <b>${esc(zl(s.net))}</b>${s.bonus ? ` (w tym premia kwartalna ${esc(zl(s.bonus))})` : ''}. Następna wypłata: <b>${esc(fmtShort(hrNextPay()))}</b>. Premia roczna (cel): ${p.bonusPct}%. <small>Dane fikcyjne.</small>`, { actions: [szGo('Wynagrodzenie', 'hr-pay')] });
 }
 
 /* ---------- działania ---------- */
@@ -291,7 +337,8 @@ A['sz-ask'] = (el) => { if (!sz.open) { sz.open = true; szRender(); } szSend(el.
 A['sz-clear'] = () => { if (sz.ctl) sz.ctl.abort(); try { lsSet(SZ_KEY(), '[]'); } catch (e) { /* */ } sz.msgs = []; sz.busy = false; sz.pending = null; szLoad(); szSave(); szRender(); };
 A['sz-go'] = (el) => {
   const v = el.dataset.v; if (v === 'tasks-overdue') { Object.assign(ui.tf, { q: '', status: '', member: '', due: 'overdue', label: '', phase: '', period: 'now', group: 'status' }); setView('tasks'); }
-  else { if (v === 'tasks') Object.assign(ui.tf, { q: '', status: '', member: isBoss() ? '' : '', due: '', label: '', phase: '', period: 'now', group: 'status' }); setView(v); }
+  else if (v === 'hr-pay') { ui.hrTab = 'pay'; ui.hrWho = isBoss() ? 'boss' : ''; setView('hr'); }
+  else { if (v === 'hr') { ui.hrTab = 'overview'; } if (v === 'tasks') Object.assign(ui.tf, { q: '', status: '', member: isBoss() ? '' : '', due: '', label: '', phase: '', period: 'now', group: 'status' }); setView(v); }
   if (isNarrow()) { sz.open = false; szRender(); }
 };
 A['sz-open-card'] = (el) => { openCard(el.dataset.id); };

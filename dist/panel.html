@@ -766,6 +766,45 @@ body.previewing #szef-root { display: none !important; } body.previewing .sb-qr 
 
 body.previewing [data-act="new-task"], body.previewing [data-act="meeting-new"], body.previewing #fab-root { display: none !important; }
 
+/* ---------- kadry i urlopy ---------- */
+.hr { display: flex; flex-direction: column; gap: 14px; }
+.hr-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: 20px; background: linear-gradient(135deg, #f6edff, #fdf0f8); border: 1px solid var(--line); } .hr-av .av { width: 52px; height: 52px; font-size: 18px; } .av.md { width: 40px; height: 40px; font-size: 14px; }
+.hr-hn h2 { font: 700 22px var(--font-d); margin: 0; display: flex; align-items: center; gap: 8px; } .hr-hn p { margin: 2px 0 0; color: var(--ink-2); font-size: 13.5px; } .hr-conf { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #7a5200; background: #fff1cc; padding: 5px 11px; border-radius: 99px; } .hr-conf svg { width: 14px; height: 14px; }
+.hr-tabs { display: flex; gap: 6px; flex-wrap: wrap; } .hr-tab { display: inline-flex; align-items: center; gap: 7px; padding: 9px 15px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: 13.5px; transition: all .15s; } .hr-tab svg { width: 16px; height: 16px; } .hr-tab:hover { border-color: var(--accent-line); color: var(--ink); } .hr-tab.on { background: var(--accent-grad); color: #fff; border-color: transparent; box-shadow: 0 10px 22px -12px var(--accent); }
+.tile-v.sm { font-size: 22px; } .tile-v .of { font-size: 16px; color: var(--ink-3); font-weight: 600; } .tile.acc { border-color: var(--accent-line); background: var(--accent-soft); }
+.hr-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--c) 16%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent); white-space: nowrap; } .hr-chip svg { width: 13px; height: 13px; color: var(--c); }
+.hr-bal { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; } .hr-ring { position: relative; width: 168px; height: 168px; flex: none; } .hr-ring svg { width: 100%; height: 100%; } .hr-ringc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; } .hr-ringc b { font: 700 38px var(--font-d); line-height: 1; } .hr-ringc span { font-size: 12px; color: var(--ink-3); }
+.hr-leg { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 8px; } .hr-leg li { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 8px; align-items: center; font-size: 13px; } .hr-leg i { width: 12px; height: 12px; border-radius: 4px; } .hr-leg b { font-weight: 700; } .hr-leg small { color: var(--ink-3); } .hr-leg li.sum { grid-template-columns: 1fr auto; border-top: 1px solid var(--line); padding-top: 8px; font-weight: 600; } .hr-leg b.bad { color: var(--bad); }
+.hr-up, .hr-uplist, .hr-pres, .hr-ben, .hr-docs, .hr-train, .hr-goals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.hr-up li { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: center; } .hr-up b, .hr-train b { display: block; font-size: 13.5px; } .hr-up small, .hr-train small { color: var(--ink-3); font-size: 12px; } .hr-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; flex: none; }
+.hr-week { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .hr-wd { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); } .hr-wd.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); } .hr-wd small { color: var(--ink-3); font-weight: 600; }
+.hr-dnav { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.hr-pres li { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; } .hr-pn b { display: block; font-size: 13px; } .hr-pn small { color: var(--ink-3); font-size: 11.5px; }
+.hr-form { display: flex; flex-direction: column; gap: 10px; } .hr-col { display: flex; flex-direction: column; gap: 14px; }
+.hr-calc { display: flex; gap: 8px; align-items: flex-start; padding: 9px 12px; border-radius: 12px; background: var(--surface-2); font-size: 13px; } .hr-calc svg { width: 16px; height: 16px; flex: none; margin-top: 1px; } .hr-calc.ok { background: #e6f7e9; color: #0b5a1b; } .hr-calc.bad { background: #fde6e6; color: #a61d1e; }
+.hr-tbl td.num, .hr-mini td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .hr-mini { width: 100%; } .hr-mini td { padding: 7px 4px; border-bottom: 1px solid var(--line-2, #f0eaf8); } .hr-mini tr.sum td { font-weight: 700; border-top: 2px solid var(--accent-line); }
+.hr-pat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .hr-pat select { width: 100%; padding: 6px 4px; font-size: 12.5px; } .hr-key { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; }
+.hr-cal { display: flex; flex-direction: column; gap: 6px; } .hr-cal-h, .hr-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 64px; gap: 6px; } .hr-cal-h span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); text-align: left; padding-left: 4px; }
+.hr-cell { position: relative; min-height: 64px; padding: 7px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; } .hr-cell small { font-weight: 700; color: var(--ink-2); } .hr-cell.out { opacity: .35; } .hr-cell.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); } .hr-cell.edit { cursor: pointer; } .hr-cell.edit:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+.hr-cell.m-hol { background: repeating-linear-gradient(135deg, #f1edfb 0 6px, #fff 6px 12px); } .hr-pin { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.hr-wk { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; font-size: 11px; } .hr-wk svg { width: 14px; height: 14px; } .hr-wk b { font-size: 16px; } .hr-wk.ok { background: #e6f7e9; color: #0b5a1b; } .hr-wk.warn { background: #fff1cc; color: #7a5200; }
+.hr-band { position: relative; height: 10px; border-radius: 99px; background: var(--meter-bg); margin: 14px 0 6px; } .hr-band span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--accent-grad); } .hr-band i { position: absolute; top: -4px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); z-index: 1; } .hr-band-l { display: flex; justify-content: space-between; color: var(--ink-3); }
+.hr-ben li, .hr-docs li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; } .hr-ben svg { width: 15px; height: 15px; color: var(--ok); } .hr-docs li { justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line-2, #f0eaf8); }
+.hr-bars { display: flex; align-items: flex-end; gap: 6px; height: 90px; margin-bottom: 12px; } .hr-bar { flex: 1; max-width: 34px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; } .hr-bar i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--accent); } .hr-bar small { font-size: 10px; color: var(--ink-3); }
+.hr-rate { display: flex; align-items: baseline; gap: 6px; margin-bottom: 8px; } .hr-rate b { font: 700 40px var(--font-d); } .hr-rate span { color: var(--ink-3); } .hr-rate small { display: block; font-size: 12px; } .hr-goals li { display: grid; grid-template-columns: 1fr 90px 36px; gap: 10px; align-items: center; font-size: 13px; } .hr-goals small { color: var(--ink-3); text-align: right; }
+.hr-budget { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; } .hr-budget b { font: 700 24px var(--font-d); } .hr-budget span { color: var(--ink-3); font-size: 13px; } .hr-train { margin-top: 12px; } .hr-train li { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.hr-reqs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; } .hr-req { padding: 14px; border-radius: 16px; border: 1px solid var(--accent-line); background: linear-gradient(135deg, #fbf6ff, #fff); }
+.hr-req-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .hr-req-h > div { flex: 1; min-width: 0; } .hr-req-h b { display: block; } .hr-req-h small { color: var(--ink-3); } .hr-note { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+.hr-facts { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; } .hr-facts li { display: flex; align-items: flex-start; gap: 7px; } .hr-facts svg { width: 14px; height: 14px; flex: none; margin-top: 2px; color: var(--accent); } .hr-facts li.warn { color: #7a5200; } .hr-facts li.warn svg { color: #b07a00; }
+.hr-dn { flex: 1; min-width: 200px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); font: inherit; font-size: 13px; }
+.hr-gantt { display: grid; gap: 4px; overflow-x: auto; padding-bottom: 4px; } .hr-gh, .hr-gr { display: grid; grid-template-columns: 74px repeat(var(--n), minmax(14px, 1fr)); gap: 2px; align-items: center; min-width: 640px; } .hr-gr span b { font-size: 12.5px; } .hr-gh i, .hr-gr i { display: block; height: 20px; border-radius: 4px; background: #f6f2fd; position: relative; } .hr-gh i { background: none; height: 26px; font-style: normal; } .hr-gh b { font-size: 11px; display: block; line-height: 1; } .hr-gh small { font-size: 9px; color: var(--ink-3); }
+.hr-gr i.we, .hr-gr i.hol { background: #e5ddf5; } .hr-gr i.off { background: #ee7fac; } .hr-gr i.sick { background: #dc3c3d; } .hr-gr i.pend { background: repeating-linear-gradient(135deg, #f2a600 0 3px, #fff 3px 6px); } .hr-gh i.today::after, .hr-gr i.today { box-shadow: inset 0 0 0 1.5px var(--accent); } .hr-gh i.today { color: var(--accent); }
+.hr-uplist { margin-top: 12px; flex-direction: row; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; } .hr-uplist li { display: flex; align-items: center; } .hr-uplist small { color: var(--ink-3); margin-left: 6px; }
+.hr-pay { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; } .hr-pay li { display: grid; grid-template-columns: 64px 1fr 110px; gap: 10px; align-items: center; font-size: 13px; } .hr-pay b { text-align: right; font-variant-numeric: tabular-nums; } .hr-pbar { height: 10px; border-radius: 99px; background: var(--meter-bg); overflow: hidden; } .hr-pbar i { display: block; height: 100%; border-radius: 99px; background: var(--accent-grad); } .hr-total { margin: 12px 0 0; color: var(--ink-2); font-size: 13px; }
+@media (max-width: 760px) { .hr-head { padding: 12px; } .hr-hn h2 { font-size: 19px; } .hr-conf { margin-left: 0; } .hr-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .hr-tab { flex: none; padding: 8px 12px; } .hr-bal { gap: 12px; } .hr-ring { margin: 0 auto; } .hr-week { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } .hr-wd { padding: 6px; } .hr-wd .hr-chip { padding: 3px 5px; } .hr-wd .hr-chip svg + * { } .hr-cal-h, .hr-row { grid-template-columns: repeat(5, minmax(0, 1fr)) 44px; gap: 4px; } .hr-cell { min-height: 54px; padding: 5px; } .hr-cell .hr-chip { padding: 2px 4px; font-size: 0; gap: 0; } .hr-cell .hr-chip svg { width: 15px; height: 15px; } .hr-pat { grid-template-columns: repeat(5, minmax(0, 1fr)); } .hr-pat .hr-chip { font-size: 0; gap: 0; } .hr-pay li { grid-template-columns: 52px 1fr 92px; } .hr-goals li { grid-template-columns: 1fr 60px 32px; } }
+
+.ev-abs { display: flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 7px; font-size: 11px; font-weight: 600; background: #fdeaf3; color: #9d2a64; border: 1px solid #f6c9de; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .ev-abs svg { width: 12px; height: 12px; flex: none; } .dot-a { background: #ee7fac; } .ag-abs { background: #fdeaf3; cursor: default; } .ag-abs .ag-time svg { width: 18px; height: 18px; color: #c2308e; }
+
 </style>
 </head>
 <body>
@@ -929,6 +968,8 @@ const ICONS = {
   maximize: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>',
   play: '<path d="M7 4v16l13-8z"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  badge: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 17c.6-2 2-3 3.5-3s2.9 1 3.5 3M15 9h3M15 12.5h3"/>',
   lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   door: '<path d="M4 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M2 21h20"/><path d="M12 12h.01"/>',
   repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
@@ -2770,7 +2811,7 @@ A['dc-resolve'] = (el) => {
 
 const ROOMS = ['Sala A', 'Sala B', 'Online', 'Gabinet szefa', 'Inne miejsce'];
 const BOOKABLE = ['Sala A', 'Sala B'];
-const plShow = { meet: true, cards: true };
+const plShow = { meet: true, cards: true , abs: true };
 const isNarrow = () => window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
 const plMode = () => (ui.plannerMode === 'month' && isNarrow() && !ui.plModeTouched ? 'agenda' : ui.plannerMode);
 
@@ -2839,6 +2880,7 @@ function renderPlannerView() {
     <div class="seg" role="group" aria-label="Widok"><button class="${plMode() === 'month' ? 'on' : ''}" data-act="pl-mode" data-m="month" aria-pressed="${plMode() === 'month'}">Miesiąc</button><button class="${plMode() === 'agenda' ? 'on' : ''}" data-act="pl-mode" data-m="agenda" aria-pressed="${plMode() === 'agenda'}">Lista</button></div>
     <label class="chk sm"><input type="checkbox" data-chg="pl-show" data-k="meet" ${plShow.meet ? 'checked' : ''}><span>Spotkania</span></label>
     <label class="chk sm"><input type="checkbox" data-chg="pl-show" data-k="cards" ${plShow.cards ? 'checked' : ''}><span>Terminy kart</span></label>
+    <label class="chk sm"><input type="checkbox" data-chg="pl-show" data-k="abs" ${plShow.abs ? 'checked' : ''}><span>Nieobecności</span></label>
     <span class="grow"></span>${btn('meeting-new', `${ico('plus')} Nowe spotkanie`, 'primary')}</div>`;
   const body = plMode() === 'agenda' ? plannerAgenda() : plannerMonth(ym);
   return `<div class="sheet">${head}<div class="pl-grid"><div class="pl-main">${body}</div><aside class="pl-side">${roomsPanel()}${upcomingPanel()}</aside></div></div>`;
@@ -2847,9 +2889,11 @@ function dayItems(day) {
   const items = [];
   if (plShow.meet) for (const m of scopeMeetings(meetingsSorted())) if (m.date === day) items.push({ k: 'm', t: m.start, m });
   if (plShow.cards) for (const c of scopeCards(allActiveCards())) if (c.due === day) items.push({ k: 'c', t: '99:99', c });
+  if (plShow.abs && typeof hrAbsentOn === 'function' && S.meta.hr) { const ab = isBoss() ? hrAbsentOn(day) : hrAbsentOn(day).filter((id) => id === ui.me); if (ab.length) items.push({ k: 'a', t: '00:00', ab }); }
   return sortBy(items, (x) => x.t);
 }
 function itemChip(it) {
+  if (it.k === 'a') { const nm = it.ab.map(hrFirst).join(', '); return `<span class="ev ev-abs" title="${isBoss() ? 'Nieobecni: ' : 'Twoja nieobecność: '}${esc(nm)}">${ico('sun')} ${isBoss() ? 'Nieobecni: ' + esc(nm) : 'Nieobecność'}</span>`; }
   if (it.k === 'm') return `<button class="ev ev-meet ${it.m.status === 'done' ? 'is-done' : ''}" data-act="open-meeting" data-id="${it.m.id}" title="${esc(it.m.title)} · ${it.m.start}–${it.m.end} · ${esc(it.m.room)}"><i>${it.m.start}</i> ${it.m.series ? '↻ ' : ''}${esc(it.m.title)}</button>`;
   const ds = dueState(it.c);
   return `<button class="ev ev-card due-${ds}" data-act="open-card" data-card="${it.c.id}" title="Termin karty: ${esc(it.c.title)}">${ico('clock')} ${it.c.series ? '↻ ' : ''}${esc(it.c.title)}</button>`;
@@ -2861,7 +2905,7 @@ function plannerMonth(ym) {
     const shown = items.slice(0, 3);
     return `<div class="day ${inMonth ? '' : 'out'} ${d === today ? 'today' : ''} ${dowIdx(d) >= 5 ? 'wkd' : ''}" data-act="pl-day" data-date="${d}">
       <span class="dn">${dt.getDate() === 1 ? `${dt.getDate()} ${MON_SHORT[dt.getMonth()]}` : dt.getDate()}</span>
-      <span class="dots" aria-hidden="true">${items.slice(0, 4).map((it) => (it.k === 'm' ? '<i class="dot-m"></i>' : `<i class="dot-c due-${dueState(it.c)}"></i>`)).join('')}</span>
+      <span class="dots" aria-hidden="true">${items.slice(0, 4).map((it) => (it.k === 'a' ? '<i class="dot-a"></i>' : it.k === 'm' ? '<i class="dot-m"></i>' : `<i class="dot-c due-${dueState(it.c)}"></i>`)).join('')}</span>
       <div class="evs">${shown.map(itemChip).join('')}${items.length > 3 ? `<button class="more" data-act="pl-more" data-date="${d}">+${items.length - 3} więcej</button>` : ''}</div></div>`;
   }).join('');
   return `<div class="cal-scroll"><div class="cal"><div class="cal-dow">${DOW.map((d) => `<span>${d}</span>`).join('')}</div><div class="cal-days">${cells}</div></div></div>
@@ -2873,7 +2917,7 @@ function plannerAgenda() {
   const start = monthKey(todayStr()) === ui.calMonth ? todayStr() : from;
   for (let i = 0; i < 62; i++) { const d = addDays(start, i); if (dayItems(d).length) dates.push(d); }
   if (!dates.length) return '<div class="empty-note">Brak spotkań i terminów w tym okresie. Dodaj spotkanie przyciskiem „Nowe spotkanie”.</div>';
-  return `<div class="agenda">${dates.map((d) => `<section><h3>${fmtDow(d)}, ${fmtLong(d)}${d === todayStr() ? ' <span class="tag tag-acc">dziś</span>' : ''}</h3>${dayItems(d).map((it) => it.k === 'm'
+  return `<div class="agenda">${dates.map((d) => `<section><h3>${fmtDow(d)}, ${fmtLong(d)}${d === todayStr() ? ' <span class="tag tag-acc">dziś</span>' : ''}</h3>${dayItems(d).map((it) => it.k === 'a' ? `<div class="ag-row ag-abs"><span class="ag-time">${ico('sun')}</span><span class="ag-t"><b>${isBoss() ? 'Nieobecni: ' + esc(it.ab.map(hrFirst).join(', ')) : 'Twoja nieobecność'}</b></span></div>` : it.k === 'm'
     ? `<button class="ag-row" data-act="open-meeting" data-id="${it.m.id}"><span class="ag-time">${it.m.start}–${it.m.end}</span><span class="ag-t"><b>${esc(it.m.title)}</b><small>${ico('pin')} ${esc(it.m.room)} · ${(it.m.participants || []).length} ${plural((it.m.participants || []).length, 'osoba', 'osoby', 'osób')}${it.m.series ? ` · ↻ ${esc(it.m.series.label || '')}` : ''}</small></span><span class="av-stack">${avatarStack(it.m.participants, 'sm')}</span></button>`
     : `<button class="ag-row" data-act="open-card" data-card="${it.c.id}"><span class="ag-time">termin</span><span class="ag-t"><b>${esc(it.c.title)}</b><small>${ico('board')} ${esc((S.lists[it.c.listId] || {}).title || '')}</small></span><span class="av-stack">${avatarStack(it.c.members, 'sm')}</span></button>`).join('')}</section>`).join('')}</div>`;
 }
@@ -3509,6 +3553,7 @@ function attentionItems() {
   (S.meta.plan ? S.meta.plan.rows : []).filter((r) => !r.done && r.due && r.due < today).forEach((r) => {
     items.push({ sev: 'high', ico: 'flag', title: r.action, detail: `Krok planu po terminie (${r.when}) · ${r.owner}`, kind: 'Plan działań', btn: ['Plan działań', 'goto-view', 'data-v="plan"'] });
   });
+  if (typeof hrPendingAll === 'function') { ensureHr(); if (S.meta.hr) hrPendingAll().forEach((r) => items.push({ sev: 'med', ico: 'sun', title: `${hrName(r.who)}: ${(LEAVE_TYPES[r.type] || {}).label.toLowerCase()}, ${hrFmtRange(r.from, r.to)}`, detail: `Wniosek czeka od ${fmtShort(r.created)} · ${r.days} ${plural(r.days, 'dzień roboczy', 'dni robocze', 'dni roboczych')}`, kind: 'Wniosek urlopowy', btn: ['Kadry', 'goto-view', 'data-v="hr"'] })); }
   const order = { high: 0, med: 1, low: 2 };
   return items.sort((a, b) => order[a.sev] - order[b.sev]);
 }
@@ -4835,6 +4880,13 @@ const SZ_RULES = [
   /* działania */
   { re: /\b(dodaj|utworz|stworz|zleć|zlec|wpisz)\b.*\bzadani\w*/, run: (q, raw) => szCreateTask(q, raw) },
   { re: /\b(zaplanuj|umow|ustaw|dodaj|zorganizuj)\b.*\bspotkani\w*/, run: (q, raw) => szCreateMeeting(q, raw) },
+
+  /* kadry i urlopy */
+  { re: /\bwnios\w*\b.*\b(urlop\w*|do zatwierdzenia|czeka\w*)|\b(urlop\w*)\b.*\b(do zatwierdzenia|czeka\w*)/, run: () => szLeavePending() },
+  { re: /\b(chce|chcialbym|chcialabym|wez|biore|zloz|zlozyc|wyslij|zaplanuj|dodaj|wnioskuj|poprosze|potrzebuje|zamow)\b.*\b(urlop\w*|wolne|dzien wolny|l4|zwolnienie|chorobow\w*)\b/, run: (q) => szLeaveRequest(q) },
+  { re: /\b(ile|saldo|stan|ostalo|zostalo|mam)\b.*\b(urlop\w*|dni wolnych)\b|\b(urlop\w*)\b.*\b(ile|saldo|zostalo)\b/, run: (q) => szLeaveBalance(q) },
+  { re: /\b(kto)\b.*\b(biur\w*|zdaln\w*|nieobecn\w*|urlop\w*|pracuje|w pracy|w terenie)\b/, run: (q) => szPresence(q) },
+  { re: /\b(wynagrodz\w*|pensj\w*|zarabi\w*|wyplat\w*|pasek\w*|premi\w*|ile dostaje)\b/, run: (q) => szPay(q) },
   { re: /\b(zatwierdz|odrzuc|zgadzam sie na)\b/, run: (q, raw) => szDecide(q, raw) },
   { re: /\b(zbuduj|zrob|stworz|utworz|przygotuj|wygeneruj)\b.*\b(dashboard\w*|dashbord\w*|pulpit\w*)\b/, run: (q) => szBuildDash(q) },
   { re: /^(otworz|przejdz|idz|pokaz mi|pokaz|wroc do|wejdz)\b/, run: (q) => szNav(q) },
@@ -4927,6 +4979,45 @@ function szKpi() {
   if (!isBoss()) return reply('Karta wyników jest dostępna dla Szefa. Twoje zestawienie znajdziesz w „Moim dashboardzie”.', { actions: [szGo('Mój dashboard', 'dashboards')] });
   const rows = ((S.meta.scorecard || {}).rows || []).map((k) => ({ k, e: kpiEval(k) })).filter((x) => x.e.cur !== null);
   return reply(`Wskaźniki projektu:<ul class="sz-list plain">${rows.map(({ k, e }) => `<li>${e.st === 'ok' ? '✅' : '⚠️'} ${esc(k.name.replace(/\s*\(.*\)$/, ''))}: <b>${esc(String(e.cur))}${esc(k.unit === '/5' ? '/5' : k.unit ? ' ' + k.unit : '')}</b> <small>(cel ${k.mode === 'atmost' ? '≤' : '≥'} ${esc(String(k.target))})</small></li>`).join('')}</ul>`, { actions: [szGo('Karta wyników', 'scorecard')] });
+}
+
+/* ---------- kadry i urlopy ---------- */
+function szRange(q) {
+  const MON = '(stycz|lut|marc|kwiet|maj|czerw|lip|sierp|wrzes|pazdz|listop|grud)'; let m;
+  if ((m = q.match(new RegExp(`\\b(\\d{1,2})\\s*(?:-|do)\\s*(\\d{1,2})\\s+${MON}\\w*`)))) { const a = szWhen(`${m[1]} ${m[3]}`), b = szWhen(`${m[2]} ${m[3]}`); if (a && b) return [a.from, b.from]; }
+  if ((m = q.match(/\b(\d{1,2})\s*(?:-|do)\s*(\d{1,2})\.(\d{1,2})\b/))) { const a = szWhen(`${m[1]}.${m[3]}`), b = szWhen(`${m[2]}.${m[3]}`); if (a && b) return [a.from, b.from]; }
+  const parts = q.split(/\s+(?:do|-)\s+/); if (parts.length >= 2) { const a = szWhen(parts[0]), b = szWhen(parts[parts.length - 1]); if (a && b && a.exact && b.exact) return [a.from, b.from]; }
+  const one = szWhen(q); if (one && one.exact) return [one.from, one.from]; if (one && /tydzien/.test(q)) return [one.from, addDays(one.from, 4)];
+  return null;
+}
+function szLeaveBalance(q) {
+  ensureHr(); const ppl = szPeople(q).filter((id) => id !== 'boss'); let who = ui.me; if (ppl.length) { if (!isBoss() && ppl[0] !== ui.me) return reply('Saldo urlopu innych osób widzi Szef. Twoje saldo pokażę po pytaniu „ile mam urlopu?”.'); who = ppl[0]; }
+  const b = hrBalance(who); const you = who === ui.me;
+  return reply(`${you ? 'Masz' : esc(hrFirst(who)) + ' ma'} jeszcze <b>${b.left}</b> ${plural(b.left, 'dzień', 'dni', 'dni')} urlopu z ${b.total} w ${todayStr().slice(0, 4)} (w tym zaległy ${b.carried}). Wykorzystano ${b.used}, zaplanowano ${b.planned}${b.pending ? `, a ${b.pending} ${plural(b.pending, 'dzień czeka', 'dni czeka', 'dni czeka')} na decyzję` : ''}. Urlop na żądanie: ${b.demand} z ${b.demandLimit}. ${bar(((b.used + b.planned) / b.total) * 100)}`, { actions: [szGo(you ? 'Złóż wniosek' : 'Karta kadrowa', 'hr'), szAsk('Kto dziś w biurze?')] });
+}
+function szLeaveRequest(q) {
+  ensureHr(); const rg = szRange(q); const type = /\b(l4|chorob\w*|zwolnienie)\b/.test(q) ? 'sick' : /\bna zadanie\b/.test(q) ? 'demand' : /\bopiek\w*/.test(q) ? 'care' : 'vac';
+  if (!rg) return reply('Podaj termin, np. <i>chcę urlop od 21 do 22 grudnia</i> albo <i>wniosek o urlop w piątek</i>.');
+  const r = hrSubmitLeave(ui.me, { type, from: rg[0], to: rg[1], note: 'Wniosek złożony przez Szefunia', deputy: '' });
+  if (!r.ok) return reply(`Nie mogę złożyć wniosku: ${esc(r.err)}`, { actions: [szGo('Otwórz Kadry', 'hr')] });
+  return reply(`Wniosek złożony! 🏖️ <b>${esc(LEAVE_TYPES[type].label)}</b><br><small>${esc(hrFmtRange(rg[0], rg[1]))} · ${r.req.days} ${plural(r.req.days, 'dzień roboczy', 'dni robocze', 'dni roboczych')} · ${r.req.status === 'approved' ? 'zatwierdzony od razu (jesteś Szefem)' : 'czeka na decyzję Szefa'}</small>${r.conflicts && r.conflicts.length ? `<br><small class="sz-warn">W tym czasie nieobecni będą też: ${esc(r.conflicts.join(', '))}.</small>` : ''}`, { actions: [szGo('Otwórz Kadry', 'hr')] });
+}
+function szLeavePending() {
+  if (!isBoss()) { ensureHr(); const mine = hrReqsOf(ui.me).filter((r) => r.status === 'pending'); return reply(mine.length ? `Czeka na decyzję Szefa <b>${mine.length}</b> ${plural(mine.length, 'Twój wniosek', 'Twoje wnioski', 'Twoich wniosków')}: ${mine.map((r) => esc(hrFmtRange(r.from, r.to))).join('; ')}.` : 'Nie masz wniosków oczekujących na decyzję.', { actions: [szGo('Otwórz Kadry', 'hr')] }); }
+  ensureHr(); const p = hrPendingAll(); if (!p.length) return reply('Brak wniosków urlopowych do zatwierdzenia.');
+  return reply(`Do zatwierdzenia: <b>${p.length}</b> ${plural(p.length, 'wniosek urlopowy', 'wnioski urlopowe', 'wniosków urlopowych')}.<ul class="sz-list plain">${p.map((r) => `<li><b>${esc(hrFirst(r.who))}</b>: ${esc(hrFmtRange(r.from, r.to))} (${r.days} ${plural(r.days, 'dzień', 'dni', 'dni')}), po zatwierdzeniu zostanie ${hrBalance(r.who).leftAfterPending}</li>`).join('')}</ul>`, { actions: [szGo('Zatwierdź w Kadrach', 'hr')] });
+}
+function szPresence(q) {
+  ensureHr(); let w = szWhen(q); let d = w && w.exact ? w.from : todayStr(); while (!isWorkday(d)) d = addDays(d, 1);
+  const g = { office: [], remote: [], field: [], off: [] }; hrIds().forEach((id) => { const s = hrStatusOn(id, d); if (s === 'office' || s === 'remote' || s === 'field') g[s].push(hrFirst(id)); else if (s === 'off' || s === 'sick') g.off.push(hrFirst(id)); });
+  const line = (k, lbl) => (g[k].length ? `<li><b>${lbl}:</b> ${esc(g[k].join(', '))}</li>` : '');
+  return reply(`${esc(fmtDow(d))}, ${esc(fmtShort(d))}:<ul class="sz-list plain">${line('office', 'W biurze')}${line('remote', 'Zdalnie')}${line('field', 'W terenie')}${line('off', 'Nieobecni')}</ul>`, { actions: [szGo('Kadry i urlopy', 'hr')] });
+}
+function szPay(q) {
+  ensureHr(); const ppl = szPeople(q).filter((id) => id !== 'boss'); let who = ui.me; if (ppl.length) { if (!isBoss() && ppl[0] !== ui.me) return reply('Dane o wynagrodzeniach innych osób są poufne i widzi je tylko Szef.'); who = ppl[0]; }
+  const s = hrPayslips(who)[0]; const p = hrP(who); const you = who === ui.me;
+  if (!s) return reply('Nie ma jeszcze listy płac do pokazania.');
+  return reply(`${you ? 'Twoja' : 'Wypłata ' + esc(hrFirst(who)) + ':'} ostatnia wypłata (${esc(monthTitle(s.ym))}, ${esc(fmtShort(s.paid))}): brutto <b>${esc(zl(s.gross))}</b>, netto <b>${esc(zl(s.net))}</b>${s.bonus ? ` (w tym premia kwartalna ${esc(zl(s.bonus))})` : ''}. Następna wypłata: <b>${esc(fmtShort(hrNextPay()))}</b>. Premia roczna (cel): ${p.bonusPct}%. <small>Dane fikcyjne.</small>`, { actions: [szGo('Wynagrodzenie', 'hr-pay')] });
 }
 
 /* ---------- działania ---------- */
@@ -5063,7 +5154,8 @@ A['sz-ask'] = (el) => { if (!sz.open) { sz.open = true; szRender(); } szSend(el.
 A['sz-clear'] = () => { if (sz.ctl) sz.ctl.abort(); try { lsSet(SZ_KEY(), '[]'); } catch (e) { /* */ } sz.msgs = []; sz.busy = false; sz.pending = null; szLoad(); szSave(); szRender(); };
 A['sz-go'] = (el) => {
   const v = el.dataset.v; if (v === 'tasks-overdue') { Object.assign(ui.tf, { q: '', status: '', member: '', due: 'overdue', label: '', phase: '', period: 'now', group: 'status' }); setView('tasks'); }
-  else { if (v === 'tasks') Object.assign(ui.tf, { q: '', status: '', member: isBoss() ? '' : '', due: '', label: '', phase: '', period: 'now', group: 'status' }); setView(v); }
+  else if (v === 'hr-pay') { ui.hrTab = 'pay'; ui.hrWho = isBoss() ? 'boss' : ''; setView('hr'); }
+  else { if (v === 'hr') { ui.hrTab = 'overview'; } if (v === 'tasks') Object.assign(ui.tf, { q: '', status: '', member: isBoss() ? '' : '', due: '', label: '', phase: '', period: 'now', group: 'status' }); setView(v); }
   if (isNarrow()) { sz.open = false; szRender(); }
 };
 A['sz-open-card'] = (el) => { openCard(el.dataset.id); };
@@ -5187,6 +5279,342 @@ A['qr-copy'] = async () => { const i = $('#qr-url'); const ok = await copyText(i
 function qrSave() { if (!isBoss() || P.readOnly) return; const v = (($('#qr-url') || {}).value || '').trim(); if (!/^https:\/\/\S+$/.test(v)) { toast('Podaj pełny adres zaczynający się od https://'); return; } S.meta.share = { url: v }; commit(); refreshPop(); toast('Zapisano adres panelu'); }
 A['qr-save'] = qrSave; K['qr-save'] = qrSave;
 A['qr-reset'] = () => { if (!isBoss() || P.readOnly) return; delete S.meta.share; commit(); refreshPop(); toast('Przywrócono adres automatyczny'); };
+
+'use strict';
+/* Menedżerski Panel Zarządzania — Kadry i urlopy: dane fikcyjne (profile, urlopy, tryb pracy, wynagrodzenia) i obliczenia.
+   Wszystkie dane są wymyślone. Zapisują się w danych panelu (meta.hr) i tworzą się przy pierwszym wejściu w widok. */
+
+const HR_HOLIDAYS = new Set(['2026-01-01', '2026-01-06', '2026-04-05', '2026-04-06', '2026-05-01', '2026-05-03', '2026-05-24', '2026-06-04', '2026-08-15', '2026-11-01', '2026-11-11', '2026-12-24', '2026-12-25', '2026-12-26', '2027-01-01', '2027-01-06']);
+const isWorkday = (d) => dowIdx(d) < 5 && !HR_HOLIDAYS.has(d);
+function workdaysBetween(a, b) { let n = 0; if (!a || !b || a > b) return 0; for (let d = a; d <= b; d = addDays(d, 1)) if (isWorkday(d)) n++; return n; }
+const LEAVE_TYPES = {
+  vac: { label: 'Urlop wypoczynkowy', balance: true, color: '#6a4ce2', icon: 'sun' },
+  demand: { label: 'Urlop na żądanie', balance: true, limit: 4, color: '#9a7bf0', icon: 'zap' },
+  occ: { label: 'Urlop okolicznościowy', balance: false, color: '#ee7fac', icon: 'star' },
+  sick: { label: 'Zwolnienie lekarskie (L4)', balance: false, color: '#dc3c3d', icon: 'warn' },
+  care: { label: 'Opieka nad dzieckiem (art. 188 KP)', balance: false, limit: 2, color: '#f2a600', icon: 'user' },
+  train: { label: 'Szkolenie / delegacja', balance: false, color: '#00b894', icon: 'briefcase' },
+};
+const LEAVE_STATUS = { pending: ['Czeka na decyzję', 'acc'], approved: ['Zatwierdzony', 'ok'], rejected: ['Odrzucony', 'bad'], cancelled: ['Anulowany', ''] };
+const WORK_MODES = { office: ['Biuro', '#6a4ce2', 'door'], remote: ['Zdalnie', '#00b894', 'cloud'], field: ['Teren', '#f2a600', 'pin'], off: ['Urlop', '#ee7fac', 'sun'], sick: ['L4', '#dc3c3d', 'warn'], hol: ['Święto', '#b9afd6', 'flag'] };
+const HR_MIN_OFFICE = 2; // polityka: minimum dni w biurze w tygodniu
+
+/* profile osób (fikcyjne) */
+const HR_PEOPLE = {
+  boss: { pos: 'Dyrektor ds. badań', dept: 'Zarząd', hired: '2019-02-01', contract: 'Umowa o pracę na czas nieokreślony', loc: 'Warszawa, biuro główne', manager: 'Zarząd', ent: 26, carried: 2, base: 18500, allow: [['Dodatek funkcyjny', 1500]], bonusPct: 16, grade: 'M3', band: [15000, 24000], benefits: ['Pakiet medyczny premium', 'Multisport', 'Samochód służbowy', 'PPK 2% + 1,5%', 'Ubezpieczenie grupowe'], train: 6000, trainUsed: 2400, rating: 4.5, pattern: ['office', 'office', 'remote', 'office', 'remote'] },
+  m_kw: { pos: 'Koordynator projektu', dept: 'Badania i operacje', hired: '2021-09-01', contract: 'Umowa o pracę na czas nieokreślony', loc: 'Warszawa, biuro główne', manager: 'Szef', ent: 26, carried: 3, base: 11200, allow: [['Dodatek koordynacyjny', 600]], bonusPct: 10, grade: 'S2', band: [9000, 14000], benefits: ['Pakiet medyczny', 'Multisport (50%)', 'PPK 2% + 1,5%'], train: 3000, trainUsed: 1200, rating: 4.4, pattern: ['office', 'office', 'remote', 'office', 'remote'] },
+  m_tz: { pos: 'Kierownik badań terenowych', dept: 'Badania i operacje', hired: '2022-03-14', contract: 'Umowa o pracę na czas nieokreślony', loc: 'Warszawa i teren', manager: 'Szef', ent: 26, carried: 1, base: 9800, allow: [['Ryczałt za dojazdy', 700], ['Dodatek terenowy', 400]], bonusPct: 12, grade: 'S2', band: [8500, 13000], benefits: ['Pakiet medyczny', 'Multisport (50%)', 'PPK 2% + 1,5%', 'Telefon służbowy'], train: 3000, trainUsed: 800, rating: 4.2, pattern: ['field', 'field', 'office', 'field', 'remote'] },
+  m_ml: { pos: 'Analityk danych', dept: 'Dane i analizy', hired: '2023-01-09', contract: 'Umowa o pracę na czas nieokreślony', loc: 'Warszawa, biuro główne', manager: 'Szef', ent: 20, carried: 0, base: 10400, allow: [], bonusPct: 10, grade: 'S1', band: [8000, 12500], benefits: ['Pakiet medyczny', 'Multisport (50%)', 'PPK 2% + 1,5%', 'Budżet na sprzęt'], train: 3000, trainUsed: 2100, rating: 4.6, pattern: ['remote', 'office', 'remote', 'remote', 'office'] },
+  m_ek: { pos: 'Metodolog', dept: 'Badania i operacje', hired: '2020-06-01', contract: 'Umowa o pracę na czas nieokreślony', loc: 'Warszawa, biuro główne', manager: 'Szef', ent: 26, carried: 2, base: 11300, allow: [], bonusPct: 10, grade: 'S2', band: [9000, 14000], benefits: ['Pakiet medyczny', 'Multisport (50%)', 'PPK 2% + 1,5%'], train: 3000, trainUsed: 1500, rating: 4.7, pattern: ['office', 'remote', 'office', 'remote', 'remote'] },
+  m_nd: { pos: 'Opiekun klienta', dept: 'Relacje z klientami', hired: '2024-02-05', contract: 'Umowa o pracę na czas określony do 2027-02-04', loc: 'Warszawa, biuro główne', manager: 'Szef', ent: 20, carried: 0, base: 8600, allow: [['Premia za utrzymanie klientów', 500]], bonusPct: 14, grade: 'S1', band: [7000, 11000], benefits: ['Pakiet medyczny', 'Multisport (50%)', 'PPK 2% + 1,5%'], train: 2500, trainUsed: 600, rating: 4.1, pattern: ['office', 'office', 'office', 'remote', 'remote'] },
+};
+/* wnioski: [id, osoba, rodzaj, od, do, status, notatka, złożono, rozpatrzono, uwagi szefa, zastępca] */
+const HR_REQS = [
+  ['r01', 'm_kw', 'vac', '2026-01-02', '2026-01-02', 'approved', 'Długi weekend noworoczny', '2025-12-10', '2025-12-11', '', 'm_ek'], ['r02', 'm_kw', 'sick', '2026-03-02', '2026-03-04', 'approved', 'Grypa', '2026-03-02', '2026-03-02', 'Zdrowia!', ''], ['r03', 'm_kw', 'vac', '2026-04-07', '2026-04-10', 'approved', 'Święta wielkanocne', '2026-03-10', '2026-03-11', '', 'm_nd'],
+  ['r04', 'm_kw', 'vac', '2026-07-13', '2026-07-24', 'approved', 'Urlop letni', '2026-05-18', '2026-05-19', 'Miłego wypoczynku', 'm_ek'], ['r05', 'm_kw', 'demand', '2026-09-14', '2026-09-14', 'approved', 'Sprawy rodzinne', '2026-09-14', '2026-09-14', '', ''], ['r06', 'm_kw', 'vac', '2026-12-28', '2026-12-31', 'approved', 'Przerwa świąteczna', '2026-10-05', '2026-10-06', '', 'm_nd'], ['r07', 'm_kw', 'vac', '2027-02-01', '2027-02-05', 'pending', 'Ferie zimowe z dziećmi', '2026-11-16', '', '', 'm_nd'],
+  ['r08', 'm_tz', 'vac', '2026-02-16', '2026-02-20', 'approved', 'Ferie zimowe', '2026-01-12', '2026-01-13', '', 'm_ek'], ['r09', 'm_tz', 'occ', '2026-06-12', '2026-06-12', 'approved', 'Ślub brata (2 dni urlopu okolicznościowego)', '2026-05-28', '2026-05-29', '', ''], ['r10', 'm_tz', 'vac', '2026-08-03', '2026-08-14', 'approved', 'Wakacje', '2026-06-01', '2026-06-02', '', 'm_kw'], ['r11', 'm_tz', 'demand', '2026-10-21', '2026-10-21', 'approved', 'Awaria w domu', '2026-10-21', '2026-10-21', '', ''], ['r12', 'm_tz', 'vac', '2026-12-28', '2026-12-30', 'approved', 'Przerwa świąteczna', '2026-10-20', '2026-10-21', '', 'm_kw'],
+  ['r13', 'm_ml', 'vac', '2026-03-23', '2026-03-27', 'approved', 'Wyjazd w góry', '2026-02-09', '2026-02-10', '', 'm_ek'], ['r14', 'm_ml', 'vac', '2026-07-27', '2026-08-07', 'approved', 'Urlop letni', '2026-05-25', '2026-05-26', '', 'm_ek'], ['r15', 'm_ml', 'sick', '2026-11-04', '2026-11-06', 'approved', 'Zapalenie zatok', '2026-11-04', '2026-11-04', '', ''], ['r16', 'm_ml', 'vac', '2026-12-21', '2026-12-23', 'pending', 'Przedłużenie przerwy świątecznej', '2026-11-18', '', '', 'm_ek'],
+  ['r17', 'm_ek', 'vac', '2026-05-04', '2026-05-08', 'approved', 'Majówka', '2026-03-23', '2026-03-24', '', 'm_ml'], ['r18', 'm_ek', 'vac', '2026-08-17', '2026-08-28', 'approved', 'Urlop letni', '2026-06-08', '2026-06-09', '', 'm_ml'], ['r19', 'm_ek', 'care', '2026-10-12', '2026-10-12', 'approved', 'Opieka nad chorym dzieckiem', '2026-10-12', '2026-10-12', '', ''], ['r20', 'm_ek', 'vac', '2026-12-14', '2026-12-18', 'pending', 'Wyjazd rodzinny przed świętami', '2026-11-12', '', '', 'm_ml'],
+  ['r21', 'm_nd', 'vac', '2026-02-02', '2026-02-03', 'approved', 'Dwa dni wolne', '2026-01-19', '2026-01-20', '', 'm_kw'], ['r22', 'm_nd', 'vac', '2026-06-22', '2026-06-26', 'approved', 'Wesele przyjaciół', '2026-04-27', '2026-04-28', '', 'm_kw'], ['r23', 'm_nd', 'vac', '2026-09-28', '2026-10-02', 'approved', 'Wyjazd', '2026-08-03', '2026-08-04', '', 'm_kw'], ['r24', 'm_nd', 'demand', '2026-11-20', '2026-11-20', 'approved', 'Sprawy urzędowe', '2026-11-20', '2026-11-20', '', ''], ['r25', 'm_nd', 'vac', '2026-12-29', '2026-12-31', 'approved', 'Przerwa świąteczna', '2026-10-26', '2026-10-27', '', 'm_kw'], ['r26', 'm_nd', 'vac', '2027-01-18', '2027-01-22', 'pending', 'Tydzień wolnego po sezonie', '2026-11-23', '', '', 'm_kw'],
+  ['r27', 'boss', 'vac', '2026-03-30', '2026-04-03', 'approved', 'Wiosenny wyjazd', '2026-02-02', '2026-02-02', 'Zatwierdza zarząd', ''], ['r28', 'boss', 'vac', '2026-08-10', '2026-08-21', 'approved', 'Urlop letni', '2026-05-04', '2026-05-04', 'Zatwierdza zarząd', ''], ['r29', 'boss', 'train', '2026-10-27', '2026-10-28', 'approved', 'Konferencja branżowa (delegacja)', '2026-09-15', '2026-09-15', 'Zatwierdza zarząd', ''], ['r30', 'boss', 'vac', '2026-12-28', '2026-12-31', 'approved', 'Przerwa świąteczna', '2026-10-05', '2026-10-05', 'Zatwierdza zarząd', ''],
+];
+const HR_OVERRIDES = [ // dni, w których cały zespół jest w biurze, oraz pojedyncze wyjątki
+  ['2026-12-03', 'office', ['boss', 'm_kw', 'm_tz', 'm_ml', 'm_ek', 'm_nd']], ['2026-12-17', 'office', ['boss', 'm_kw', 'm_tz', 'm_ml', 'm_ek', 'm_nd']], ['2026-12-22', 'office', ['boss', 'm_kw', 'm_tz', 'm_ml', 'm_ek', 'm_nd']],
+  ['2026-11-30', 'office', ['m_ml']], ['2026-12-01', 'remote', ['m_kw']], ['2026-12-02', 'office', ['m_ek']], ['2026-12-07', 'field', ['m_tz', 'm_nd']], ['2026-12-08', 'remote', ['m_tz']],
+];
+
+function hrBuild() {
+  const reqs = HR_REQS.map(([id, who, type, from, to, status, note, created, decided, dnote, deputy]) => ({ id, who, type, from, to, days: workdaysBetween(from, to), status, note, created, decidedAt: decided, decisionNote: dnote, deputy: deputy || '' }));
+  const over = {}; HR_OVERRIDES.forEach(([d, mode, ids]) => { over[d] = over[d] || {}; ids.forEach((id) => { over[d][id] = mode; }); });
+  return { v: 1, reqs, over, pattern: Object.fromEntries(Object.entries(HR_PEOPLE).map(([k, p]) => [k, p.pattern.slice()])) };
+}
+function ensureHr() {
+  if (!S.meta || !S.meta.seeded) return;
+  if (S.meta.hr && Array.isArray(S.meta.hr.reqs)) return;
+  S.meta.hr = hrBuild(); if (!P.readOnly) commit({ only: 'none' });
+}
+const hrIds = () => ['boss', ...members().map((m) => m.id)];
+const hrDefault = (id) => ({ pos: (memberById(id) || {}).role || 'Członek zespołu', dept: 'Badania i operacje', hired: '2025-01-02', contract: 'Umowa o pracę na czas określony', loc: 'Warszawa, biuro główne', manager: 'Szef', ent: 20, carried: 0, base: 8000, allow: [], bonusPct: 8, grade: 'S1', band: [6500, 10000], benefits: ['Pakiet medyczny', 'PPK 2% + 1,5%'], train: 2500, trainUsed: 0, rating: 4.0, pattern: ['office', 'office', 'remote', 'remote', 'remote'] });
+const hrP = (id) => HR_PEOPLE[id] || hrDefault(id);
+const hrReqs = () => ((S.meta.hr || {}).reqs || []);
+const hrReqsOf = (id) => hrReqs().filter((r) => r.who === id).sort((a, b) => b.from.localeCompare(a.from));
+const hrName = (id) => (id === 'boss' ? 'Szef' : (memberById(id) || {}).name || '—');
+const hrFirst = (id) => (id === 'boss' ? 'Szef' : firstName(id));
+const hrActive = (r) => r.status === 'approved' || r.status === 'pending';
+
+/* saldo urlopu w roku (zatwierdzone: wykorzystane do dziś i zaplanowane; osobno wnioski oczekujące) */
+function hrBalance(id, year = Number(todayStr().slice(0, 4))) {
+  const p = hrP(id); const t = todayStr(); const y0 = `${year}-01-01`, y1 = `${year}-12-31`; let used = 0, planned = 0, pending = 0, demand = 0, sick = 0, other = 0;
+  hrReqsOf(id).forEach((r) => {
+    if (r.status === 'cancelled' || r.status === 'rejected') return; const a = r.from < y0 ? y0 : r.from, b = r.to > y1 ? y1 : r.to; if (a > b) return;
+    const meta = LEAVE_TYPES[r.type] || {}; const days = workdaysBetween(a, b);
+    if (meta.balance) {
+      if (r.status === 'pending') pending += days;
+      else { if (a <= t) used += workdaysBetween(a, b < t ? b : t); if (b > t) planned += workdaysBetween(a > t ? a : addDays(t, 1), b); if (r.type === 'demand') demand += days; }
+    }
+    else if (r.status === 'approved') { if (r.type === 'sick') sick += days; else other += days; }
+  });
+  const total = p.ent + (year === 2026 ? p.carried : 0);
+  return { total, entitlement: p.ent, carried: year === 2026 ? p.carried : 0, used, planned, pending, left: total - used - planned, leftAfterPending: total - used - planned - pending, demand, demandLimit: 4, sick, other };
+}
+function hrStatusOn(id, date) { // tryb pracy lub nieobecność w danym dniu
+  if (HR_HOLIDAYS.has(date)) return 'hol'; if (dowIdx(date) >= 5) return 'weekend';
+  const r = hrReqsOf(id).find((x) => x.status === 'approved' && x.from <= date && x.to >= date); if (r) return r.type === 'sick' ? 'sick' : (r.type === 'train' ? 'field' : 'off');
+  const o = ((S.meta.hr.over || {})[date] || {})[id]; if (o) return o;
+  return ((S.meta.hr.pattern || {})[id] || hrP(id).pattern)[dowIdx(date)] || 'office';
+}
+
+/* wynagrodzenie: wartości orientacyjne (uproszczone liczenie składek i podatku) */
+function hrCalc(gross) {
+  const zus = Math.round(gross * 0.1371 * 100) / 100; const hb = gross - zus; const health = Math.round(hb * 0.09 * 100) / 100; const pit = Math.max(0, Math.round((hb - 250) * 0.12 - 300)); const ppk = Math.round(gross * 0.02 * 100) / 100;
+  return { gross, zus, health, pit, ppk, net: Math.round((gross - zus - health - pit - ppk) * 100) / 100 };
+}
+function hrPayslips(id) {
+  const p = hrP(id); const t = todayStr(); const out = []; const allow = sum(p.allow, (a) => a[1]);
+  for (let m = 1; m <= 14; m++) {
+    const y = 2026 + Math.floor((m - 1) / 12), mo = ((m - 1) % 12) + 1; const ym = `${y}-${String(mo).padStart(2, '0')}`; let paid = `${ym}-28`; const last = new Date(y, mo, 0); paid = ymd(last); while (!isWorkday(paid)) paid = addDays(paid, -1);
+    if (paid > t) continue;
+    const bonus = mo % 3 === 0 ? Math.round((p.base * p.bonusPct) / 100 / 4 * (0.9 + (p.rating - 3) * 0.1)) : 0;
+    const sickDays = hrReqsOf(id).filter((r) => r.type === 'sick' && r.status === 'approved' && r.from.slice(0, 7) === ym).reduce((a, r) => a + r.days, 0); const sickCut = Math.round((p.base / 30) * sickDays * 0.2);
+    const gross = p.base + allow + bonus - sickCut; out.push({ ym, paid, base: p.base, allow, bonus, sickCut, ...hrCalc(gross) });
+  }
+  return out.reverse();
+}
+const hrNextPay = () => { const t = todayStr(); let d = ymd(new Date(Number(t.slice(0, 4)), Number(t.slice(5, 7)), 0)); while (!isWorkday(d)) d = addDays(d, -1); if (d < t) { const n = new Date(Number(t.slice(0, 4)), Number(t.slice(5, 7)) + 1, 0); d = ymd(n); while (!isWorkday(d)) d = addDays(d, -1); } return d; };
+const hrSeniority = (id) => { const h = hrP(id).hired; const t = todayStr(); let y = Number(t.slice(0, 4)) - Number(h.slice(0, 4)); let m = Number(t.slice(5, 7)) - Number(h.slice(5, 7)); if (m < 0) { y--; m += 12; } return `${y} ${plural(y, 'rok', 'lata', 'lat')} ${m} ${plural(m, 'miesiąc', 'miesiące', 'miesięcy')}`; };
+const zl = (n) => `${new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n)} zł`;
+
+'use strict';
+/* Menedżerski Panel Zarządzania — Kadry i urlopy (dane fikcyjne): przegląd, urlopy, tryb pracy, wynagrodzenie, umowa i rozwój.
+   Osoba z zespołu widzi tylko swoje dane kadrowe; Szef dodatkowo zespół, wnioski do zatwierdzenia, kalendarz nieobecności i koszty płac. */
+
+let hrForm = { type: 'vac', from: '', to: '', note: '', deputy: '' };
+const HR_TABS = [['overview', 'Przegląd', 'user'], ['leave', 'Urlopy', 'sun'], ['office', 'Tryb pracy', 'door'], ['pay', 'Wynagrodzenie', 'coin'], ['docs', 'Umowa i rozwój', 'briefcase']];
+const hrWhoNow = () => (isBoss() ? ui.hrWho || '' : ui.me);
+const hrMine = (who) => who === ui.me;
+const hrModeChip = (m, short) => { const w = WORK_MODES[m] || ['—', '#b9afd6', 'info']; return `<span class="hr-chip" style="--c:${w[1]}">${ico(w[2])}${short ? '' : esc(w[0])}</span>`; };
+const hrFmtRange = (a, b) => (a === b ? fmtShort(a) : `${fmtShort(a)} – ${fmtShort(b)}`);
+const hrPendingAll = () => hrReqs().filter((r) => r.status === 'pending').sort((a, b) => a.from.localeCompare(b.from));
+function hrAbsentOn(date) { return hrIds().filter((id) => ['off', 'sick'].includes(hrStatusOn(id, date))); }
+
+/* ---------- widok główny ---------- */
+function renderHrView() {
+  ensureHr(); if (!S.meta.hr) return '<div class="sheet"><div class="empty-note">Brak danych kadrowych.</div></div>';
+  const who = hrWhoNow(); if (!who) return hrTeamHTML();
+  const tab = ui.hrTab || 'overview'; const p = hrP(who);
+  const body = { overview: hrOverviewHTML, leave: hrLeaveHTML, office: hrOfficeHTML, pay: hrPayHTML, docs: hrDocsHTML }[tab](who);
+  const back = isBoss() ? `<button class="btn sm" data-act="hr-back">${ico('chevl')} Zespół</button>` : '';
+  return `<div class="hr">
+    <header class="hr-head">${back}<span class="hr-av">${avatar(who, 'md')}</span><div class="hr-hn"><h2>${esc(hrName(who))}${hrMine(who) ? ' <small class="tag">to Ty</small>' : ''}</h2><p>${esc(p.pos)} · ${esc(p.dept)}</p></div>
+      ${isBoss() && !hrMine(who) ? `<span class="hr-conf">${ico('lock')} Dane poufne</span>` : ''}</header>
+    <nav class="hr-tabs" role="tablist">${HR_TABS.map(([k, t, ic]) => `<button class="hr-tab ${tab === k ? 'on' : ''}" data-act="hr-tab" data-t="${k}" role="tab" aria-selected="${tab === k}">${ico(ic)}<span>${t}</span></button>`).join('')}</nav>
+    ${body}</div>`;
+}
+A['hr-tab'] = (el) => { ui.hrTab = el.dataset.t; requestRender({ only: 'main' }); };
+A['hr-who'] = (el) => { ui.hrWho = el.dataset.id; ui.hrTab = el.dataset.t || 'overview'; requestRender({ only: 'main' }); };
+A['hr-back'] = () => { ui.hrWho = ''; ui.hrTab = 'overview'; requestRender({ only: 'main' }); };
+
+/* ---------- pierścień salda urlopu ---------- */
+function hrRing(b) {
+  const size = 168, R = 66, sw = 16, cx = size / 2, cy = size / 2; const parts = [[b.used, '#6a4ce2'], [b.planned, '#b9a6f6'], [b.pending, '#f2a600']].filter((x) => x[0] > 0); const total = Math.max(b.total, b.used + b.planned + b.pending, 1);
+  let a0 = -Math.PI / 2; let arcs = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#ece6f8" stroke-width="${sw}"/>`;
+  parts.forEach(([v, col]) => { const span = (v / total) * Math.PI * 2; const g = 0.03; const s = a0 + g, e = a0 + span - g; a0 += span; if (e <= s) return; const p = (a) => [cx + R * Math.cos(a), cy + R * Math.sin(a)]; const [x0, y0] = p(s), [x1, y1] = p(e); arcs += `<path d="M${x0},${y0}A${R},${R} 0 ${e - s > Math.PI ? 1 : 0} 1 ${x1},${y1}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`; });
+  return `<div class="hr-ring"><svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Saldo urlopu: zostaje ${b.left} z ${b.total} dni">${arcs}</svg><div class="hr-ringc"><b>${b.left}</b><span>${plural(b.left, 'dzień', 'dni', 'dni')} zostaje</span></div></div>`;
+}
+const hrBalanceLegend = (b) => `<ul class="hr-leg"><li><i style="background:#ece6f8;box-shadow:inset 0 0 0 1px #cdc3e6"></i><span>Przysługuje w ${todayStr().slice(0, 4)}</span><b>${b.total}</b><small>w tym zaległy ${b.carried}</small></li><li><i style="background:#6a4ce2"></i><span>Wykorzystano</span><b>${b.used}</b></li><li><i style="background:#b9a6f6"></i><span>Zaplanowano (zatwierdzone)</span><b>${b.planned}</b></li><li><i style="background:#f2a600"></i><span>Oczekuje na decyzję</span><b>${b.pending}</b></li><li class="sum"><span>Zostaje po zatwierdzeniu wniosków</span><b class="${b.leftAfterPending < 0 ? 'bad' : ''}">${b.leftAfterPending}</b></li></ul>`;
+
+/* ---------- Przegląd ---------- */
+function hrPresenceBoard(date) {
+  const boss = isBoss();
+  const rows = hrIds().map((id) => { const s = hrStatusOn(id, date); const absent = s === 'off' || s === 'sick'; const shown = absent && !boss ? 'off' : s; return `<li><span class="hr-pa">${avatar(id, 'sm')}</span><span class="hr-pn"><b>${esc(hrName(id))}</b><small>${esc(hrP(id).pos)}</small></span>${s === 'weekend' || s === 'hol' ? '<span class="muted">—</span>' : hrModeChip(shown === 'off' && !boss ? 'off' : shown)}</li>`; }).join('');
+  return `<ul class="hr-pres">${rows}</ul>`;
+}
+function hrOverviewHTML(who) {
+  const p = hrP(who), b = hrBalance(who), t = todayStr(); const st = hrStatusOn(who, t); const up = hrReqsOf(who).filter((r) => hrActive(r) && r.to >= t).sort((a, c) => a.from.localeCompare(c.from));
+  const stTxt = st === 'weekend' ? 'Weekend' : st === 'hol' ? 'Święto' : (WORK_MODES[st] || ['—'])[0]; let nd = t; while (!isWorkday(nd)) nd = addDays(nd, 1); const date = ui.hrDay || nd;
+  const week = Array.from({ length: 5 }, (_, i) => { const d = addDays(addDays(t, -dowIdx(t)), i); return `<div class="hr-wd ${d === t ? 'today' : ''}"><small>${DOW[i]} ${parseYmd(d).getDate()}</small>${hrModeChip(hrStatusOn(who, d) === 'weekend' ? 'hol' : hrStatusOn(who, d))}</div>`; }).join('');
+  const slip = hrPayslips(who)[0];
+  return `<div class="page-grid">
+    <div class="tiles">
+      <div class="tile"><span class="tile-t">Pozostało dni urlopu</span><b class="tile-v">${b.left}</b><small>z ${b.total} w ${t.slice(0, 4)}</small></div>
+      <div class="tile"><span class="tile-t">Urlop na żądanie</span><b class="tile-v">${b.demand}<small class="of"> / ${b.demandLimit}</small></b><small>limit roczny</small></div>
+      <div class="tile"><span class="tile-t">Dziś</span><b class="tile-v sm">${esc(stTxt)}</b><small>${esc(fmtDow(t))}, ${esc(fmtShort(t))}</small></div>
+      <div class="tile"><span class="tile-t">Następna wypłata</span><b class="tile-v sm">${esc(fmtShort(hrNextPay()))}</b><small>${slip ? `ostatnio netto ${esc(zl(slip.net))}` : 'brak listy płac'}</small></div>
+      <div class="tile"><span class="tile-t">Staż w firmie</span><b class="tile-v sm">${esc(hrSeniority(who))}</b><small>od ${esc(fmtLong(p.hired))}</small></div></div>
+    <div class="cols-2">
+      <section class="panel"><h2 class="ph">${ico('sun')}Saldo urlopu</h2><div class="hr-bal">${hrRing(b)}${hrBalanceLegend(b)}</div>
+        ${hrMine(who) ? `<div class="row gap pt">${btn('hr-tab', `${ico('plus')} Złóż wniosek urlopowy`, 'primary sm', 'data-t="leave"')}</div>` : ''}</section>
+      <section class="panel"><h2 class="ph">${ico('calendar')}Najbliższe nieobecności</h2>${up.length ? `<ul class="hr-up">${up.slice(0, 5).map((r) => `<li><span class="hr-dot" style="background:${(LEAVE_TYPES[r.type] || {}).color}"></span><span><b>${esc((LEAVE_TYPES[r.type] || {}).label || r.type)}</b><small>${esc(hrFmtRange(r.from, r.to))} · ${r.days} ${plural(r.days, 'dzień roboczy', 'dni robocze', 'dni roboczych')}</small></span><span class="tag tag-${(LEAVE_STATUS[r.status] || ['', ''])[1]}">${esc(LEAVE_STATUS[r.status][0])}</span></li>`).join('')}</ul>` : '<p class="muted">Brak zaplanowanych nieobecności.</p>'}</section></div>
+    <div class="cols-2">
+      <section class="panel"><h2 class="ph">${ico('door')}Mój tydzień</h2><div class="hr-week">${week}</div><p class="hint">Polityka: minimum ${HR_MIN_OFFICE} dni w biurze w tygodniu. Zmienisz je w zakładce „Tryb pracy”.</p></section>
+      <section class="panel"><h2 class="ph">${ico('users')}Kto gdzie pracuje <span class="hr-dnav"><button class="icon-btn sm" data-act="hr-day" data-d="-1" aria-label="Poprzedni dzień">${ico('chevl')}</button><b>${esc(fmtDow(date))}, ${esc(fmtShort(date))}</b><button class="icon-btn sm" data-act="hr-day" data-d="1" aria-label="Następny dzień">${ico('chevr')}</button></span></h2>${hrPresenceBoard(date)}${!isBoss() ? '<p class="hint">Widzisz tylko tryb pracy, bez rodzaju nieobecności.</p>' : ''}</section></div>
+  </div>`;
+}
+A['hr-day'] = (el) => { let d = ui.hrDay || todayStr(); d = addDays(d, Number(el.dataset.d)); while (dowIdx(d) >= 5) d = addDays(d, Number(el.dataset.d)); ui.hrDay = d; requestRender({ only: 'main' }); };
+
+/* ---------- Urlopy ---------- */
+function hrFormCalc(who) {
+  const f = hrForm; const meta = LEAVE_TYPES[f.type]; const t = todayStr(); const out = { days: 0, err: '', info: '', conflicts: [] };
+  if (!f.from || !f.to) { out.info = 'Wybierz daty urlopu.'; return out; }
+  if (f.to < f.from) { out.err = 'Data zakończenia jest wcześniejsza niż rozpoczęcia.'; return out; }
+  out.days = workdaysBetween(f.from, f.to); if (!out.days) { out.err = 'W wybranym okresie nie ma dni roboczych.'; return out; }
+  const b = hrBalance(who, Number(f.from.slice(0, 4)));
+  if (f.from < t && !['sick', 'demand', 'care'].includes(f.type)) out.err = 'Urlop z datą wsteczną można zgłosić tylko jako L4, urlop na żądanie lub opiekę nad dzieckiem.';
+  else if (hrReqsOf(who).some((r) => hrActive(r) && r.from <= f.to && r.to >= f.from)) out.err = 'W tym terminie masz już inny wniosek.';
+  else if (meta.balance && out.days > b.leftAfterPending) out.err = `Brakuje dni urlopu: wniosek ${out.days}, dostępne ${Math.max(0, b.leftAfterPending)}.`;
+  else if (f.type === 'demand' && b.demand + out.days > b.demandLimit) out.err = `Limit urlopu na żądanie to ${b.demandLimit} dni w roku (wykorzystano ${b.demand}).`;
+  else if (f.type === 'care' && out.days > 2) out.err = 'Opieka nad dzieckiem (art. 188 KP) to maksymalnie 2 dni w roku.';
+  if (meta.balance && !out.err) out.info = `Po zatwierdzeniu zostanie ${b.leftAfterPending - out.days} z ${b.total} dni.`;
+  else if (!out.err) out.info = meta.label + ' nie pomniejsza puli urlopu wypoczynkowego.';
+  out.conflicts = hrIds().filter((id) => id !== who && hrReqsOf(id).some((r) => r.status === 'approved' && r.from <= f.to && r.to >= f.from)).map(hrFirst);
+  return out;
+}
+function hrLeaveHTML(who) {
+  const mine = hrMine(who); const b = hrBalance(who); const reqs = hrReqsOf(who); const calc = hrFormCalc(who); const f = hrForm;
+  const form = mine ? `<section class="panel hr-form"><h2 class="ph">${ico('plus')}Nowy wniosek</h2>
+    <label class="fld"><span>Rodzaj</span><select data-chg="hr-f" data-f="type">${Object.entries(LEAVE_TYPES).map(([k, v]) => `<option value="${k}" ${f.type === k ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></label>
+    <div class="form-grid two"><label class="fld"><span>Od</span><input type="date" value="${f.from}" data-chg="hr-f" data-f="from"></label><label class="fld"><span>Do</span><input type="date" value="${f.to}" min="${f.from}" data-chg="hr-f" data-f="to"></label></div>
+    <label class="fld"><span>Zastępstwo (opcjonalnie)</span><select data-chg="hr-f" data-f="deputy"><option value="">— brak —</option>${hrIds().filter((id) => id !== who && id !== 'boss').map((id) => `<option value="${id}" ${f.deputy === id ? 'selected' : ''}>${esc(hrName(id))}</option>`).join('')}</select></label>
+    <label class="fld"><span>Uwagi (opcjonalnie)</span><textarea rows="2" data-inp="hr-note" placeholder="np. wyjazd rodzinny">${esc(f.note)}</textarea></label>
+    <div class="hr-calc ${calc.err ? 'bad' : calc.days ? 'ok' : ''}">${calc.err ? `${ico('warn')}<span>${esc(calc.err)}</span>` : `${ico(calc.days ? 'check' : 'info')}<span><b>${calc.days ? `${calc.days} ${plural(calc.days, 'dzień roboczy', 'dni robocze', 'dni roboczych')}` : ''}</b> ${esc(calc.info)}</span>`}</div>
+    ${calc.conflicts.length && !calc.err ? `<p class="hint">W tym czasie nieobecni będą też: ${esc(calc.conflicts.join(', '))}.</p>` : ''}
+    <div class="row gap pt">${btn('hr-send', `${ico('send')} Wyślij wniosek`, 'primary', calc.err || !calc.days ? 'disabled' : '')}</div>
+    <p class="hint">${isBoss() ? 'Jako Szef zatwierdzasz własne wnioski od razu (w tej symulacji zatwierdza zarząd).' : 'Wniosek trafi do Szefa, a o decyzji zobaczysz informację na tej stronie.'}</p></section>` : '';
+  const tbl = `<section class="panel ${mine ? '' : 'wide'}"><h2 class="ph">${ico('list')}Wnioski i nieobecności <span class="count">${reqs.length}</span></h2>${reqs.length ? `<div class="tbl-wrap"><table class="tbl hr-tbl"><thead><tr><th>Rodzaj</th><th>Termin</th><th>Dni</th><th>Status</th><th>Szczegóły</th><th></th></tr></thead><tbody>${reqs.map((r) => {
+    const m = LEAVE_TYPES[r.type] || {}; const s = LEAVE_STATUS[r.status] || ['', ''];
+    return `<tr><td><span class="hr-dot" style="background:${m.color}"></span>${esc(m.label || r.type)}</td><td>${esc(hrFmtRange(r.from, r.to))} <small class="muted">${r.from.slice(0, 4)}</small></td><td>${r.days}</td><td><span class="tag tag-${s[1]}">${esc(s[0])}</span></td><td><small class="muted">${esc(r.note || '')}${r.decisionNote ? ` · ${esc(r.decisionNote)}` : ''}${r.deputy ? ` · zastępuje: ${esc(hrFirst(r.deputy))}` : ''}</small></td><td>${mine && (r.status === 'pending' || (r.status === 'approved' && r.from > todayStr())) ? btn('hr-cancel', 'Anuluj', 'sm', `data-id="${r.id}"`) : ''}</td></tr>`;
+  }).join('')}</tbody></table></div>` : '<p class="muted">Brak wniosków.</p>'}</section>`;
+  const sum = `<section class="panel"><h2 class="ph">${ico('sun')}Saldo urlopu</h2><div class="hr-bal">${hrRing(b)}${hrBalanceLegend(b)}</div><p class="hint">Dodatkowo w ${todayStr().slice(0, 4)}: L4 ${b.sick} ${plural(b.sick, 'dzień', 'dni', 'dni')}, inne nieobecności ${b.other}.</p></section>`;
+  return `<div class="page-grid cols-2">${mine ? `<div class="hr-col">${form}${sum}</div>${tbl}` : `${sum}${tbl}`}</div>`;
+}
+C['hr-f'] = (el) => { hrForm[el.dataset.f] = el.value; if (el.dataset.f === 'from' && (!hrForm.to || hrForm.to < hrForm.from)) hrForm.to = hrForm.from; requestRender({ only: 'main' }); };
+I['hr-note'] = (el) => { hrForm.note = el.value; };
+function hrSubmitLeave(who, f) {
+  ensureHr(); const meta = LEAVE_TYPES[f.type]; if (!meta) return { ok: false, err: 'Nieznany rodzaj nieobecności.' };
+  const saved = hrForm; hrForm = { ...f }; const c = hrFormCalc(who); hrForm = saved;
+  if (c.err || !c.days) return { ok: false, err: c.err || 'Wybierz daty.' };
+  const auto = who === 'boss'; const t = todayStr();
+  const r = { id: uid('r'), who, type: f.type, from: f.from, to: f.to, days: c.days, status: auto ? 'approved' : 'pending', note: (f.note || '').trim(), created: t, decidedAt: auto ? t : '', decisionNote: auto ? 'Zatwierdza zarząd' : '', deputy: f.deputy || '' };
+  S.meta.hr.reqs.push(r); commit(); return { ok: true, req: r, conflicts: c.conflicts };
+}
+A['hr-send'] = () => { const who = ui.me; const r = hrSubmitLeave(who, hrForm); if (!r.ok) { toast(r.err); return; } hrForm = { type: 'vac', from: '', to: '', note: '', deputy: '' }; toast(r.req.status === 'approved' ? 'Wniosek zatwierdzony' : 'Wniosek wysłany do Szefa'); requestRender({ only: 'main' }); };
+A['hr-cancel'] = (el) => { const r = hrReqs().find((x) => x.id === el.dataset.id); if (!r || r.who !== ui.me) return; confirmPop(el, `Anulować wniosek (${hrFmtRange(r.from, r.to)})?`, 'Anuluj wniosek', () => { r.status = 'cancelled'; r.decidedAt = todayStr(); commit(); toast('Wniosek anulowany'); }); };
+
+/* ---------- Tryb pracy ---------- */
+function hrOfficeHTML(who) {
+  const mine = hrMine(who); const ym = ui.hrMonth || todayStr().slice(0, 7); const [y, mo] = ym.split('-').map(Number); const t = todayStr();
+  const first = `${ym}-01`; const start = addDays(first, -dowIdx(first)); const last = ymd(new Date(y, mo, 0)); const weeks = []; for (let d = start; d <= last; d = addDays(d, 7)) weeks.push(d);
+  const pat = (S.meta.hr.pattern || {})[who] || hrP(who).pattern;
+  const grid = weeks.map((mon) => {
+    let off = 0, avail = 0; const cells = Array.from({ length: 5 }, (_, i) => {
+      const d = addDays(mon, i); const inM = d.slice(0, 7) === ym; const s = hrStatusOn(who, d); if (s !== 'hol' && s !== 'off' && s !== 'sick') avail++; if (s === 'office') off++;
+      const edit = mine && inM && d >= t && s !== 'hol' && s !== 'off' && s !== 'sick'; const custom = ((S.meta.hr.over || {})[d] || {})[who];
+      return `<${edit ? 'button data-act="hr-cycle" data-d="' + d + '"' : 'div'} class="hr-cell ${inM ? '' : 'out'} ${d === t ? 'today' : ''} ${edit ? 'edit' : ''} m-${s}" ${edit ? `title="Kliknij, aby zmienić tryb pracy w tym dniu"` : ''}><small>${parseYmd(d).getDate()}</small>${inM ? hrModeChip(s) : ''}${custom && inM ? '<i class="hr-pin" title="Wyjątek od schematu tygodnia"></i>' : ''}</${edit ? 'button' : 'div'}>`;
+    }).join('');
+    const ok = avail === 0 || off >= Math.min(HR_MIN_OFFICE, avail); return `<div class="hr-row">${cells}<span class="hr-wk ${ok ? 'ok' : 'warn'}" title="Dni w biurze w tym tygodniu">${ico(ok ? 'check' : 'warn')}<b>${off}</b><small>biuro</small></span></div>`;
+  }).join('');
+  return `<div class="page-grid cols-2">
+    <section class="panel"><h2 class="ph">${ico('repeat')}Schemat tygodnia</h2><p class="hint">Domyślny tryb pracy w kolejne dni tygodnia. Pojedyncze dni zmienisz w kalendarzu obok.</p>
+      <div class="hr-pat">${DOW.slice(0, 5).map((d, i) => `<label class="fld"><span>${d}</span>${mine ? `<select data-chg="hr-pat" data-i="${i}">${['office', 'remote', 'field'].map((m) => `<option value="${m}" ${pat[i] === m ? 'selected' : ''}>${WORK_MODES[m][0]}</option>`).join('')}</select>` : hrModeChip(pat[i])}</label>`).join('')}</div>
+      <p class="hint">Polityka: minimum ${HR_MIN_OFFICE} dni w biurze w tygodniu (dni teren i urlop nie liczą się do limitu).</p>
+      <ul class="hr-key">${['office', 'remote', 'field', 'off', 'sick', 'hol'].map((m) => `<li>${hrModeChip(m)}</li>`).join('')}</ul></section>
+    <section class="panel"><h2 class="ph">${ico('calendar')}${esc(MONTHS[mo - 1])} ${y}<span class="hr-dnav"><button class="icon-btn sm" data-act="hr-month" data-d="-1" aria-label="Poprzedni miesiąc">${ico('chevl')}</button><button class="icon-btn sm" data-act="hr-month" data-d="1" aria-label="Następny miesiąc">${ico('chevr')}</button></span></h2>
+      <div class="hr-cal"><div class="hr-cal-h">${DOW.slice(0, 5).map((d) => `<span>${d}</span>`).join('')}<span>tydz.</span></div>${grid}</div>${mine ? '<p class="hint">Kliknij dzień, aby przełączać: schemat → biuro → zdalnie → teren → schemat.</p>' : ''}</section></div>`;
+}
+A['hr-month'] = (el) => { const ym = ui.hrMonth || todayStr().slice(0, 7); let [y, m] = ym.split('-').map(Number); m += Number(el.dataset.d); if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } ui.hrMonth = `${y}-${String(m).padStart(2, '0')}`; requestRender({ only: 'main' }); };
+C['hr-pat'] = (el) => { const who = ui.me; const h = S.meta.hr; h.pattern = h.pattern || {}; h.pattern[who] = (h.pattern[who] || hrP(who).pattern).slice(); h.pattern[who][Number(el.dataset.i)] = el.value; commit({ only: 'main' }); toast('Zapisano schemat tygodnia'); };
+A['hr-cycle'] = (el) => {
+  const d = el.dataset.d; const who = ui.me; const h = S.meta.hr; h.over = h.over || {}; const cur = (h.over[d] || {})[who]; const next = { undefined: 'office', office: 'remote', remote: 'field', field: undefined }[String(cur)];
+  const base = (h.pattern[who] || hrP(who).pattern)[dowIdx(d)]; h.over[d] = h.over[d] || {};
+  if (next === undefined || next === base) delete h.over[d][who]; else h.over[d][who] = next; if (!Object.keys(h.over[d]).length) delete h.over[d]; commit({ only: 'main' });
+};
+
+/* ---------- Wynagrodzenie ---------- */
+function hrPayHTML(who) {
+  const p = hrP(who); const slips = hrPayslips(who); const cur = hrCalc(p.base + sum(p.allow, (a) => a[1])); const pos = clamp((p.base - p.band[0]) / (p.band[1] - p.band[0]), 0, 1); const bonusYear = Math.round((p.base * p.bonusPct) / 100);
+  const maxNet = Math.max(...slips.map((s) => s.gross), 1);
+  return `<div class="page-grid">
+    <div class="tiles"><div class="tile"><span class="tile-t">Brutto miesięcznie</span><b class="tile-v sm">${esc(zl(p.base + sum(p.allow, (a) => a[1])))}</b><small>podstawa + dodatki</small></div>
+      <div class="tile"><span class="tile-t">Netto (orientacyjnie)</span><b class="tile-v sm">${esc(zl(cur.net))}</b><small>po składkach, podatku i PPK</small></div>
+      <div class="tile"><span class="tile-t">Premia roczna (cel)</span><b class="tile-v sm">${p.bonusPct}%</b><small>ok. ${esc(zl(bonusYear))} brutto, wypłata kwartalnie</small></div>
+      <div class="tile"><span class="tile-t">Następna wypłata</span><b class="tile-v sm">${esc(fmtLong(hrNextPay()))}</b><small>koniec miesiąca</small></div></div>
+    <div class="cols-2">
+      <section class="panel"><h2 class="ph">${ico('coin')}Skład wynagrodzenia</h2>
+        <table class="tbl hr-mini"><tbody><tr><td>Wynagrodzenie zasadnicze</td><td class="num">${esc(zl(p.base))}</td></tr>${p.allow.map(([n, v]) => `<tr><td>${esc(n)}</td><td class="num">${esc(zl(v))}</td></tr>`).join('')}<tr class="sum"><td>Brutto</td><td class="num">${esc(zl(cur.gross))}</td></tr><tr><td>Składki ZUS pracownika</td><td class="num">−${esc(zl(cur.zus))}</td></tr><tr><td>Składka zdrowotna</td><td class="num">−${esc(zl(cur.health))}</td></tr><tr><td>Zaliczka na podatek</td><td class="num">−${esc(zl(cur.pit))}</td></tr><tr><td>PPK (2% pracownika)</td><td class="num">−${esc(zl(cur.ppk))}</td></tr><tr class="sum"><td>Netto</td><td class="num">${esc(zl(cur.net))}</td></tr></tbody></table>
+        <p class="hint">Wyliczenie uproszczone, tylko poglądowe. Dane fikcyjne.</p></section>
+      <section class="panel"><h2 class="ph">${ico('trend')}Widełki i ścieżka rozwoju</h2><p>Grupa stanowisk <b>${esc(p.grade)}</b> · widełki ${esc(zl(p.band[0]))} – ${esc(zl(p.band[1]))}</p>
+        <div class="hr-band"><i style="left:${(pos * 100).toFixed(1)}%"></i><span style="width:${(pos * 100).toFixed(1)}%"></span></div><div class="hr-band-l"><small>min</small><small>Twoja podstawa: ${Math.round(pos * 100)}% widełek</small><small>max</small></div>
+        <h3 class="sev-h">Benefity</h3><ul class="hr-ben">${p.benefits.map((x) => `<li>${ico('check')}${esc(x)}</li>`).join('')}</ul></section></div>
+    <section class="panel"><h2 class="ph">${ico('file')}Paski wypłat <span class="count">${slips.length}</span></h2><div class="hr-bars">${slips.slice().reverse().map((s) => `<div class="hr-bar" title="${esc(monthTitle(s.ym))}: netto ${esc(zl(s.net))}"><i style="height:${Math.max(6, (s.net / maxNet) * 100)}%"></i><small>${MON_SHORT[Number(s.ym.slice(5, 7)) - 1]}</small></div>`).join('')}</div>
+      <div class="tbl-wrap"><table class="tbl hr-tbl"><thead><tr><th>Miesiąc</th><th>Wypłacono</th><th>Brutto</th><th>Premia</th><th>Potrącenia</th><th>Netto</th><th></th></tr></thead><tbody>${slips.map((s) => `<tr><td>${esc(monthTitle(s.ym))}</td><td>${esc(fmtShort(s.paid))}</td><td class="num">${esc(zl(s.gross))}</td><td class="num">${s.bonus ? esc(zl(s.bonus)) : '—'}</td><td class="num">${esc(zl(s.zus + s.health + s.pit + s.ppk))}</td><td class="num"><b>${esc(zl(s.net))}</b></td><td>${btn('hr-slip', `${ico('download')} Pobierz`, 'sm', `data-id="${who}" data-ym="${s.ym}"`)}</td></tr>`).join('')}</tbody></table></div></section></div>`;
+}
+async function hrDownload(name, text, mime) {
+  let done = false;
+  try { const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; if (dl) { await dl.save({ filename: name, data: text }); done = true; toast('Zapisano pasek wypłaty'); } } catch (e) { if (e && e.code === 'declined') return; }
+  if (!done) { try { const url = URL.createObjectURL(new Blob([text], { type: mime })); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); toast('Pobrano pasek wypłaty'); } catch (e) { toast('Nie udało się pobrać paska'); } }
+}
+A['hr-slip'] = (el) => {
+  const who = el.dataset.id; if (!(hrMine(who) || isBoss())) return; const s = hrPayslips(who).find((x) => x.ym === el.dataset.ym); if (!s) return; const p = hrP(who);
+  const row = (a, b) => `<tr><td>${esc(a)}</td><td style="text-align:right">${esc(b)}</td></tr>`;
+  const html = `<!doctype html><html lang="pl"><meta charset="utf-8"><title>Pasek wypłaty ${esc(s.ym)}</title><style>body{font:14px system-ui,sans-serif;max-width:520px;margin:30px auto;color:#222}h1{font-size:20px}table{width:100%;border-collapse:collapse}td{padding:6px 0;border-bottom:1px solid #eee}.s td{font-weight:700;border-top:2px solid #6a4ce2}small{color:#777}</style><h1>Pasek wypłaty: ${esc(monthTitle(s.ym))}</h1><p>${esc(hrName(who))}<br><small>${esc(p.pos)} · ${esc(p.dept)}<br>Wypłacono: ${esc(fmtLong(s.paid))}</small></p><table>${row('Wynagrodzenie zasadnicze', zl(s.base))}${s.allow ? row('Dodatki', zl(s.allow)) : ''}${s.bonus ? row('Premia kwartalna', zl(s.bonus)) : ''}${s.sickCut ? row('Potrącenie za chorobowe', '−' + zl(s.sickCut)) : ''}<tr class="s"><td>Brutto</td><td style="text-align:right">${esc(zl(s.gross))}</td></tr>${row('Składki ZUS', '−' + zl(s.zus))}${row('Składka zdrowotna', '−' + zl(s.health))}${row('Zaliczka na podatek', '−' + zl(s.pit))}${row('PPK (2%)', '−' + zl(s.ppk))}<tr class="s"><td>Netto</td><td style="text-align:right">${esc(zl(s.net))}</td></tr></table><p><small>Dokument demonstracyjny z fikcyjnymi danymi, bez wartości prawnej.</small></p></html>`;
+  hrDownload(`pasek-${s.ym}-${who}.html`, html, 'text/html');
+};
+
+/* ---------- Umowa i rozwój ---------- */
+function hrDocsHTML(who) {
+  const p = hrP(who); const t = todayStr(); const bhp = addDays(p.hired, 365 * 3 + 40); const med = addDays(t, 140 + (who.length * 9)); const chip = (d) => { const left = diffDays(d, t); return `<span class="tag tag-${left < 30 ? 'warn' : 'ok'}">ważne do ${esc(fmtShort(d))}${left < 30 ? ' (wkrótce)' : ''}</span>`; };
+  const bhpD = (() => { let d = p.hired; while (d < t) d = addDays(d, 365 * 3); return d; })();
+  const trainings = [['Szkolenie okresowe BHP', '2026-01-21', 0, 'Zakończone'], ['Warsztat: komunikacja w zespole', '2026-06-09', Math.round(p.trainUsed * 0.45), 'Zakończone'], ['Konferencja branżowa', '2026-10-27', Math.round(p.trainUsed * 0.55), 'Zakończone'], ['Szkolenie z analizy danych', '2027-01-14', 900, 'Zaplanowane']].filter((x) => p.trainUsed > 0 || x[0].includes('BHP'));
+  const goals = [['Zrealizować badanie jesienne w 21 sieciach', 72], ['Raporty dla klientów w terminie ≥ 95%', 58], ['Rozwój kompetencji: mentoring dla nowej osoby', 40]];
+  return `<div class="page-grid cols-2">
+    <section class="panel"><h2 class="ph">${ico('briefcase')}Umowa i stanowisko</h2><dl class="facts"><div><dt>Stanowisko</dt><dd>${esc(p.pos)}</dd></div><div><dt>Dział</dt><dd>${esc(p.dept)}</dd></div><div><dt>Przełożony</dt><dd>${esc(p.manager)}</dd></div><div><dt>Rodzaj umowy</dt><dd>${esc(p.contract)}</dd></div><div><dt>Wymiar etatu</dt><dd>1/1</dd></div><div><dt>Zatrudniony od</dt><dd>${esc(fmtLong(p.hired))} (${esc(hrSeniority(who))})</dd></div><div><dt>Miejsce pracy</dt><dd>${esc(p.loc)}</dd></div><div><dt>Okres wypowiedzenia</dt><dd>${p.contract.includes('określony') ? '2 tygodnie' : '3 miesiące'}</dd></div></dl></section>
+    <section class="panel"><h2 class="ph">${ico('file')}Dokumenty i badania</h2><ul class="hr-docs"><li><span>Badania lekarskie (okresowe)</span>${chip(med)}</li><li><span>Szkolenie BHP</span>${chip(bhpD)}</li><li><span>Umowa o pracę</span><span class="tag tag-ok">podpisana</span></li><li><span>Oświadczenie o poufności (NDA)</span><span class="tag tag-ok">podpisane</span></li><li><span>Zgoda na przetwarzanie danych (RODO)</span><span class="tag tag-ok">aktualna</span></li></ul><p class="hint">Dokumenty fikcyjne, bez plików do pobrania.</p></section>
+    <section class="panel"><h2 class="ph">${ico('target')}Cele i ocena okresowa</h2><div class="hr-rate"><b>${p.rating.toFixed(1)}</b><span>/ 5<small>ostatnia ocena roczna (grudzień 2025)</small></span></div><ul class="hr-goals">${goals.map(([g, v]) => `<li><span>${esc(g)}</span>${meter(v)}<small>${v}%</small></li>`).join('')}</ul><p class="hint">Następna rozmowa oceniająca: 10 grudnia 2026.</p></section>
+    <section class="panel"><h2 class="ph">${ico('star')}Szkolenia i budżet rozwojowy</h2><div class="hr-budget"><b>${esc(zl(p.trainUsed))}</b><span>wykorzystano z ${esc(zl(p.train))} w ${t.slice(0, 4)}</span></div>${meter(Math.min(100, (p.trainUsed / p.train) * 100))}<ul class="hr-train">${trainings.map(([n, d, c, st]) => `<li><span><b>${esc(n)}</b><small>${esc(fmtLong(d))}${c ? ' · ' + esc(zl(c)) : ''}</small></span><span class="tag tag-${st === 'Zakończone' ? 'ok' : 'acc'}">${st}</span></li>`).join('')}</ul></section></div>`;
+}
+
+/* ---------- Szef: zespół, wnioski, nieobecności, płace ---------- */
+function hrConflictsOf(r) {
+  const others = hrIds().filter((id) => id !== r.who && hrReqsOf(id).some((x) => x.status === 'approved' && x.from <= r.to && x.to >= r.from)).map(hrFirst);
+  const meets = Object.values(S.meetings).filter((m) => m.date >= r.from && m.date <= r.to && (m.participants || []).includes(r.who) && !/stand-up|1:1/i.test(m.title)).sort((a, b) => a.date.localeCompare(b.date));
+  const tasks = allTasks().filter((c) => !isCardClosed(c) && c.due && c.due >= r.from && c.due <= r.to && (c.members || []).includes(r.who) && taskPeriod(c) !== 'future');
+  return { others, meets, tasks };
+}
+function hrTeamHTML() {
+  const t = todayStr(); const pend = hrPendingAll(); const absent = hrAbsentOn(t); const ym = t.slice(0, 7);
+  const monthDays = sum(hrIds(), (id) => hrReqsOf(id).filter((r) => r.status === 'approved' && r.from.slice(0, 7) <= ym && r.to.slice(0, 7) >= ym && r.type !== 'sick').reduce((a, r) => a + workdaysBetween(r.from < `${ym}-01` ? `${ym}-01` : r.from, r.to > `${ym}-31` ? `${ym}-31` : r.to), 0));
+  const avgUsed = Math.round(sum(hrIds(), (id) => { const b = hrBalance(id); return ((b.used + b.planned) / b.total) * 100; }) / hrIds().length);
+  const reqCards = pend.length ? pend.map((r) => { const m = LEAVE_TYPES[r.type] || {}; const b = hrBalance(r.who); const c = hrConflictsOf(r);
+    return `<li class="hr-req"><div class="hr-req-h"><span>${avatar(r.who, 'sm')}</span><div><b>${esc(hrName(r.who))}</b><small>${esc(m.label)} · ${esc(hrFmtRange(r.from, r.to))} · ${r.days} ${plural(r.days, 'dzień roboczy', 'dni robocze', 'dni roboczych')}</small></div><span class="tag tag-acc">złożono ${esc(fmtShort(r.created))}</span></div>
+      ${r.note ? `<p class="hr-note">${esc(r.note)}${r.deputy ? ` · zastępstwo: ${esc(hrFirst(r.deputy))}` : ''}</p>` : ''}
+      <ul class="hr-facts"><li>${ico('sun')}Po zatwierdzeniu zostanie <b>${b.leftAfterPending}</b> z ${b.total} dni urlopu</li>${c.others.length ? `<li class="warn">${ico('warn')}W tym czasie nieobecni: ${esc(c.others.join(', '))}</li>` : ''}${c.meets.length ? `<li class="warn">${ico('calendar')}Spotkania w tym czasie: ${esc(c.meets.slice(0, 2).map((x) => `${x.title} (${fmtShort(x.date)})`).join('; '))}${c.meets.length > 2 ? ` i ${c.meets.length - 2} więcej` : ''}</li>` : ''}${c.tasks.length ? `<li class="warn">${ico('clock')}Terminy zadań: ${esc(c.tasks.slice(0, 2).map((x) => x.title.replace(/\s+—.*$/, '')).join('; '))}${c.tasks.length > 2 ? ` i ${c.tasks.length - 2} więcej` : ''}</li>` : ''}</ul>
+      <div class="row gap wrap"><input class="hr-dn" id="hr-note-${r.id}" placeholder="Uwagi do decyzji (wymagane przy odrzuceniu)" maxlength="160" aria-label="Uwagi do decyzji">${btn('hr-approve', `${ico('check')} Zatwierdzam`, 'primary sm', `data-id="${r.id}"`)}${btn('hr-reject', 'Odrzucam', 'sm danger', `data-id="${r.id}"`)}</div></li>`; }).join('') : '';
+  /* oś nieobecności: 6 tygodni od bieżącego poniedziałku */
+  const gs = addDays(t, -dowIdx(t)); const days = Array.from({ length: 42 }, (_, i) => addDays(gs, i));
+  const gantt = `<div class="hr-gantt" style="--n:42"><div class="hr-gh"><span></span>${days.map((d) => `<i class="${dowIdx(d) >= 5 ? 'we' : ''} ${d === t ? 'today' : ''}">${dowIdx(d) === 0 ? `<b>${parseYmd(d).getDate()}</b><small>${MON_SHORT[parseYmd(d).getMonth()]}</small>` : ''}</i>`).join('')}</div>${hrIds().map((id) => `<div class="hr-gr"><span><b>${esc(hrFirst(id))}</b></span>${days.map((d) => { const s = hrStatusOn(id, d); const pe = hrReqsOf(id).some((r) => r.status === 'pending' && r.from <= d && r.to >= d); return `<i class="${dowIdx(d) >= 5 ? 'we' : ''} ${d === t ? 'today' : ''} ${s === 'off' ? 'off' : s === 'sick' ? 'sick' : s === 'hol' ? 'hol' : ''} ${pe ? 'pend' : ''}" title="${esc(hrName(id) + ', ' + fmtShort(d) + ': ' + (pe ? 'wniosek oczekuje' : (WORK_MODES[s] || ['—'])[0]))}"></i>`; }).join('')}</div>`).join('')}</div><ul class="legend inline"><li><i style="background:#ee7fac"></i>urlop</li><li><i style="background:#dc3c3d"></i>L4</li><li><i style="background:repeating-linear-gradient(135deg,#f2a600 0 3px,#fff 3px 6px)"></i>wniosek czeka</li><li><i style="background:#d9d1ee"></i>święto</li></ul>`;
+  const upcoming = hrReqs().filter((r) => r.status === 'approved' && r.to >= t).sort((a, b) => a.from.localeCompare(b.from)).slice(0, 8);
+  const rows = hrIds().map((id) => { const p = hrP(id); const b = hrBalance(id); const s = hrStatusOn(id, t); return `<tr class="trow" data-act="hr-who" data-id="${id}" tabindex="0" data-enter="hr-who"><td><div class="ct-in">${avatar(id, 'sm')}<span class="t-text">${esc(hrName(id))}</span></div></td><td>${esc(p.pos)}</td><td>${esc(hrSeniority(id))}</td><td>${b.left} / ${b.total}</td><td>${s === 'weekend' || s === 'hol' ? '<span class="muted">—</span>' : hrModeChip(s)}</td><td class="num">${esc(zl(p.base + sum(p.allow, (a) => a[1])))}</td></tr>`; }).join('');
+  const totalGross = sum(hrIds(), (id) => { const p = hrP(id); return p.base + sum(p.allow, (a) => a[1]); }); const maxG = Math.max(...hrIds().map((id) => hrP(id).base + sum(hrP(id).allow, (a) => a[1])), 1);
+  return `<div class="hr"><div class="page-grid">
+    <div class="tiles"><div class="tile ${pend.length ? 'acc' : ''}"><span class="tile-t">Wnioski do zatwierdzenia</span><b class="tile-v">${pend.length}</b><small>${pend.length ? 'czekają na Twoją decyzję' : 'brak oczekujących'}</small></div>
+      <div class="tile"><span class="tile-t">Dziś nieobecni</span><b class="tile-v">${absent.length}</b><small>${absent.length ? esc(absent.map(hrFirst).join(', ')) : 'cały zespół w pracy'}</small></div>
+      <div class="tile"><span class="tile-t">Dni urlopu w tym miesiącu</span><b class="tile-v">${monthDays}</b><small>suma w zespole</small></div>
+      <div class="tile"><span class="tile-t">Wykorzystanie urlopów</span><b class="tile-v">${avgUsed}%</b><small>średnio wg puli rocznej</small></div></div>
+    ${pend.length ? `<section class="panel"><h2 class="ph">${ico('gavel')}Wnioski urlopowe do zatwierdzenia <span class="count">${pend.length}</span></h2><ul class="hr-reqs">${reqCards}</ul></section>` : ''}
+    <section class="panel"><h2 class="ph">${ico('calendar')}Kalendarz nieobecności zespołu <small>6 tygodni</small></h2>${gantt}<ul class="hr-uplist">${upcoming.map((r) => `<li><span class="hr-dot" style="background:${(LEAVE_TYPES[r.type] || {}).color}"></span><b>${esc(hrFirst(r.who))}</b> ${esc(hrFmtRange(r.from, r.to))} <small>${esc((LEAVE_TYPES[r.type] || {}).label)}</small></li>`).join('')}</ul></section>
+    <section class="panel"><h2 class="ph">${ico('users')}Zespół <small>kliknij osobę, aby zobaczyć kartę kadrową</small></h2><div class="tbl-wrap"><table class="tbl hr-tbl"><thead><tr><th>Osoba</th><th>Stanowisko</th><th>Staż</th><th>Urlop (zostaje / pula)</th><th>Dziś</th><th>Brutto / mies.</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="row gap pt">${btn('hr-who', `${ico('user')} Moje dane kadrowe`, 'sm', 'data-id="boss"')}</div></section>
+    <section class="panel"><h2 class="ph">${ico('coin')}Koszty płac <small>dane poufne</small></h2><ul class="hr-pay">${hrIds().map((id) => { const g = hrP(id).base + sum(hrP(id).allow, (a) => a[1]); return `<li><span>${esc(hrFirst(id))}</span><span class="hr-pbar"><i style="width:${(g / maxG) * 100}%"></i></span><b>${esc(zl(g))}</b></li>`; }).join('')}</ul><p class="hr-total">Razem brutto miesięcznie: <b>${esc(zl(totalGross))}</b> · koszt pracodawcy ok. <b>${esc(zl(totalGross * 1.2048))}</b></p></section>
+  </div></div>`;
+}
+K['hr-who'] = (el) => A['hr-who'](el);
+function hrDecide(id, status) {
+  const r = hrReqs().find((x) => x.id === id); if (!r || r.status !== 'pending' || !isBoss()) return; const note = (($(`#hr-note-${id}`) || {}).value || '').trim();
+  if (status === 'rejected' && !note) { const i = $(`#hr-note-${id}`); if (i) i.focus(); toast('Dodaj krótkie uzasadnienie odrzucenia.'); return; }
+  if (status === 'approved' && LEAVE_TYPES[r.type].balance && hrBalance(r.who, Number(r.from.slice(0, 4))).leftAfterPending < 0) { toast('Pracownik nie ma wystarczającej liczby dni urlopu.'); return; }
+  Object.assign(r, { status, decidedAt: todayStr(), decisionNote: note }); commit(); toast(`${hrName(r.who)}: wniosek ${status === 'approved' ? 'zatwierdzony' : 'odrzucony'}`);
+}
+A['hr-approve'] = (el) => hrDecide(el.dataset.id, 'approved'); A['hr-reject'] = (el) => hrDecide(el.dataset.id, 'rejected');
 
 'use strict';
 /* Menedżerski Panel Zarządzania — ryzyka i macierz, PESTEL, SWOT, karta wyników, raport statusowy, plan działań, budżet */
@@ -5453,10 +5881,12 @@ A['exp-add'] = expAdd; K['exp-add'] = expAdd;
 const NAV_BOSS = [
   { group: 'Zarządzanie', items: ['overview', 'decisions', 'tasks', 'team', 'schedule'] },
   { group: 'Kontrola', items: ['risks', 'budget', 'scorecard', 'report'] },
+  { group: 'Kadry', items: ['hr'] },
   { group: 'Analiza i plan', items: ['dashboards', 'history', 'strategy', 'plan', 'project'] },
 ];
 const NAV_ME = [
   { group: 'Moja praca', items: ['overview', 'tasks', 'schedule', 'dashboards'] },
+  { group: 'Kadry', items: ['hr'] },
   { group: 'Projekt', items: ['project'] },
 ];
 const navFor = () => (isBoss() ? NAV_BOSS : NAV_ME);
@@ -5472,6 +5902,7 @@ const VIEWS = {
   scorecard: { hash: 'wyniki', label: 'Karta wyników', icon: 'target', title: 'Karta wyników', sub: () => 'Wskaźniki projektu: cel, wartość bieżąca i stan', render: () => renderScorecardView() },
   report: { hash: 'raport', label: 'Raport statusowy', icon: 'file', title: 'Raport statusowy', sub: () => `Stan na ${fmtLong(todayStr())}`, render: () => renderReportView() },
   dashboards: { hash: 'dashboardy', label: 'Dashboardy', icon: 'dash', title: 'Dashboardy', sub: () => 'Gotowe szablony i własne widżety, które pokazują dane w ciekawy sposób', render: () => renderDashView() },
+  hr: { hash: 'kadry', label: 'Kadry i urlopy', icon: 'badge', title: 'Kadry i urlopy', sub: () => (isBoss() ? 'Zespół, wnioski urlopowe, nieobecności i płace (dane fikcyjne)' : 'Urlopy, tryb pracy, wynagrodzenie i umowa (dane fikcyjne)'), render: () => renderHrView() },
   history: { hash: 'historia', label: 'Historia i plan', icon: 'trend', title: 'Historia i plan', sub: () => 'Od stycznia 2026 do lutego 2027: co się wydarzyło i co zaplanowano', render: () => renderHistoryView() },
   strategy: { hash: 'analiza', label: 'PESTEL i SWOT', icon: 'layers', title: 'PESTEL i SWOT', sub: () => 'Otoczenie projektu i analiza sytuacji', render: () => renderStrategyView() },
   plan: { hash: 'plan', label: 'Plan działań', icon: 'flag', title: 'Plan działań', sub: () => 'Re-baseline 14–28 listopada 2026', render: () => renderPlanView() },
@@ -5481,6 +5912,7 @@ const VIEW_ME = {
   overview: { label: 'Mój przegląd', title: 'Mój przegląd', sub: () => `${(memberById(ui.me) || BOSS).name} · stan na ${fmtLong(todayStr())}`, render: () => renderMyOverview() },
   tasks: { label: 'Moje zadania', title: 'Moje zadania', sub: () => 'Tylko zadania, za które odpowiadasz: status, terminy i postęp' },
   schedule: { label: 'Mój harmonogram', title: 'Mój harmonogram', sub: () => 'Twoje spotkania i terminy Twoich zadań' },
+  hr: { label: 'Kadry i urlopy', title: 'Kadry i urlopy', sub: () => 'Twoje saldo urlopu, tryb pracy, wynagrodzenie i umowa (dane fikcyjne)' },
   dashboards: { label: 'Moje dashboardy', title: 'Moje dashboardy', sub: () => 'Twoje zadania, terminy i spotkania w wykresach' },
 };
 const vw = (k) => Object.assign({}, VIEWS[k], isBoss() ? {} : (VIEW_ME[k] || {}));
@@ -5556,6 +5988,7 @@ const SYNC = {
 
 function navBadge(k) {
   if (k === 'decisions' && isBoss()) { const n = decisionsPending().length; return n ? `<i class="nbadge acc" title="Prośby czekające na decyzję">${n}</i>` : ''; }
+  if (k === 'hr' && isBoss()) { ensureHr(); const n = hrPendingAll().length; return n ? `<i class="nbadge acc" title="Wnioski urlopowe do zatwierdzenia">${n}</i>` : ''; }
   if (k === 'tasks') { const n = scopeCards(taskCards()).filter((c) => !isCardClosed(c) && dueState(c) === 'overdue').length; return n ? `<i class="nbadge bad" title="Zadania po terminie">${n}</i>` : ''; }
   return '';
 }
@@ -5598,7 +6031,7 @@ function setMe(id) {
   if (id === 'boss' && !bossAllowed()) { toast('Widok Szefa jest dostępny tylko dla właściciela i redaktorów panelu.'); return false; }
   ui.me = id;
   Object.assign(ui.tf, { q: '', status: '', member: '', due: '', label: '', phase: '', period: 'now', group: 'status' });
-  ui.dashPerson = ''; ui.dashEdit = false; ui.dashId = '';
+  ui.dashPerson = ''; ui.dashEdit = false; ui.dashId = ''; ui.hrWho = ''; ui.hrTab = 'overview'; ui.hrDay = '';
   if (!allowedViews().includes(ui.view)) ui.view = 'overview';
   ui.cardId = null; ui.navOpen = false; saveUi(); setHash(viewHash()); requestRender();
   return true;
@@ -5652,7 +6085,7 @@ async function connectShared() {
   P.admin = typeof admin === 'boolean' ? admin : null;
   const ok = await initShared(db, canWrite);
   P.ready = true;
-  if (ok) { simSync(); ensureDashboards(); requestRender(); }
+  if (ok) { simSync(); ensureDashboards(); ensureHr(); requestRender(); }
   ensureLogin();
 }
 
@@ -5666,7 +6099,7 @@ function boot() {
   applyHash();
   setHash(viewHash());
   doRender({ all: true });
-  simSync(); ensureDashboards(); if (typeof szReset === 'function') szReset();
+  simSync(); ensureDashboards(); ensureHr(); if (typeof szReset === 'function') szReset();
   renderLogin();
   connectShared();
   window.addEventListener('beforeunload', () => flush());

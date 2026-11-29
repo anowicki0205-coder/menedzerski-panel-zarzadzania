@@ -3,7 +3,7 @@
 
 const ROOMS = ['Sala A', 'Sala B', 'Online', 'Gabinet szefa', 'Inne miejsce'];
 const BOOKABLE = ['Sala A', 'Sala B'];
-const plShow = { meet: true, cards: true };
+const plShow = { meet: true, cards: true , abs: true };
 const isNarrow = () => window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
 const plMode = () => (ui.plannerMode === 'month' && isNarrow() && !ui.plModeTouched ? 'agenda' : ui.plannerMode);
 
@@ -72,6 +72,7 @@ function renderPlannerView() {
     <div class="seg" role="group" aria-label="Widok"><button class="${plMode() === 'month' ? 'on' : ''}" data-act="pl-mode" data-m="month" aria-pressed="${plMode() === 'month'}">Miesiąc</button><button class="${plMode() === 'agenda' ? 'on' : ''}" data-act="pl-mode" data-m="agenda" aria-pressed="${plMode() === 'agenda'}">Lista</button></div>
     <label class="chk sm"><input type="checkbox" data-chg="pl-show" data-k="meet" ${plShow.meet ? 'checked' : ''}><span>Spotkania</span></label>
     <label class="chk sm"><input type="checkbox" data-chg="pl-show" data-k="cards" ${plShow.cards ? 'checked' : ''}><span>Terminy kart</span></label>
+    <label class="chk sm"><input type="checkbox" data-chg="pl-show" data-k="abs" ${plShow.abs ? 'checked' : ''}><span>Nieobecności</span></label>
     <span class="grow"></span>${btn('meeting-new', `${ico('plus')} Nowe spotkanie`, 'primary')}</div>`;
   const body = plMode() === 'agenda' ? plannerAgenda() : plannerMonth(ym);
   return `<div class="sheet">${head}<div class="pl-grid"><div class="pl-main">${body}</div><aside class="pl-side">${roomsPanel()}${upcomingPanel()}</aside></div></div>`;
@@ -80,9 +81,11 @@ function dayItems(day) {
   const items = [];
   if (plShow.meet) for (const m of scopeMeetings(meetingsSorted())) if (m.date === day) items.push({ k: 'm', t: m.start, m });
   if (plShow.cards) for (const c of scopeCards(allActiveCards())) if (c.due === day) items.push({ k: 'c', t: '99:99', c });
+  if (plShow.abs && typeof hrAbsentOn === 'function' && S.meta.hr) { const ab = isBoss() ? hrAbsentOn(day) : hrAbsentOn(day).filter((id) => id === ui.me); if (ab.length) items.push({ k: 'a', t: '00:00', ab }); }
   return sortBy(items, (x) => x.t);
 }
 function itemChip(it) {
+  if (it.k === 'a') { const nm = it.ab.map(hrFirst).join(', '); return `<span class="ev ev-abs" title="${isBoss() ? 'Nieobecni: ' : 'Twoja nieobecność: '}${esc(nm)}">${ico('sun')} ${isBoss() ? 'Nieobecni: ' + esc(nm) : 'Nieobecność'}</span>`; }
   if (it.k === 'm') return `<button class="ev ev-meet ${it.m.status === 'done' ? 'is-done' : ''}" data-act="open-meeting" data-id="${it.m.id}" title="${esc(it.m.title)} · ${it.m.start}–${it.m.end} · ${esc(it.m.room)}"><i>${it.m.start}</i> ${it.m.series ? '↻ ' : ''}${esc(it.m.title)}</button>`;
   const ds = dueState(it.c);
   return `<button class="ev ev-card due-${ds}" data-act="open-card" data-card="${it.c.id}" title="Termin karty: ${esc(it.c.title)}">${ico('clock')} ${it.c.series ? '↻ ' : ''}${esc(it.c.title)}</button>`;
@@ -94,7 +97,7 @@ function plannerMonth(ym) {
     const shown = items.slice(0, 3);
     return `<div class="day ${inMonth ? '' : 'out'} ${d === today ? 'today' : ''} ${dowIdx(d) >= 5 ? 'wkd' : ''}" data-act="pl-day" data-date="${d}">
       <span class="dn">${dt.getDate() === 1 ? `${dt.getDate()} ${MON_SHORT[dt.getMonth()]}` : dt.getDate()}</span>
-      <span class="dots" aria-hidden="true">${items.slice(0, 4).map((it) => (it.k === 'm' ? '<i class="dot-m"></i>' : `<i class="dot-c due-${dueState(it.c)}"></i>`)).join('')}</span>
+      <span class="dots" aria-hidden="true">${items.slice(0, 4).map((it) => (it.k === 'a' ? '<i class="dot-a"></i>' : it.k === 'm' ? '<i class="dot-m"></i>' : `<i class="dot-c due-${dueState(it.c)}"></i>`)).join('')}</span>
       <div class="evs">${shown.map(itemChip).join('')}${items.length > 3 ? `<button class="more" data-act="pl-more" data-date="${d}">+${items.length - 3} więcej</button>` : ''}</div></div>`;
   }).join('');
   return `<div class="cal-scroll"><div class="cal"><div class="cal-dow">${DOW.map((d) => `<span>${d}</span>`).join('')}</div><div class="cal-days">${cells}</div></div></div>
@@ -106,7 +109,7 @@ function plannerAgenda() {
   const start = monthKey(todayStr()) === ui.calMonth ? todayStr() : from;
   for (let i = 0; i < 62; i++) { const d = addDays(start, i); if (dayItems(d).length) dates.push(d); }
   if (!dates.length) return '<div class="empty-note">Brak spotkań i terminów w tym okresie. Dodaj spotkanie przyciskiem „Nowe spotkanie”.</div>';
-  return `<div class="agenda">${dates.map((d) => `<section><h3>${fmtDow(d)}, ${fmtLong(d)}${d === todayStr() ? ' <span class="tag tag-acc">dziś</span>' : ''}</h3>${dayItems(d).map((it) => it.k === 'm'
+  return `<div class="agenda">${dates.map((d) => `<section><h3>${fmtDow(d)}, ${fmtLong(d)}${d === todayStr() ? ' <span class="tag tag-acc">dziś</span>' : ''}</h3>${dayItems(d).map((it) => it.k === 'a' ? `<div class="ag-row ag-abs"><span class="ag-time">${ico('sun')}</span><span class="ag-t"><b>${isBoss() ? 'Nieobecni: ' + esc(it.ab.map(hrFirst).join(', ')) : 'Twoja nieobecność'}</b></span></div>` : it.k === 'm'
     ? `<button class="ag-row" data-act="open-meeting" data-id="${it.m.id}"><span class="ag-time">${it.m.start}–${it.m.end}</span><span class="ag-t"><b>${esc(it.m.title)}</b><small>${ico('pin')} ${esc(it.m.room)} · ${(it.m.participants || []).length} ${plural((it.m.participants || []).length, 'osoba', 'osoby', 'osób')}${it.m.series ? ` · ↻ ${esc(it.m.series.label || '')}` : ''}</small></span><span class="av-stack">${avatarStack(it.m.participants, 'sm')}</span></button>`
     : `<button class="ag-row" data-act="open-card" data-card="${it.c.id}"><span class="ag-time">termin</span><span class="ag-t"><b>${esc(it.c.title)}</b><small>${ico('board')} ${esc((S.lists[it.c.listId] || {}).title || '')}</small></span><span class="av-stack">${avatarStack(it.c.members, 'sm')}</span></button>`).join('')}</section>`).join('')}</div>`;
 }

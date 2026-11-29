@@ -4,10 +4,12 @@
 const NAV_BOSS = [
   { group: 'Zarządzanie', items: ['overview', 'decisions', 'tasks', 'team', 'schedule'] },
   { group: 'Kontrola', items: ['risks', 'budget', 'scorecard', 'report'] },
+  { group: 'Kadry', items: ['hr'] },
   { group: 'Analiza i plan', items: ['dashboards', 'history', 'strategy', 'plan', 'project'] },
 ];
 const NAV_ME = [
   { group: 'Moja praca', items: ['overview', 'tasks', 'schedule', 'dashboards'] },
+  { group: 'Kadry', items: ['hr'] },
   { group: 'Projekt', items: ['project'] },
 ];
 const navFor = () => (isBoss() ? NAV_BOSS : NAV_ME);
@@ -23,6 +25,7 @@ const VIEWS = {
   scorecard: { hash: 'wyniki', label: 'Karta wyników', icon: 'target', title: 'Karta wyników', sub: () => 'Wskaźniki projektu: cel, wartość bieżąca i stan', render: () => renderScorecardView() },
   report: { hash: 'raport', label: 'Raport statusowy', icon: 'file', title: 'Raport statusowy', sub: () => `Stan na ${fmtLong(todayStr())}`, render: () => renderReportView() },
   dashboards: { hash: 'dashboardy', label: 'Dashboardy', icon: 'dash', title: 'Dashboardy', sub: () => 'Gotowe szablony i własne widżety, które pokazują dane w ciekawy sposób', render: () => renderDashView() },
+  hr: { hash: 'kadry', label: 'Kadry i urlopy', icon: 'badge', title: 'Kadry i urlopy', sub: () => (isBoss() ? 'Zespół, wnioski urlopowe, nieobecności i płace (dane fikcyjne)' : 'Urlopy, tryb pracy, wynagrodzenie i umowa (dane fikcyjne)'), render: () => renderHrView() },
   history: { hash: 'historia', label: 'Historia i plan', icon: 'trend', title: 'Historia i plan', sub: () => 'Od stycznia 2026 do lutego 2027: co się wydarzyło i co zaplanowano', render: () => renderHistoryView() },
   strategy: { hash: 'analiza', label: 'PESTEL i SWOT', icon: 'layers', title: 'PESTEL i SWOT', sub: () => 'Otoczenie projektu i analiza sytuacji', render: () => renderStrategyView() },
   plan: { hash: 'plan', label: 'Plan działań', icon: 'flag', title: 'Plan działań', sub: () => 'Re-baseline 14–28 listopada 2026', render: () => renderPlanView() },
@@ -32,6 +35,7 @@ const VIEW_ME = {
   overview: { label: 'Mój przegląd', title: 'Mój przegląd', sub: () => `${(memberById(ui.me) || BOSS).name} · stan na ${fmtLong(todayStr())}`, render: () => renderMyOverview() },
   tasks: { label: 'Moje zadania', title: 'Moje zadania', sub: () => 'Tylko zadania, za które odpowiadasz: status, terminy i postęp' },
   schedule: { label: 'Mój harmonogram', title: 'Mój harmonogram', sub: () => 'Twoje spotkania i terminy Twoich zadań' },
+  hr: { label: 'Kadry i urlopy', title: 'Kadry i urlopy', sub: () => 'Twoje saldo urlopu, tryb pracy, wynagrodzenie i umowa (dane fikcyjne)' },
   dashboards: { label: 'Moje dashboardy', title: 'Moje dashboardy', sub: () => 'Twoje zadania, terminy i spotkania w wykresach' },
 };
 const vw = (k) => Object.assign({}, VIEWS[k], isBoss() ? {} : (VIEW_ME[k] || {}));
@@ -107,6 +111,7 @@ const SYNC = {
 
 function navBadge(k) {
   if (k === 'decisions' && isBoss()) { const n = decisionsPending().length; return n ? `<i class="nbadge acc" title="Prośby czekające na decyzję">${n}</i>` : ''; }
+  if (k === 'hr' && isBoss()) { ensureHr(); const n = hrPendingAll().length; return n ? `<i class="nbadge acc" title="Wnioski urlopowe do zatwierdzenia">${n}</i>` : ''; }
   if (k === 'tasks') { const n = scopeCards(taskCards()).filter((c) => !isCardClosed(c) && dueState(c) === 'overdue').length; return n ? `<i class="nbadge bad" title="Zadania po terminie">${n}</i>` : ''; }
   return '';
 }
@@ -149,7 +154,7 @@ function setMe(id) {
   if (id === 'boss' && !bossAllowed()) { toast('Widok Szefa jest dostępny tylko dla właściciela i redaktorów panelu.'); return false; }
   ui.me = id;
   Object.assign(ui.tf, { q: '', status: '', member: '', due: '', label: '', phase: '', period: 'now', group: 'status' });
-  ui.dashPerson = ''; ui.dashEdit = false; ui.dashId = '';
+  ui.dashPerson = ''; ui.dashEdit = false; ui.dashId = ''; ui.hrWho = ''; ui.hrTab = 'overview'; ui.hrDay = '';
   if (!allowedViews().includes(ui.view)) ui.view = 'overview';
   ui.cardId = null; ui.navOpen = false; saveUi(); setHash(viewHash()); requestRender();
   return true;
@@ -203,7 +208,7 @@ async function connectShared() {
   P.admin = typeof admin === 'boolean' ? admin : null;
   const ok = await initShared(db, canWrite);
   P.ready = true;
-  if (ok) { simSync(); ensureDashboards(); requestRender(); }
+  if (ok) { simSync(); ensureDashboards(); ensureHr(); requestRender(); }
   ensureLogin();
 }
 
@@ -217,7 +222,7 @@ function boot() {
   applyHash();
   setHash(viewHash());
   doRender({ all: true });
-  simSync(); ensureDashboards(); if (typeof szReset === 'function') szReset();
+  simSync(); ensureDashboards(); ensureHr(); if (typeof szReset === 'function') szReset();
   renderLogin();
   connectShared();
   window.addEventListener('beforeunload', () => flush());

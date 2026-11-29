@@ -36,6 +36,7 @@ function attentionItems() {
   (S.meta.plan ? S.meta.plan.rows : []).filter((r) => !r.done && r.due && r.due < today).forEach((r) => {
     items.push({ sev: 'high', ico: 'flag', title: r.action, detail: `Krok planu po terminie (${r.when}) · ${r.owner}`, kind: 'Plan działań', btn: ['Plan działań', 'goto-view', 'data-v="plan"'] });
   });
+  if (typeof hrPendingAll === 'function') { ensureHr(); if (S.meta.hr) hrPendingAll().forEach((r) => items.push({ sev: 'med', ico: 'sun', title: `${hrName(r.who)}: ${(LEAVE_TYPES[r.type] || {}).label.toLowerCase()}, ${hrFmtRange(r.from, r.to)}`, detail: `Wniosek czeka od ${fmtShort(r.created)} · ${r.days} ${plural(r.days, 'dzień roboczy', 'dni robocze', 'dni roboczych')}`, kind: 'Wniosek urlopowy', btn: ['Kadry', 'goto-view', 'data-v="hr"'] })); }
   const order = { high: 0, med: 1, low: 2 };
   return items.sort((a, b) => order[a.sev] - order[b.sev]);
 }

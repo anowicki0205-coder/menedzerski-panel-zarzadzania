@@ -749,6 +749,9 @@ body.locked #szef-root, body.present #szef-root { display: none !important; }
 .sz-send { border: 0; box-shadow: none; } .sz-fab { border: 0; }
 .sz-btn { border: 1px solid var(--accent-line); } .sz-btn.primary { border-color: transparent; } .sz-btn.ghost { border-color: var(--line); } .sz-lnk { border: 1px solid var(--line); }
 
+.sz-fab { transform: scale(var(--sz-s, 1)); transform-origin: 50% 50%; transition: transform .14s ease-out, box-shadow .2s; } .sz-fab:hover { transform: scale(var(--sz-s, 1.6)) rotate(-4deg); }
+.sz-open .sz-fab { transform: none; }
+
 </style>
 </head>
 <body>
@@ -4273,7 +4276,7 @@ function dcGauge(cfg, c) {
   const m = dashMetric(cfg.metric); if (m.locked) return dcLock(); if (!m.gauge) return dcEmpty('Ta metryka nie ma celu do pokazania na mierniku');
   const g = m.gauge; const w = c.w; const R = Math.max(40, Math.min(w / 2 - 16, c.h - 56)); const cx = w / 2, cy = R + 16; const sw = 14;
   const frac = clamp(m.value / (g.max || 1), 0, 1); const a = (f) => Math.PI * (1 - f); const pt = (f, r) => [cx + r * Math.cos(a(f)), cy - r * Math.sin(a(f))];
-  const arc = (f0, f1, r) => { const [x0, y0] = pt(f0, r), [x1, y1] = pt(f1, r); return `M${x0},${y0}A${r},${r} 0 ${f1 - f0 > 0.5 ? 1 : 0} 1 ${x1},${y1}`; };
+  const arc = (f0, f1, r) => { const [x0, y0] = pt(f0, r), [x1, y1] = pt(f1, r); return `M${x0},${y0}A${r},${r} 0 0 1 ${x1},${y1}`; };
   const ok = g.mode === 'atmost' ? m.value <= g.target : m.value >= g.target; const near = g.mode === 'atmost' ? m.value <= g.target * 1.25 : m.value >= (g.warn !== undefined ? g.warn : g.target * 0.8);
   const st = m.status || (ok ? 'ok' : near ? 'warn' : 'bad'); const col = st === 'ok' ? dcCols(c.theme)[0] : DSTATUS[st];
   const tf = clamp(g.target / (g.max || 1), 0, 1); const [tx0, ty0] = pt(tf, R - sw / 2 - 4), [tx1, ty1] = pt(tf, R + sw / 2 + 4);
@@ -5024,7 +5027,7 @@ function szRender() {
   const n = isBoss() ? decisionsPending().length : szOpen().filter((c) => dueState(c) === 'overdue').length; const b = $('.sz-badge', r); if (b) { b.hidden = !n || sz.open; b.textContent = String(n); }
   szRenderMsgs(); r.style.display = ui.auth ? '' : 'none';
 }
-A['sz-toggle'] = () => { sz.open = !sz.open; szRender(); if (sz.open) setTimeout(() => { const i = $('#sz-input'); if (i && !isNarrow()) i.focus(); const b = $('#sz-msgs'); if (b) b.scrollTop = b.scrollHeight; }, 60); };
+A['sz-toggle'] = () => { sz.open = !sz.open; szScale(0); szRender(); if (sz.open) setTimeout(() => { const i = $('#sz-input'); if (i && !isNarrow()) i.focus(); const b = $('#sz-msgs'); if (b) b.scrollTop = b.scrollHeight; }, 60); };
 A['sz-send'] = () => { const i = $('#sz-input'); const v = i.value; i.value = ''; i.style.height = ''; szSend(v); };
 K['sz-send'] = A['sz-send'];
 I['sz-input'] = (el) => { el.style.height = 'auto'; el.style.height = Math.min(120, el.scrollHeight) + 'px'; };
@@ -5037,6 +5040,18 @@ A['sz-go'] = (el) => {
 };
 A['sz-open-card'] = (el) => { openCard(el.dataset.id); };
 A['sz-open-meeting'] = (el) => { openMeeting(el.dataset.id); };
+/* Szefunio rośnie, gdy kursor się zbliża (do 1,6× na samym przycisku); tylko dla myszy */
+let szScaleRaf = 0;
+function szScale(k) { const f = $('#szef-fab'); if (f) f.style.setProperty('--sz-s', (1 + 0.6 * k).toFixed(3)); }
+document.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || szScaleRaf) return;
+  szScaleRaf = requestAnimationFrame(() => {
+    szScaleRaf = 0; const f = $('#szef-fab'); if (!f) return; if (sz.open || !ui.auth || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { szScale(0); return; }
+    const r = f.getBoundingClientRect(); const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+    szScale(clamp(1 - (d - 31) / 200, 0, 1));
+  });
+});
+document.documentElement.addEventListener('mouseleave', () => szScale(0));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sz.open && !modal.render && !pop.el) { sz.open = false; szRender(); } });
 function szReset() { sz.msgs = []; sz.busy = false; sz.pending = null; sz.open = false; szLoad(); szRender(); }
 szInit();

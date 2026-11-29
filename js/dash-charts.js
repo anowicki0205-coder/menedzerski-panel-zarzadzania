@@ -112,7 +112,7 @@ function dcGauge(cfg, c) {
   const m = dashMetric(cfg.metric); if (m.locked) return dcLock(); if (!m.gauge) return dcEmpty('Ta metryka nie ma celu do pokazania na mierniku');
   const g = m.gauge; const w = c.w; const R = Math.max(40, Math.min(w / 2 - 16, c.h - 56)); const cx = w / 2, cy = R + 16; const sw = 14;
   const frac = clamp(m.value / (g.max || 1), 0, 1); const a = (f) => Math.PI * (1 - f); const pt = (f, r) => [cx + r * Math.cos(a(f)), cy - r * Math.sin(a(f))];
-  const arc = (f0, f1, r) => { const [x0, y0] = pt(f0, r), [x1, y1] = pt(f1, r); return `M${x0},${y0}A${r},${r} 0 ${f1 - f0 > 0.5 ? 1 : 0} 1 ${x1},${y1}`; };
+  const arc = (f0, f1, r) => { const [x0, y0] = pt(f0, r), [x1, y1] = pt(f1, r); return `M${x0},${y0}A${r},${r} 0 0 1 ${x1},${y1}`; };
   const ok = g.mode === 'atmost' ? m.value <= g.target : m.value >= g.target; const near = g.mode === 'atmost' ? m.value <= g.target * 1.25 : m.value >= (g.warn !== undefined ? g.warn : g.target * 0.8);
   const st = m.status || (ok ? 'ok' : near ? 'warn' : 'bad'); const col = st === 'ok' ? dcCols(c.theme)[0] : DSTATUS[st];
   const tf = clamp(g.target / (g.max || 1), 0, 1); const [tx0, ty0] = pt(tf, R - sw / 2 - 4), [tx1, ty1] = pt(tf, R + sw / 2 + 4);

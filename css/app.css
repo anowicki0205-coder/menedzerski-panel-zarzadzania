@@ -740,3 +740,6 @@ body.locked #szef-root, body.present #szef-root { display: none !important; }
 .sz-ic { background: rgba(255, 255, 255, .14); border: 0; box-shadow: none; } .sz-ic:hover { background: rgba(255, 255, 255, .28); }
 .sz-send { border: 0; box-shadow: none; } .sz-fab { border: 0; }
 .sz-btn { border: 1px solid var(--accent-line); } .sz-btn.primary { border-color: transparent; } .sz-btn.ghost { border-color: var(--line); } .sz-lnk { border: 1px solid var(--line); }
+
+.sz-fab { transform: scale(var(--sz-s, 1)); transform-origin: 50% 50%; transition: transform .14s ease-out, box-shadow .2s; } .sz-fab:hover { transform: scale(var(--sz-s, 1.6)) rotate(-4deg); }
+.sz-open .sz-fab { transform: none; }

@@ -283,7 +283,7 @@ function szRender() {
   const n = isBoss() ? decisionsPending().length : szOpen().filter((c) => dueState(c) === 'overdue').length; const b = $('.sz-badge', r); if (b) { b.hidden = !n || sz.open; b.textContent = String(n); }
   szRenderMsgs(); r.style.display = ui.auth ? '' : 'none';
 }
-A['sz-toggle'] = () => { sz.open = !sz.open; szRender(); if (sz.open) setTimeout(() => { const i = $('#sz-input'); if (i && !isNarrow()) i.focus(); const b = $('#sz-msgs'); if (b) b.scrollTop = b.scrollHeight; }, 60); };
+A['sz-toggle'] = () => { sz.open = !sz.open; szScale(0); szRender(); if (sz.open) setTimeout(() => { const i = $('#sz-input'); if (i && !isNarrow()) i.focus(); const b = $('#sz-msgs'); if (b) b.scrollTop = b.scrollHeight; }, 60); };
 A['sz-send'] = () => { const i = $('#sz-input'); const v = i.value; i.value = ''; i.style.height = ''; szSend(v); };
 K['sz-send'] = A['sz-send'];
 I['sz-input'] = (el) => { el.style.height = 'auto'; el.style.height = Math.min(120, el.scrollHeight) + 'px'; };
@@ -296,6 +296,18 @@ A['sz-go'] = (el) => {
 };
 A['sz-open-card'] = (el) => { openCard(el.dataset.id); };
 A['sz-open-meeting'] = (el) => { openMeeting(el.dataset.id); };
+/* Szefunio rośnie, gdy kursor się zbliża (do 1,6× na samym przycisku); tylko dla myszy */
+let szScaleRaf = 0;
+function szScale(k) { const f = $('#szef-fab'); if (f) f.style.setProperty('--sz-s', (1 + 0.6 * k).toFixed(3)); }
+document.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || szScaleRaf) return;
+  szScaleRaf = requestAnimationFrame(() => {
+    szScaleRaf = 0; const f = $('#szef-fab'); if (!f) return; if (sz.open || !ui.auth || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { szScale(0); return; }
+    const r = f.getBoundingClientRect(); const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+    szScale(clamp(1 - (d - 31) / 200, 0, 1));
+  });
+});
+document.documentElement.addEventListener('mouseleave', () => szScale(0));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sz.open && !modal.render && !pop.el) { sz.open = false; szRender(); } });
 function szReset() { sz.msgs = []; sz.busy = false; sz.pending = null; sz.open = false; szLoad(); szRender(); }
 szInit();

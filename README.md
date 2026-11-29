@@ -18,6 +18,10 @@ Panel nie jest tablicą Kanban. Statusy zadań (Do zrobienia, W trakcie, Zrobion
 
 Strona (GitHub Pages) serwuje `index.html` razem z katalogami `css/` i `js/`, bez budowania. Lokalnie otwórz `dist/panel.html` w przeglądarce (dwuklik) albo `index.html` przez dowolny serwer statyczny. Dane zapisują się w przeglądarce (localStorage), więc każdy odwiedzający pracuje na własnej kopii danych przykładowych.
 
+## Kod QR do wejścia z telefonu
+
+W menu bocznym (na komputerze) jest karta **„Otwórz na telefonie”** z kodem QR. Kliknięcie otwiera duży kod, pole z adresem i przycisk „Kopiuj adres”. Adres wybiera się automatycznie: własny adres strony (np. GitHub Pages), a gdy panel działa w ramce Claude albo z pliku, adres artefaktu lub strony publicznej. Szef może wpisać inny adres (np. link do panelu w Claude), a kod zmieni się u wszystkich osób. Kod jest tworzony w przeglądarce (bez zewnętrznych usług), a na telefonie karta jest ukryta, bo tam niepotrzebna.
+
 ## Widoki
 
 | Widok | Co robi |
@@ -86,6 +90,7 @@ js/dash-data.js   Dashboardy: źródła danych, zapytania, metryki
 js/dash-charts.js Dashboardy: wykresy SVG/HTML i widok tabelaryczny
 js/dash.js        Dashboardy: widok, kreator widżetów, szablony, prezentacja
 js/szefunio.js    Szefunio: czat z asystentem
+js/qr.js          generator kodu QR i karta „Otwórz na telefonie”
 js/analysis.js    ryzyka, PESTEL, SWOT, karta wyników, raport, plan, budżet
 js/app.js         start, menu boczne, nawigacja
 tools/build.py    buduje dist/panel.html i dist/artifact.html

@@ -120,6 +120,7 @@ function renderChrome() {
     <div class="sb-brand"><span class="logo">${LOGO}</span><span class="sb-name">Menedżerski Panel Zarządzania</span></div>
     <div class="demo-tag" title="Osoby, firmy w roli klientów, liczby i zdarzenia w tym panelu są wymyślone, aby pokazać możliwości systemu.">Dane demonstracyjne</div>
     <nav class="sb-nav" aria-label="Nawigacja główna">${navFor().map((g) => `<div class="sb-group"><h2>${g.group}</h2>${g.items.map((k) => `<button class="sb-i ${ui.view === k ? 'on' : ''}" data-act="nav" data-v="${k}" aria-current="${ui.view === k ? 'page' : 'false'}">${ico(VIEWS[k].icon)}<span>${vw(k).label}</span>${navBadge(k)}</button>`).join('')}</div>`).join('')}</nav>
+    ${typeof qrCardHTML === 'function' ? qrCardHTML() : ''}
     <div class="sb-foot">
       <button class="sb-sync sync-${P.state}" data-act="share-open" title="${esc(sy[2])}">${ico(sy[0])}<span>${sy[1]}</span></button>
       ${isBoss()

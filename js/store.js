@@ -154,6 +154,7 @@ function resetDemo() {
 
 /* ---------- zmiany stanu: wszystko przechodzi przez commit() ---------- */
 function commit(opts) {
+  if (typeof previewGuard === 'function' && previewGuard()) return;
   schedule();
   if (typeof requestRender === 'function') requestRender(opts);
 }

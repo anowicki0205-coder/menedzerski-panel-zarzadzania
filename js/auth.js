@@ -112,16 +112,27 @@ function ensureLogin() {
 A['me-open'] = (el) => {
   if (pop.anchor === el) { closePop(); return; }
   openPop(el, () => {
-    const who = memberById(ui.auth) || BOSS; const previewing = ui.me !== ui.auth;
-    const preview = ui.auth === 'boss' ? `<h4 class="sim-h">Podgląd widoku osoby</h4><p class="hint">Zobacz panel oczami wybranej osoby, bez wylogowania.</p>${members().map((m) => `<label class="chk row-pick"><input type="radio" name="pv" data-chg="preview-set" value="${m.id}" ${ui.me === m.id ? 'checked' : ''}>${avatar(m.id, 'sm')}<span><b>${esc(m.name)}</b><small>${esc(m.role || '')}</small></span></label>`).join('')}${previewing ? `<div class="pt">${btn('preview-end', 'Wróć do widoku Szefa', 'primary sm')}</div>` : ''}` : '';
+    const who = memberById(ui.auth) || BOSS;
     return `<div class="pop-t">Konto</div>
       <div class="acct">${avatar(who.id, 'sm')}<span><b>${esc(who.name)}</b><small>${ui.auth === 'boss' ? 'Szef · widok całego projektu' : esc(who.role || 'Członek zespołu') + ' · widok osoby'}</small></span></div>
-      ${preview}
       <div class="menu pt"><button data-act="pw-open">${ico('lock')} Zmień hasło</button><button data-act="logout">${ico('x')} Wyloguj</button></div>`;
   }, { w: 320 });
 };
-C['preview-set'] = (el) => { setMe(el.value); toast(`Podgląd widoku: ${memberById(ui.me).name}`); refreshPop(); };
-A['preview-end'] = () => { setMe(ui.auth); closePop(); toast('Widok Szefa'); };
+/* Podgląd widoku pracownika (tylko Szef, tylko do odczytu): pokazuje panel tak, jak widzi go dana osoba. Nie loguje na jej konto i niczego nie zapisuje. */
+function startPreview(id) {
+  if (ui.auth !== 'boss' || !memberById(id) || id === 'boss') return;
+  ui.previewSnap = JSON.stringify(S); setMe(id); closePop(); toast(`Podgląd widoku: ${memberById(id).name}. Tylko do odczytu.`);
+}
+function endPreview() { ui.previewSnap = null; setMe(ui.auth); closePop(); toast('Wróciłeś do widoku Szefa'); }
+const isPreview = () => !!ui.auth && ui.me !== ui.auth;
+A['preview-start'] = (el) => startPreview(el.dataset.id);
+A['preview-end'] = endPreview;
+/* w podglądzie nic nie jest zapisywane: zmiana jest cofana do stanu z chwili wejścia w podgląd */
+function previewGuard() {
+  if (!ui.previewSnap || !isPreview()) return false;
+  try { S = JSON.parse(ui.previewSnap); } catch (e) { /* */ }
+  toast('Podgląd jest tylko do odczytu. Zmiany nie zostały zapisane.'); if (typeof requestRender === 'function') requestRender(); return true;
+}
 
 /* ---------- zmiana i reset hasła ---------- */
 function pwModalHTML() {

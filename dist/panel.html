@@ -598,8 +598,7 @@ body.locked #login-root { display: flex; position: fixed; inset: 0; z-index: 90;
 .login-err { min-height: 20px; margin-top: 6px; color: var(--bad); font-size: 13px; font-weight: 600; }
 .login-card .who-grid { margin-top: 16px; }
 .acct { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 8px; border-radius: 10px; background: var(--surface-2); } .acct > span { display: flex; flex-direction: column; line-height: 1.25; } .acct small { color: var(--ink-3); }
-.preview-tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--warn-bg, #fff4d6); color: var(--warn-ink, #7a5200); font-size: 12.5px; font-weight: 600; }
-@media (max-width: 760px) { .preview-tag { display: none; } .login-card { padding: 22px 18px; } }
+@media (max-width: 760px) { .login-card { padding: 22px 18px; } }
 
 /* ---------- dashboardy ---------- */
 .dash { --grid: #ece6f8; --axis: #cdc3e6; display: flex; flex-direction: column; gap: 14px; }
@@ -761,6 +760,12 @@ body.locked #szef-root, body.present #szef-root { display: none !important; }
 @media (max-height: 700px) { .sb-qr-t small { display: none; } .sb-qr-img { width: 64px; height: 64px; } }
 @media (max-height: 600px) { .sb-qr { display: none; } }
 
+.previewbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; margin-bottom: 12px; border-radius: 14px; background: linear-gradient(90deg, #fff4d6, #ffe9f3); border: 1px solid #f3d9a4; color: #6b4a00; font-size: 13px; } .previewbar[hidden] { display: none; } .previewbar span { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; line-height: 1.4; } .previewbar svg { width: 18px; height: 18px; flex: none; }
+body.previewing #szef-root { display: none !important; } body.previewing .sb-qr { display: none; }
+.wide-btn { width: 100%; justify-content: center; }
+
+body.previewing [data-act="new-task"], body.previewing [data-act="meeting-new"], body.previewing #fab-root { display: none !important; }
+
 </style>
 </head>
 <body>
@@ -768,6 +773,7 @@ body.locked #szef-root, body.present #szef-root { display: none !important; }
   <aside class="sidebar" id="sidebar"></aside>
   <div class="scrim" data-act="nav-close"></div>
   <div class="content">
+    <div class="previewbar" id="previewbar" hidden></div>
     <header class="page-head" id="pagehead"></header>
     <main class="main" id="main"></main>
   </div>
@@ -1758,6 +1764,7 @@ function resetDemo() {
 
 /* ---------- zmiany stanu: wszystko przechodzi przez commit() ---------- */
 function commit(opts) {
+  if (typeof previewGuard === 'function' && previewGuard()) return;
   schedule();
   if (typeof requestRender === 'function') requestRender(opts);
 }
@@ -3565,14 +3572,15 @@ function renderTeamView() {
       <div class="p-stats"><div><b>${x.open}</b><small>otwarte</small></div><div class="${x.overdue ? 'bad' : ''}"><b>${x.overdue}</b><small>po terminie</small></div><div><b>${x.done}</b><small>zakończone</small></div><div><b>${risksOwned.length}</b><small>${plural(risksOwned.length, 'ryzyko', 'ryzyka', 'ryzyk')}</small></div></div>
       ${meter((x.open / maxOpen) * 100, x.overdue ? 'bad' : '')}
       <ul class="p-tasks">${mine.slice(0, 6).map((c) => `<li><button data-act="open-card" data-card="${c.id}"><span class="t-text">${esc(c.title)}</span><span class="pt-r">${c.due ? `<span class="due due-${dueState(c)}">${ico('clock')}${fmtShort(c.due)}</span>` : ''}<span class="dot tone-${cardTone(c)}" title="${esc((S.lists[c.listId] || {}).title || '')}"></span></span></button></li>`).join('') || '<li class="muted">Brak otwartych zadań.</li>'}${mine.length > 6 ? `<li><button class="lnk" data-act="person-tasks" data-id="${m.id}">Pokaż wszystkie ${mine.length}</button></li>` : ''}</ul>
-      <div class="row gap pt">${btn('new-task', `${ico('plus')} Zleć zadanie`, 'sm', `data-member="${m.id}"`)}${btn('person-tasks', 'Wszystkie zadania', 'sm', `data-id="${m.id}"`)}${btn('pw-reset', 'Reset hasła', 'sm', `data-id="${m.id}"`)}</div></section>`;
+      <div class="row gap pt">${btn('new-task', `${ico('plus')} Zleć zadanie`, 'sm', `data-member="${m.id}"`)}${btn('person-tasks', 'Wszystkie zadania', 'sm', `data-id="${m.id}"`)}${btn('pw-reset', 'Reset hasła', 'sm', `data-id="${m.id}"`)}</div>
+      <div class="row gap pt"><button class="btn sm wide-btn" data-act="preview-start" data-id="${m.id}" title="Zobacz panel tak, jak widzi go ${esc(m.name.split(' ')[0])}. Tylko do odczytu, bez logowania na jej konto.">${ico('eye')} Zobacz widok osoby (tylko odczyt)</button></div></section>`;
   }).join('');
   const orphans = st.open.filter((c) => !(c.members || []).length);
   const bossTasks = sortBy(st.open.filter((c) => (c.members || []).includes('boss')), (c) => (c.due || '9999') + norm(c.title));
   const bossPanel = `<section class="panel"><h2 class="ph">${avatar('boss', 'xs')}Szef: zadania nadzorcze <span class="count">${bossTasks.length}</span><button class="lnk right" data-act="person-tasks" data-id="boss">Wszystkie ${ico('arrow')}</button></h2>
     <p class="hint">Kontrola pracy zespołu i decyzje kierownicze. Terminy tych zadań i rozmowy 1:1 z każdą osobą widać w harmonogramie.</p>
     <ul class="p-tasks wide">${bossTasks.map((c) => `<li><button data-act="open-card" data-card="${c.id}"><span class="t-text">${esc(c.title)}${c.series ? ` <small class="muted">↻ ${esc(c.series.label || '')}</small>` : ''}</span><span class="pt-r">${c.due ? `<span class="due due-${dueState(c)}">${ico('clock')}${fmtShort(c.due)}</span>` : ''}<span class="dot tone-${cardTone(c)}" title="${esc((S.lists[c.listId] || {}).title || '')}"></span></span></button></li>`).join('') || '<li class="muted">Brak otwartych zadań nadzorczych.</li>'}</ul></section>`;
-  return `<div class="page-grid"><div class="lead-row"><p class="lead">Obciążenie liczone jest z otwartych zadań. Kryterium wiarygodnego statusu wymaga, żeby każde aktywne zadanie miało właściciela.</p>${btn('member-add-open', `${ico('userplus')} Dodaj osobę`, 'sm')}</div>
+  return `<div class="page-grid"><div class="lead-row"><p class="lead">Obciążenie liczone jest z otwartych zadań. Kryterium wiarygodnego statusu wymaga, żeby każde aktywne zadanie miało właściciela. Przycisk „Zobacz widok osoby” pokazuje panel tak, jak widzi go dana osoba (tylko do odczytu, bez logowania na jej konto).</p>${btn('member-add-open', `${ico('userplus')} Dodaj osobę`, 'sm')}</div>
     <div class="people">${cards}</div>
     ${bossPanel}
     ${orphans.length ? `<section class="panel"><h2 class="ph">${ico('warn')}Zadania bez właściciela <span class="count">${orphans.length}</span></h2><ul class="p-tasks wide">${orphans.map((c) => `<li><button data-act="open-card" data-card="${c.id}"><span class="t-text">${esc(c.title)}</span><span class="pt-r">${c.due ? `<span class="due due-${dueState(c)}">${ico('clock')}${fmtShort(c.due)}</span>` : ''}<span class="tag tag-warn">przypisz</span></span></button></li>`).join('')}</ul></section>` : ''}</div>`;
@@ -3920,16 +3928,27 @@ function ensureLogin() {
 A['me-open'] = (el) => {
   if (pop.anchor === el) { closePop(); return; }
   openPop(el, () => {
-    const who = memberById(ui.auth) || BOSS; const previewing = ui.me !== ui.auth;
-    const preview = ui.auth === 'boss' ? `<h4 class="sim-h">Podgląd widoku osoby</h4><p class="hint">Zobacz panel oczami wybranej osoby, bez wylogowania.</p>${members().map((m) => `<label class="chk row-pick"><input type="radio" name="pv" data-chg="preview-set" value="${m.id}" ${ui.me === m.id ? 'checked' : ''}>${avatar(m.id, 'sm')}<span><b>${esc(m.name)}</b><small>${esc(m.role || '')}</small></span></label>`).join('')}${previewing ? `<div class="pt">${btn('preview-end', 'Wróć do widoku Szefa', 'primary sm')}</div>` : ''}` : '';
+    const who = memberById(ui.auth) || BOSS;
     return `<div class="pop-t">Konto</div>
       <div class="acct">${avatar(who.id, 'sm')}<span><b>${esc(who.name)}</b><small>${ui.auth === 'boss' ? 'Szef · widok całego projektu' : esc(who.role || 'Członek zespołu') + ' · widok osoby'}</small></span></div>
-      ${preview}
       <div class="menu pt"><button data-act="pw-open">${ico('lock')} Zmień hasło</button><button data-act="logout">${ico('x')} Wyloguj</button></div>`;
   }, { w: 320 });
 };
-C['preview-set'] = (el) => { setMe(el.value); toast(`Podgląd widoku: ${memberById(ui.me).name}`); refreshPop(); };
-A['preview-end'] = () => { setMe(ui.auth); closePop(); toast('Widok Szefa'); };
+/* Podgląd widoku pracownika (tylko Szef, tylko do odczytu): pokazuje panel tak, jak widzi go dana osoba. Nie loguje na jej konto i niczego nie zapisuje. */
+function startPreview(id) {
+  if (ui.auth !== 'boss' || !memberById(id) || id === 'boss') return;
+  ui.previewSnap = JSON.stringify(S); setMe(id); closePop(); toast(`Podgląd widoku: ${memberById(id).name}. Tylko do odczytu.`);
+}
+function endPreview() { ui.previewSnap = null; setMe(ui.auth); closePop(); toast('Wróciłeś do widoku Szefa'); }
+const isPreview = () => !!ui.auth && ui.me !== ui.auth;
+A['preview-start'] = (el) => startPreview(el.dataset.id);
+A['preview-end'] = endPreview;
+/* w podglądzie nic nie jest zapisywane: zmiana jest cofana do stanu z chwili wejścia w podgląd */
+function previewGuard() {
+  if (!ui.previewSnap || !isPreview()) return false;
+  try { S = JSON.parse(ui.previewSnap); } catch (e) { /* */ }
+  toast('Podgląd jest tylko do odczytu. Zmiany nie zostały zapisane.'); if (typeof requestRender === 'function') requestRender(); return true;
+}
 
 /* ---------- zmiana i reset hasła ---------- */
 function pwModalHTML() {
@@ -5564,11 +5583,12 @@ function renderChrome() {
   $('#tabbar').innerHTML = TABS.map((k) => `<button class="tab ${ui.view === k ? 'on' : ''}" data-act="nav" data-v="${k}" aria-current="${ui.view === k ? 'page' : 'false'}"><span class="tab-ic">${ico(VIEWS[k].icon)}${navBadge(k)}</span><span>${short[k]}</span></button>`).join('')
     + `<button class="tab ${TABS.includes(ui.view) ? '' : 'on'}" data-act="nav-toggle" aria-label="Więcej widoków"><span class="tab-ic">${ico('menu')}</span><span>${TABS.includes(ui.view) ? 'Więcej' : esc(vw(ui.view).label.split(' ')[0])}</span></button>`;
   $('#fab-root').innerHTML = `<button class="fab" data-act="new-task" aria-label="${isBoss() ? 'Zleć zadanie' : 'Dodaj zadanie'}">${ico('plus')}</button>`;
+  document.body.classList.toggle('previewing', typeof isPreview === 'function' && isPreview());
+  const pb = $('#previewbar'); if (pb) { const pv = typeof isPreview === 'function' && isPreview(); pb.hidden = !pv; pb.innerHTML = pv ? `<span>${ico('eye')}<b>Podgląd widoku: ${esc(me.name)}</b> · tylko do odczytu. To nie jest logowanie na jej konto: widzisz to, co widzi ta osoba, a Twoje działania nie są zapisywane.</span><button class="btn sm" data-act="preview-end">Zakończ podgląd</button>` : ''; }
   $('#pagehead').innerHTML = `
     <button class="icon-btn menu-btn" data-act="nav-toggle" aria-label="Menu">${ico('menu')}</button>
     <div class="ph-t"><h1>${esc(v.title)}</h1><p>${esc(v.sub())}</p></div>
     <span class="grow"></span>
-    ${ui.me !== ui.auth ? `<span class="preview-tag">Podgląd: ${esc(me.name)} <button class="lnk" data-act="preview-end">Wróć do widoku Szefa</button></span>` : ''}
     <button class="btn" data-act="meeting-new">${ico('calendar')}<span>Zaplanuj spotkanie</span></button>
     <button class="btn primary" data-act="new-task">${ico('plus')}<span>${isBoss() ? 'Zleć zadanie' : 'Dodaj zadanie'}</span></button>`;
 }
@@ -5615,6 +5635,7 @@ P.onError = (e) => {
   else toast('Nie udało się zapisać zmian we wspólnej bazie. Sprawdź połączenie.', { ms: 6000 });
 };
 P.onRemote = () => {
+  if (ui.previewSnap) ui.previewSnap = JSON.stringify(S); // zmiany innych osób nie mogą zostać cofnięte przez podgląd
   if (isTyping()) { setTimeout(P.onRemote, 1200); return; }
   requestRender();
 };
@@ -5640,7 +5661,7 @@ function boot() {
   if (!VIEWS[ui.view]) ui.view = 'overview';
   if (!memberById(ui.auth)) ui.auth = '';
   if (!memberById(ui.me)) ui.me = 'boss';
-  if (!ui.auth) ui.me = 'boss'; else if (ui.auth !== 'boss') ui.me = ui.auth;
+  ui.me = ui.auth ? ui.auth : 'boss'; ui.previewSnap = null; // podgląd widoku nie przechodzi przez odświeżenie strony
   if (!allowedViews().includes(ui.view)) ui.view = 'overview';
   applyHash();
   setHash(viewHash());

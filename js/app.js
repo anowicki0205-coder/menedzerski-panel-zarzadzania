@@ -134,11 +134,12 @@ function renderChrome() {
   $('#tabbar').innerHTML = TABS.map((k) => `<button class="tab ${ui.view === k ? 'on' : ''}" data-act="nav" data-v="${k}" aria-current="${ui.view === k ? 'page' : 'false'}"><span class="tab-ic">${ico(VIEWS[k].icon)}${navBadge(k)}</span><span>${short[k]}</span></button>`).join('')
     + `<button class="tab ${TABS.includes(ui.view) ? '' : 'on'}" data-act="nav-toggle" aria-label="Więcej widoków"><span class="tab-ic">${ico('menu')}</span><span>${TABS.includes(ui.view) ? 'Więcej' : esc(vw(ui.view).label.split(' ')[0])}</span></button>`;
   $('#fab-root').innerHTML = `<button class="fab" data-act="new-task" aria-label="${isBoss() ? 'Zleć zadanie' : 'Dodaj zadanie'}">${ico('plus')}</button>`;
+  document.body.classList.toggle('previewing', typeof isPreview === 'function' && isPreview());
+  const pb = $('#previewbar'); if (pb) { const pv = typeof isPreview === 'function' && isPreview(); pb.hidden = !pv; pb.innerHTML = pv ? `<span>${ico('eye')}<b>Podgląd widoku: ${esc(me.name)}</b> · tylko do odczytu. To nie jest logowanie na jej konto: widzisz to, co widzi ta osoba, a Twoje działania nie są zapisywane.</span><button class="btn sm" data-act="preview-end">Zakończ podgląd</button>` : ''; }
   $('#pagehead').innerHTML = `
     <button class="icon-btn menu-btn" data-act="nav-toggle" aria-label="Menu">${ico('menu')}</button>
     <div class="ph-t"><h1>${esc(v.title)}</h1><p>${esc(v.sub())}</p></div>
     <span class="grow"></span>
-    ${ui.me !== ui.auth ? `<span class="preview-tag">Podgląd: ${esc(me.name)} <button class="lnk" data-act="preview-end">Wróć do widoku Szefa</button></span>` : ''}
     <button class="btn" data-act="meeting-new">${ico('calendar')}<span>Zaplanuj spotkanie</span></button>
     <button class="btn primary" data-act="new-task">${ico('plus')}<span>${isBoss() ? 'Zleć zadanie' : 'Dodaj zadanie'}</span></button>`;
 }
@@ -185,6 +186,7 @@ P.onError = (e) => {
   else toast('Nie udało się zapisać zmian we wspólnej bazie. Sprawdź połączenie.', { ms: 6000 });
 };
 P.onRemote = () => {
+  if (ui.previewSnap) ui.previewSnap = JSON.stringify(S); // zmiany innych osób nie mogą zostać cofnięte przez podgląd
   if (isTyping()) { setTimeout(P.onRemote, 1200); return; }
   requestRender();
 };
@@ -210,7 +212,7 @@ function boot() {
   if (!VIEWS[ui.view]) ui.view = 'overview';
   if (!memberById(ui.auth)) ui.auth = '';
   if (!memberById(ui.me)) ui.me = 'boss';
-  if (!ui.auth) ui.me = 'boss'; else if (ui.auth !== 'boss') ui.me = ui.auth;
+  ui.me = ui.auth ? ui.auth : 'boss'; ui.previewSnap = null; // podgląd widoku nie przechodzi przez odświeżenie strony
   if (!allowedViews().includes(ui.view)) ui.view = 'overview';
   applyHash();
   setHash(viewHash());

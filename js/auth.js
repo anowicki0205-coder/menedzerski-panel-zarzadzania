@@ -89,7 +89,7 @@ function loginSubmit() {
     return;
   }
   login.fails = 0; login.err = ''; login.pick = null;
-  ui.auth = id; setMe(id); renderLogin(); requestRender();
+  ui.auth = id; setMe(id); renderLogin(); requestRender(); if (typeof szReset === 'function') szReset();
   toast(id === 'boss' ? 'Zalogowano jako Szef: widzisz cały projekt' : `Cześć, ${firstName(id)}! Widzisz swoje sprawy.`);
 }
 A['login-submit'] = loginSubmit; K['login-submit'] = loginSubmit;
@@ -98,13 +98,13 @@ function logout() {
   ui.auth = ''; ui.me = 'boss'; ui.cardId = null; ui.meetingId = null; ui.navOpen = false; ui.view = 'overview';
   Object.assign(ui.tf, { q: '', status: '', member: '', due: '', label: '', phase: '', period: 'now', group: 'status' });
   saveUi(); closePop(); closeModal(); login.pick = null; login.err = '';
-  renderLogin(); requestRender();
+  renderLogin(); requestRender(); if (typeof szReset === 'function') szReset();
 }
 A.logout = logout;
 
 /* po wczytaniu danych wspólnych: Szef tylko dla właściciela i redaktorów */
 function ensureLogin() {
-  if (P.admin === false && ui.auth === 'boss') { ui.auth = ''; ui.me = 'boss'; saveUi(); }
+  if (P.admin === false && ui.auth === 'boss') { ui.auth = ''; ui.me = 'boss'; saveUi(); if (typeof szReset === 'function') szReset(); }
   renderLogin();
 }
 

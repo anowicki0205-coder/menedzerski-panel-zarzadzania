@@ -2,11 +2,11 @@
 /* Menedżerski Panel Zarządzania — wspólne elementy interfejsu: stan widoku, okna, dymki, powiadomienia, zdarzenia */
 
 const ui = {
-  view: 'overview', me: 'boss', auth: '', navOpen: false,
+  view: 'overview', me: 'boss', auth: '', navOpen: false, dashId: '', dashRange: 'all', dashPerson: '', dashEdit: false,
   tf: { q: '', status: '', member: '', due: '', label: '', phase: '', period: 'now', group: 'status', collapsed: {}, open: false },
   cardId: null, meetingId: null, strategyTab: 'pestel', calMonth: null, plannerMode: 'month', focus: null,
 };
-const PERSIST = ['view', 'me', 'auth', 'plannerMode', 'strategyTab'];
+const PERSIST = ['view', 'me', 'auth', 'plannerMode', 'strategyTab', 'dashId', 'dashRange'];
 function loadUi() {
   try {
     const j = JSON.parse(lsGet(LS_UI) || '{}');
@@ -126,6 +126,7 @@ function renderModal() {
   const sc = $('.modal-scroll', root); if (sc) sc.scrollTop = st;
   if (hadFocus && !ui.focus) { const f = document.getElementById(hadFocus); if (f && f.focus) f.focus({ preventScroll: true }); }
   applyFocus();
+  if (typeof afterModal === 'function') afterModal();
 }
 function applyFocus() {
   if (!ui.focus) return;

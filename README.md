@@ -27,8 +27,17 @@ Strona (GitHub Pages) serwuje `index.html` razem z katalogami `css/` i `js/`, be
 | **Zadania** | Tabela z wyszukiwaniem i filtrami (okres: bieżące / zaplanowane / historia / wszystkie, faza projektu), grupowaniem (status, osoba, termin, miesiąc), zmianą statusu w wierszu, panelem szczegółów (opis, checklisty, komentarze, historia, powtarzanie) i przyciskiem „Zleć zadanie”. Zadanie cykliczne po zamknięciu samo tworzy kolejne wystąpienie |
 | **Zespół** | Obciążenie każdej osoby, zadania po terminie, powiązane ryzyka, zlecanie zadań |
 | **Harmonogram** | Kalendarz i agenda, spotkania z salą, kolizje sal i osób, rekomendacja uczestników z uzasadnieniem, ustalenia zamieniane w zadania |
+| **Dashboardy** | Kreator dashboardów: pięć gotowych szablonów (Przegląd Szefa, Zespół i obciążenie, Finanse projektu, Klienci i raporty, Kalendarz i spotkania) i własne zestawienia z 12 rodzajów widżetów (kafelki KPI, mierniki, słupki w czasie i w stosie, linie i obszary, rankingi, pierścienie, mapa proporcji, kalendarz cieplny, radar zespołu, obciążenie osób, macierz ryzyk, postęp zleceń). Filtry zakresu i osoby, 3 walidowane palety kolorów, edycja układu (przeciąganie i strzałki), podgląd na żywo w kreatorze, widok tabelaryczny każdego widżetu, tryb prezentacji. Osoba z zespołu widzi te same dashboardy z własnymi danymi |
 | **Historia i plan** | Oś roku od stycznia 2026 do lutego 2027 z fazami i kamieniami milowymi, aktywność miesiąc po miesiącu (zadania, spotkania, wydatki, część zaplanowana kreskowana), trend wskaźników i lista zaplanowanych zadań z oznaczeniem cykliczności; klik w fazę pokazuje jej zadania |
 | **Ryzyka, Budżet, Karta wyników, Raport statusowy, PESTEL i SWOT, Plan działań, Karta projektu** | Moduły z dokumentu zespołu; wskaźniki, ocena ryzyka i macierz 5×5 przeliczają się na żywo |
+
+## Szefunio (czat)
+
+Przycisk z buźką w prawym dolnym rogu (na telefonie po lewej) otwiera czat z asystentem **Szefuniem**. Rozumie polecenia po polsku i odpowiada wyłącznie na podstawie danych dostępnych danej osobie (Szef: całość, osoba z zespołu: swoje sprawy):
+
+- **Pytania o dane:** „co jest po terminie?”, „zadania Tomasza”, „co mam jutro?”, „kiedy następny przegląd tygodniowy?”, „jak idzie projekt?”, „ile wydaliśmy?”, „kto jest najbardziej obciążony?”, „co czeka na moją decyzję?”, „wskaźniki”, „moje ryzyka”, nazwa klienta lub zadania.
+- **Działania:** „dodaj zadanie: przygotować raport do piątku dla Ewy”, „zaplanuj spotkanie: przegląd ryzyk jutro o 14:30 z Natalią”, „zatwierdź Auchan” (z potwierdzeniem; odrzucenie wymaga uzasadnienia), „zbuduj dashboard finansowy”, „otwórz budżet”. Osoba z zespołu dodaje zadania tylko sobie, a decyzje, budżet i obciążenie zespołu zostają po stronie Szefa.
+- **Pytania spoza poleceń** trafiają do Claude, gdy panel działa jako artefakt z włączoną funkcją „sample” (przy pierwszym pytaniu pojawia się prośba o zgodę). Odpowiedź opiera się na danych dostępnych rozmówcy; bez tej funkcji Szefunio podpowiada, o co można zapytać.
 
 ## Rekomendacja uczestników spotkania
 
@@ -73,6 +82,10 @@ js/team.js        Zespół i Karta projektu
 js/history.js     Historia i plan: oś roku, wykresy miesięczne, trend wskaźników
 js/mine.js        Mój przegląd: widok osoby z zespołu (tylko własne sprawy)
 js/auth.js        logowanie hasłem, konto, zmiana i reset hasła
+js/dash-data.js   Dashboardy: źródła danych, zapytania, metryki
+js/dash-charts.js Dashboardy: wykresy SVG/HTML i widok tabelaryczny
+js/dash.js        Dashboardy: widok, kreator widżetów, szablony, prezentacja
+js/szefunio.js    Szefunio: czat z asystentem
 js/analysis.js    ryzyka, PESTEL, SWOT, karta wyników, raport, plan, budżet
 js/app.js         start, menu boczne, nawigacja
 tools/build.py    buduje dist/panel.html i dist/artifact.html

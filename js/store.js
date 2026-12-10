@@ -6,6 +6,7 @@ const emptyState = () => ({ boards: {}, lists: {}, cards: {}, meetings: {}, risk
 let S = emptyState();
 
 const LS_DATA = 'mpz:dane:v1';
+const LS_BACKUP = 'mpz:dane:backup:v1';
 const LS_UI = 'mpz:widok:v1';
 const mem = {};
 function lsGet(k) { try { const v = localStorage.getItem(k); return v === null ? (mem[k] ?? null) : v; } catch (e) { return mem[k] ?? null; } }
@@ -52,19 +53,26 @@ function flush() {
     for (const o of ops) { if (o.t === 'set') P.saved[o.key] = o.js; else delete P.saved[o.key]; }
     return;
   }
-  /* wspólna baza: zapisuj tylko zmienione dokumenty, po jednym naraz */
+  /* wspólna baza: zapisuj tylko zmienione dokumenty, po jednym naraz.
+     P.saved aktualizujemy dopiero po skutecznym zapisie danego dokumentu —
+     przy błędzie niezapisane zmiany zostają w P.saved jako różnice i kolejny
+     flush() je ponowi, zamiast je gubić. */
   if (P.readOnly) { P.onError({ code: 'readonly' }); return; }
-  for (const o of ops) { if (o.t === 'set') P.saved[o.key] = o.js; else delete P.saved[o.key]; }
   setPState('saving');
   P.queue = P.queue.then(async () => {
-    const run = async (o) => { const ref = P.db.doc(o.c + '/' + o.id); if (o.t === 'set') await ref.set(JSON.parse(o.js)); else await ref.delete(); };
+    const run = async (o) => {
+      const ref = P.db.doc(o.c + '/' + o.id);
+      if (o.t === 'set') await ref.set(JSON.parse(o.js)); else await ref.delete();
+      if (o.t === 'set') P.saved[o.key] = o.js; else delete P.saved[o.key];
+    };
     for (let i = 0; i < ops.length; i += 8) await Promise.all(ops.slice(i, i + 8).map(run)); // różne dokumenty, po 8 naraz (szybsze pierwsze wczytanie danych)
     setPState('synced');
   }).catch((e) => {
     if (e && e.code === 'invalid_argument') { P.readOnly = true; setPState('readonly'); }
     else setPState('offline');
     P.onError(e || {});
-    resync();
+    /* celowo bez resync(): nadpisanie S danymi zdalnymi zgubiłoby lokalne,
+       niezapisane zmiany; następny flush() ponowi zapis dzięki P.saved. */
   });
 }
 
@@ -135,19 +143,25 @@ async function initShared(db, canWrite) {
 
 function loadLocal() {
   let ok = false;
+  let raw = null;
   try {
-    const raw = lsGet(LS_DATA);
+    raw = lsGet(LS_DATA);
     if (raw) {
       const d = JSON.parse(raw);
       if (d && d.boards && d.cards && d.lists && d.meta && d.meta.seeded && d.meta.seeded.v === SEED_VERSION) { S = Object.assign(emptyState(), d); ok = true; }
     }
-  } catch (e) { /* uszkodzone dane — zaczynamy od nowa */ }
-  if (!ok) S = makeSeed();
+  } catch (e) { /* uszkodzone dane — zaczynamy od nowa, po zrobieniu backupu niżej */ }
+  if (!ok) {
+    /* nie kasuj po cichu: zachowaj surowe dane do odzyskania */
+    if (raw) { try { lsSet(LS_BACKUP, raw); } catch (e) { /* */ } }
+    S = makeSeed();
+  }
   markSaved();
   if (!ok) lsSet(LS_DATA, JSON.stringify(S));
 }
 
 function resetDemo() {
+  try { lsSet(LS_BACKUP, JSON.stringify(S)); } catch (e) { /* */ }
   S = makeSeed();
   flush();
 }
@@ -242,8 +256,11 @@ function addCard(listId, title, extra = {}) {
 function setStatus(card, listId, by = ui.me) {
   const list = S.lists[listId]; if (!list || card.listId === listId) return;
   const from = (S.lists[card.listId] || {}).title || '—';
+  const wasDone = isDoneList(S.lists[card.listId]);
+  card.prevListId = card.listId;
   card.listId = listId; card.boardId = list.boardId; card.pos = nextPos(cardsOf(listId).filter((c) => c.id !== card.id));
   card.done = list.tone === 'done';
+  if (wasDone && !card.done) card.spawned = false; // cofnięcie ukończenia: zadanie cykliczne może powstać ponownie
   card.closedAt = card.done ? nowIso() : null;
   card.updated = nowIso();
   logEvent(card, `zmieniono status: „${from}” → „${list.title}”`, by);
@@ -255,14 +272,24 @@ function recurNext(d, every) {
   const dt = parseYmd(d);
   if (every === 'week') dt.setDate(dt.getDate() + 7);
   else if (every === 'fortnight') dt.setDate(dt.getDate() + 14);
-  else if (every === 'month') dt.setMonth(dt.getMonth() + 1);
-  else if (every === 'quarter') dt.setMonth(dt.getMonth() + 3);
+  else if (every === 'month' || every === 'quarter') {
+    const day = dt.getDate();
+    dt.setDate(1); // bez tego 31.01 + 1 miesiąc zawija się do 03.03
+    dt.setMonth(dt.getMonth() + (every === 'month' ? 1 : 3));
+    dt.setDate(Math.min(day, new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate()));
+  } else return null; // nieznany interwał: nie zwracaj tej samej daty (grozi nieskończoną pętlą w spawnNext)
   return ymd(dt);
 }
 function spawnNext(card, by) {
   const todo = listByTone('todo'); if (!todo) return;
   let nd = recurNext(card.due || todayStr(), card.series.every);
-  while (nd <= todayStr()) nd = recurNext(nd, card.series.every);
+  if (!nd) return; // nieznany interwał powtarzania
+  let guard = 0;
+  while (nd <= todayStr()) {
+    if (++guard > 520) return; // strażnik: ~10 lat tygodniowych wystąpień, potem przerwij zamiast zawieszać kartę
+    nd = recurNext(nd, card.series.every);
+    if (!nd) return;
+  }
   const id = uid('c'); const cp = clone(card);
   Object.assign(cp, { id, listId: todo.id, boardId: todo.boardId, pos: nextPos(cardsOf(todo.id)), due: nd, done: false, closedAt: null, spawned: false, hist: false, comments: [], created: nowIso(), updated: nowIso(), title: card.title.replace(/(\d+)\s*$/, (m, n) => String(Number(n) + 1)) });
   delete cp.decision; delete cp.source;
@@ -273,12 +300,38 @@ function spawnNext(card, by) {
   if (!SIM_NOW && typeof toast === 'function') toast(`Powstało kolejne zadanie cykliczne na ${fmtShort(nd)}`); // nie podczas dopisywania dni scenariusza
 }
 function deleteCard(id) { delete S.cards[id]; for (const m of Object.values(S.meetings)) for (const it of m.items || []) if (it.cardId === id) it.cardId = null; }
-function exportJSON() { return JSON.stringify({ app: 'Menedżerski Panel Zarządzania', version: 1, exported: new Date().toISOString(), data: S }, null, 2); }
+/* usuń niebezpieczne klucze (__proto__/constructor/prototype) rekurencyjnie */
+function cleanImportData(v) {
+  if (Array.isArray(v)) { v.forEach(cleanImportData); return v; }
+  if (v && typeof v === 'object') {
+    for (const k of Object.keys(v)) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') { delete v[k]; continue; }
+      cleanImportData(v[k]);
+    }
+  }
+  return v;
+}
+function stripPasswords(state) {
+  if (!state || !state.meta) return;
+  delete state.meta.auth;
+  const list = state.meta.members && state.meta.members.list;
+  if (Array.isArray(list)) list.forEach((m) => { if (m && typeof m === 'object') delete m.pw; });
+}
+function exportJSON() {
+  const out = clone(S);
+  stripPasswords(out); // hasła nigdy nie wychodzą w eksporcie
+  return JSON.stringify({ app: 'Menedżerski Panel Zarządzania', version: 1, exported: new Date().toISOString(), data: out }, null, 2);
+}
 function importJSON(text) {
   const j = JSON.parse(text);
   const d = j && j.data ? j.data : j;
-  if (!d || !d.boards || !d.lists || !d.cards) throw new Error('To nie jest plik z danymi Menedżerskiego Panelu Zarządzania.');
+  if (!d || typeof d.boards !== 'object' || !d.boards || Array.isArray(d.boards)
+    || typeof d.lists !== 'object' || !d.lists || Array.isArray(d.lists)
+    || typeof d.cards !== 'object' || !d.cards || Array.isArray(d.cards)) throw new Error('To nie jest plik z danymi Menedżerskiego Panelu Zarządzania.');
+  if (!d.meta || !d.meta.seeded || d.meta.seeded.v !== SEED_VERSION) throw new Error('Nieobsługiwana wersja danych');
+  cleanImportData(d);
+  stripPasswords(d); // hasła nigdy nie przechodzą importem
   S = Object.assign(emptyState(), d);
-  if (!S.meta.seeded) S.meta.seeded = { v: 1 };
+  S.meta.seeded = { v: SEED_VERSION };
   flush();
 }

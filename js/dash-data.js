@@ -13,7 +13,10 @@ function rangeBounds(r) {
     default: return ['0000-00-00', '9999-12-31'];
   }
 }
-const dInRange = (d, b) => !d || (d >= b[0] && d <= b[1]);
+/* Wiersz bez daty należy do zakresu 'all' (b[0] === '0000-00-00', zob. rangeBounds),
+   ale do żadnego węższego zakresu — inaczej zadania/wydatki bez terminu
+   zawyżałyby każdy zakres czasowy i łamały wykresy miesięczne. */
+const dInRange = (d, b) => (!d ? b[0] === '0000-00-00' : (d >= b[0] && d <= b[1]));
 const dPerson = () => (isBoss() ? ui.dashPerson || '' : ui.me);
 const dHasPerson = (ids) => { const p = dPerson(); return !p || (ids || []).includes(p); };
 const monthLbl = (ym) => `${MON_SHORT[Number(ym.slice(5, 7)) - 1]} ${ym.slice(2, 4)}`;
@@ -142,7 +145,7 @@ function dashQuery(cfg) {
   })));
   const val = (c, s) => { const a = cell.get(c + '\u0001' + s); if (!a) return 0; return ms.agg === 'avg' ? Math.round((a.sum / a.n) * 10) / 10 : Math.round(a.sum * 100) / 100; };
   /* kategorie */
-  let cats = [...catTot.keys()];
+  let cats = [...catTot.keys()].filter(Boolean);
   if (dim.kind === 'time') { cats.sort(); if (cats.length) cats = monthsBetween(cats[0], cats[cats.length - 1]); }
   else if (dim.order) { const ord = dim.order(); cats = ord.filter((x) => catTot.has(x)).concat(cats.filter((x) => !ord.includes(x))); }
   else cats.sort((a, b) => (catTot.get(b) - catTot.get(a)) || a.localeCompare(b, 'pl'));

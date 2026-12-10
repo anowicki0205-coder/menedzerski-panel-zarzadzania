@@ -55,7 +55,11 @@ C['import-file'] = (el) => {
   const f = el.files && el.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
-    try { importJSON(String(r.result)); closePop(); closeModal(); commit(); toast('Zaimportowano dane'); }
+    const text = String(r.result);
+    try {
+      if (text.includes('"auth"') || text.includes('"pw"')) toast('Plik zawiera dane logowania — hasła nie zostaną zaimportowane');
+      importJSON(text); closePop(); closeModal(); commit(); toast('Zaimportowano dane');
+    }
     catch (e) { toast(e.message || 'Nie udało się zaimportować pliku'); }
   };
   r.readAsText(f);

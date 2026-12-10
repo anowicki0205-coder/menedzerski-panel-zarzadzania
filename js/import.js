@@ -9,6 +9,11 @@ function loadXlsxLib() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
   return new Promise((res, rej) => {
     const s = document.createElement('script');
+    /* TODO: zbundluj bibliotekę xlsx lokalnie zamiast ładować ją z CDN.
+       Celowo nie ma tu atrybutu integrity (SRI): nie znamy zaufanego hasha
+       dla xlsx 0.18.5, a fałszywy hash zablokowałby ładowanie. Ładowanie
+       z CDN wymaga internetu i ufa zewnętrznemu serwerowi; błąd ładowania
+       jest już obsługiwany poniżej (rej → komunikat o zapisaniu pliku jako CSV). */
     s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
     s.onload = () => (window.XLSX ? res(window.XLSX) : rej(new Error('lib')));
     s.onerror = () => rej(new Error('lib'));
@@ -107,11 +112,11 @@ function importHTML() {
       ${f.rows.length ? `<p><b>${esc(f.file)}</b>: wczytano ${f.total} ${plural(f.total, 'wiersz', 'wiersze', 'wierszy')}, ${f.rows.filter((r) => r.status !== 'dup').length} unikalnych. Do utworzenia: <b>${nNew}</b>.</p>
       <div class="tbl-wrap imp-tbl"><table class="tbl"><thead><tr><th></th><th>Nazwa po oczyszczeniu</th><th>Wiersz w pliku</th><th>Wynik</th></tr></thead><tbody>${f.rows.map((r, i) => `<tr class="${r.status !== 'new' ? 'closed' : ''}"><td><input type="checkbox" data-chg="imp-sel" data-i="${i}" ${r.sel ? 'checked' : ''} ${r.status !== 'new' ? 'disabled' : ''} aria-label="${esc(r.name)}"></td><td><b>${esc(r.name)}</b></td><td class="muted">${r.trimmed ? `„${esc(r.raw.replace(/[ ]/g, '␣'))}” (oczyszczono spacje)` : '—'}</td><td><span class="tag ${stat[r.status][1]}">${stat[r.status][0]}</span></td></tr>`).join('')}</tbody></table></div>
       <div class="form-grid two pt">
-        <label class="fld"><span>Obszar (segment)</span><select data-chg="imp-seg"><option value="">— bez obszaru —</option>${board.labels.map((l) => `<option value="${l.id}" ${f.seg === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
+        <label class="fld"><span>Obszar (segment)</span><select data-chg="imp-seg"><option value="">— bez obszaru —</option>${board.labels.map((l) => `<option value="${esc(l.id)}" ${f.seg === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
         <label class="fld"><span>Termin raportu</span><input type="date" value="${f.due}" data-chg="imp-due"></label>
-        <label class="fld"><span>Status</span><select data-chg="imp-status">${statusLists().map((l) => `<option value="${l.id}" ${l.id === f.status ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}</select></label>
+        <label class="fld"><span>Status</span><select data-chg="imp-status">${statusLists().map((l) => `<option value="${esc(l.id)}" ${l.id === f.status ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}</select></label>
       </div>
-      <div class="fld"><span>Odpowiedzialni</span><div class="row gap wrap">${members().map((m) => `<label class="chk pill-pick ${f.members.includes(m.id) ? 'sel' : ''}"><input type="checkbox" data-chg="imp-member" value="${m.id}" ${f.members.includes(m.id) ? 'checked' : ''}>${avatar(m.id, 'xs')}<span>${esc(m.name)}</span></label>`).join('')}</div></div>` : ''}
+      <div class="fld"><span>Odpowiedzialni</span><div class="row gap wrap">${members().map((m) => `<label class="chk pill-pick ${f.members.includes(m.id) ? 'sel' : ''}"><input type="checkbox" data-chg="imp-member" value="${esc(m.id)}" ${f.members.includes(m.id) ? 'checked' : ''}>${avatar(m.id, 'xs')}<span>${esc(m.name)}</span></label>`).join('')}</div></div>` : ''}
       <div class="m-foot">${btn('close-modal', 'Anuluj')}<span class="grow"></span>${btn('imp-go', `${ico('check')} Utwórz ${nNew} ${plural(nNew, 'zadanie', 'zadania', 'zadań')}`, 'primary', nNew ? '' : 'disabled')}</div>
     </div></div>`;
 }
@@ -119,6 +124,7 @@ function importHTML() {
 C['imp-file'] = async (el) => {
   const file = el.files && el.files[0]; if (!file) return;
   imp.file = file.name; imp.error = ''; imp.rows = []; imp.total = 0;
+  if (file.size > 5 * 1024 * 1024) { imp.error = 'Plik jest za duży (limit 5 MB). Podziel listę na mniejsze pliki.'; renderModal(); return; }
   try {
     let names = [];
     if (/\.(csv|txt)$/i.test(file.name)) names = parseCsv(await file.text());
@@ -130,8 +136,11 @@ C['imp-file'] = async (el) => {
       names = X.utils.sheet_to_json(ws, { header: 1, defval: '' }).map((r) => (Array.isArray(r) ? r.find((v) => cleanName(v)) : r)).filter((v) => cleanName(v));
     }
     if (names.length && /^(nazwa|klient|sie[cć]|zlecenie|lp)\b/i.test(cleanName(names[0]))) names.shift();
+    let truncated = false;
+    if (names.length > 500) { names = names.slice(0, 500); truncated = true; }
     imp.total = names.length; imp.rows = classify(names);
     if (!imp.rows.length) imp.error = 'W pliku nie znaleziono żadnych nazw w pierwszej kolumnie.';
+    else if (truncated) imp.error = 'Wczytano tylko pierwsze 500 wierszy z pliku (limit 500). Podziel listę na mniejsze pliki.';
   } catch (e) {
     imp.error = /lib/.test(e.message) ? 'Nie udało się wczytać biblioteki do odczytu Excela (potrzebne połączenie z internetem). Zapisz plik jako CSV i spróbuj ponownie.' : 'Nie udało się odczytać pliku. Sprawdź, czy to poprawny plik .xlsx lub .csv (starszy format .xls wymaga połączenia z internetem).';
   }

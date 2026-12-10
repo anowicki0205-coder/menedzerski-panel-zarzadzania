@@ -18,7 +18,12 @@ function simMove(id, tone, by) {
   const c = S.cards[id]; const l = listByTone(tone); if (!c || !l || c.listId === l.id) return false;
   setStatus(c, l.id, by); return true;
 }
-function simExpense(name, amount) { S.meta.budget.expenses.push({ id: uid('e'), date: todayStr(), name, amount }); return true; }
+function simExpense(name, amount) {
+  const d = todayStr();
+  const ex = (S.meta.budget || {}).expenses || [];
+  if (ex.some((e) => e.name === name && Number(e.amount) === Number(amount) && e.date === d)) return false; // ten sam wydatek już dopisany tego dnia — nie duplikuj
+  S.meta.budget.expenses.push({ id: uid('e'), date: d, name, amount }); return true;
+}
 function simAsk(id, by, question) {
   const c = S.cards[id]; if (!c || (c.decision && c.decision.status === 'pending')) return false;
   c.decision = { status: 'pending', question, asked: nowIso(), by, note: '' }; logEvent(c, 'poproszono szefa o decyzję', by); return true;
@@ -29,7 +34,12 @@ function simKpi(id, v) { const r = (S.meta.scorecard.rows || []).find((x) => x.i
 function simMeeting(mid, items) {
   const m = S.meetings[mid]; if (!m) return 0;
   m.status = 'done'; m.items = m.items || [];
-  items.forEach((it) => m.items.push({ cardId: null, ...it })); return items.length;
+  let added = 0;
+  items.forEach((it) => {
+    if (it && it.id && m.items.some((x) => x.id === it.id)) return; // ustalenie o tym id już istnieje — nie duplikuj
+    m.items.push({ cardId: null, ...it }); added++;
+  });
+  return added;
 }
 const nm = (id) => (memberById(id) || {}).name || '';
 /* zamyka najbliższe otwarte zadanie z serii (np. cotygodniowy nadzór Szefa); kolejne wystąpienie powstaje samo */
@@ -197,7 +207,7 @@ function simSync() {
 }
 /* przeniesienie panelu na wybrany dzień (dowolny: wcześniejszy lub późniejszy) */
 function simGoTo(d) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '') || isNaN(parseYmd(d)) || d < '2020-01-01' || d > '2030-12-31') { toast('Podaj poprawną datę.'); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '') || isNaN(parseYmd(d)) || ymd(parseYmd(d)) !== d || d < '2020-01-01' || d > '2030-12-31') { toast('Podaj poprawną datę.'); return; }
   const sim = simState(); const was = todayStr();
   sim.today = d === realToday() ? null : d;
   const r = simCatchUp(d);

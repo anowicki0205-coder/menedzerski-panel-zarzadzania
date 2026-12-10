@@ -1657,6 +1657,7 @@ const emptyState = () => ({ boards: {}, lists: {}, cards: {}, meetings: {}, risk
 let S = emptyState();
 
 const LS_DATA = 'mpz:dane:v1';
+const LS_BACKUP = 'mpz:dane:backup:v1';
 const LS_UI = 'mpz:widok:v1';
 const mem = {};
 function lsGet(k) { try { const v = localStorage.getItem(k); return v === null ? (mem[k] ?? null) : v; } catch (e) { return mem[k] ?? null; } }
@@ -1703,19 +1704,26 @@ function flush() {
     for (const o of ops) { if (o.t === 'set') P.saved[o.key] = o.js; else delete P.saved[o.key]; }
     return;
   }
-  /* wspólna baza: zapisuj tylko zmienione dokumenty, po jednym naraz */
+  /* wspólna baza: zapisuj tylko zmienione dokumenty, po jednym naraz.
+     P.saved aktualizujemy dopiero po skutecznym zapisie danego dokumentu —
+     przy błędzie niezapisane zmiany zostają w P.saved jako różnice i kolejny
+     flush() je ponowi, zamiast je gubić. */
   if (P.readOnly) { P.onError({ code: 'readonly' }); return; }
-  for (const o of ops) { if (o.t === 'set') P.saved[o.key] = o.js; else delete P.saved[o.key]; }
   setPState('saving');
   P.queue = P.queue.then(async () => {
-    const run = async (o) => { const ref = P.db.doc(o.c + '/' + o.id); if (o.t === 'set') await ref.set(JSON.parse(o.js)); else await ref.delete(); };
+    const run = async (o) => {
+      const ref = P.db.doc(o.c + '/' + o.id);
+      if (o.t === 'set') await ref.set(JSON.parse(o.js)); else await ref.delete();
+      if (o.t === 'set') P.saved[o.key] = o.js; else delete P.saved[o.key];
+    };
     for (let i = 0; i < ops.length; i += 8) await Promise.all(ops.slice(i, i + 8).map(run)); // różne dokumenty, po 8 naraz (szybsze pierwsze wczytanie danych)
     setPState('synced');
   }).catch((e) => {
     if (e && e.code === 'invalid_argument') { P.readOnly = true; setPState('readonly'); }
     else setPState('offline');
     P.onError(e || {});
-    resync();
+    /* celowo bez resync(): nadpisanie S danymi zdalnymi zgubiłoby lokalne,
+       niezapisane zmiany; następny flush() ponowi zapis dzięki P.saved. */
   });
 }
 
@@ -1786,19 +1794,25 @@ async function initShared(db, canWrite) {
 
 function loadLocal() {
   let ok = false;
+  let raw = null;
   try {
-    const raw = lsGet(LS_DATA);
+    raw = lsGet(LS_DATA);
     if (raw) {
       const d = JSON.parse(raw);
       if (d && d.boards && d.cards && d.lists && d.meta && d.meta.seeded && d.meta.seeded.v === SEED_VERSION) { S = Object.assign(emptyState(), d); ok = true; }
     }
-  } catch (e) { /* uszkodzone dane — zaczynamy od nowa */ }
-  if (!ok) S = makeSeed();
+  } catch (e) { /* uszkodzone dane — zaczynamy od nowa, po zrobieniu backupu niżej */ }
+  if (!ok) {
+    /* nie kasuj po cichu: zachowaj surowe dane do odzyskania */
+    if (raw) { try { lsSet(LS_BACKUP, raw); } catch (e) { /* */ } }
+    S = makeSeed();
+  }
   markSaved();
   if (!ok) lsSet(LS_DATA, JSON.stringify(S));
 }
 
 function resetDemo() {
+  try { lsSet(LS_BACKUP, JSON.stringify(S)); } catch (e) { /* */ }
   S = makeSeed();
   flush();
 }
@@ -1893,8 +1907,11 @@ function addCard(listId, title, extra = {}) {
 function setStatus(card, listId, by = ui.me) {
   const list = S.lists[listId]; if (!list || card.listId === listId) return;
   const from = (S.lists[card.listId] || {}).title || '—';
+  const wasDone = isDoneList(S.lists[card.listId]);
+  card.prevListId = card.listId;
   card.listId = listId; card.boardId = list.boardId; card.pos = nextPos(cardsOf(listId).filter((c) => c.id !== card.id));
   card.done = list.tone === 'done';
+  if (wasDone && !card.done) card.spawned = false; // cofnięcie ukończenia: zadanie cykliczne może powstać ponownie
   card.closedAt = card.done ? nowIso() : null;
   card.updated = nowIso();
   logEvent(card, `zmieniono status: „${from}” → „${list.title}”`, by);
@@ -1906,14 +1923,24 @@ function recurNext(d, every) {
   const dt = parseYmd(d);
   if (every === 'week') dt.setDate(dt.getDate() + 7);
   else if (every === 'fortnight') dt.setDate(dt.getDate() + 14);
-  else if (every === 'month') dt.setMonth(dt.getMonth() + 1);
-  else if (every === 'quarter') dt.setMonth(dt.getMonth() + 3);
+  else if (every === 'month' || every === 'quarter') {
+    const day = dt.getDate();
+    dt.setDate(1); // bez tego 31.01 + 1 miesiąc zawija się do 03.03
+    dt.setMonth(dt.getMonth() + (every === 'month' ? 1 : 3));
+    dt.setDate(Math.min(day, new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate()));
+  } else return null; // nieznany interwał: nie zwracaj tej samej daty (grozi nieskończoną pętlą w spawnNext)
   return ymd(dt);
 }
 function spawnNext(card, by) {
   const todo = listByTone('todo'); if (!todo) return;
   let nd = recurNext(card.due || todayStr(), card.series.every);
-  while (nd <= todayStr()) nd = recurNext(nd, card.series.every);
+  if (!nd) return; // nieznany interwał powtarzania
+  let guard = 0;
+  while (nd <= todayStr()) {
+    if (++guard > 520) return; // strażnik: ~10 lat tygodniowych wystąpień, potem przerwij zamiast zawieszać kartę
+    nd = recurNext(nd, card.series.every);
+    if (!nd) return;
+  }
   const id = uid('c'); const cp = clone(card);
   Object.assign(cp, { id, listId: todo.id, boardId: todo.boardId, pos: nextPos(cardsOf(todo.id)), due: nd, done: false, closedAt: null, spawned: false, hist: false, comments: [], created: nowIso(), updated: nowIso(), title: card.title.replace(/(\d+)\s*$/, (m, n) => String(Number(n) + 1)) });
   delete cp.decision; delete cp.source;
@@ -1924,13 +1951,39 @@ function spawnNext(card, by) {
   if (!SIM_NOW && typeof toast === 'function') toast(`Powstało kolejne zadanie cykliczne na ${fmtShort(nd)}`); // nie podczas dopisywania dni scenariusza
 }
 function deleteCard(id) { delete S.cards[id]; for (const m of Object.values(S.meetings)) for (const it of m.items || []) if (it.cardId === id) it.cardId = null; }
-function exportJSON() { return JSON.stringify({ app: 'Menedżerski Panel Zarządzania', version: 1, exported: new Date().toISOString(), data: S }, null, 2); }
+/* usuń niebezpieczne klucze (__proto__/constructor/prototype) rekurencyjnie */
+function cleanImportData(v) {
+  if (Array.isArray(v)) { v.forEach(cleanImportData); return v; }
+  if (v && typeof v === 'object') {
+    for (const k of Object.keys(v)) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') { delete v[k]; continue; }
+      cleanImportData(v[k]);
+    }
+  }
+  return v;
+}
+function stripPasswords(state) {
+  if (!state || !state.meta) return;
+  delete state.meta.auth;
+  const list = state.meta.members && state.meta.members.list;
+  if (Array.isArray(list)) list.forEach((m) => { if (m && typeof m === 'object') delete m.pw; });
+}
+function exportJSON() {
+  const out = clone(S);
+  stripPasswords(out); // hasła nigdy nie wychodzą w eksporcie
+  return JSON.stringify({ app: 'Menedżerski Panel Zarządzania', version: 1, exported: new Date().toISOString(), data: out }, null, 2);
+}
 function importJSON(text) {
   const j = JSON.parse(text);
   const d = j && j.data ? j.data : j;
-  if (!d || !d.boards || !d.lists || !d.cards) throw new Error('To nie jest plik z danymi Menedżerskiego Panelu Zarządzania.');
+  if (!d || typeof d.boards !== 'object' || !d.boards || Array.isArray(d.boards)
+    || typeof d.lists !== 'object' || !d.lists || Array.isArray(d.lists)
+    || typeof d.cards !== 'object' || !d.cards || Array.isArray(d.cards)) throw new Error('To nie jest plik z danymi Menedżerskiego Panelu Zarządzania.');
+  if (!d.meta || !d.meta.seeded || d.meta.seeded.v !== SEED_VERSION) throw new Error('Nieobsługiwana wersja danych');
+  cleanImportData(d);
+  stripPasswords(d); // hasła nigdy nie przechodzą importem
   S = Object.assign(emptyState(), d);
-  if (!S.meta.seeded) S.meta.seeded = { v: 1 };
+  S.meta.seeded = { v: SEED_VERSION };
   flush();
 }
 
@@ -1958,13 +2011,13 @@ function saveUi() {
 /* ---------- małe komponenty ---------- */
 function avatar(id, cls = '') {
   const m = memberById(id); if (!m) return '';
-  return `<span class="av ${cls}" style="--c:${m.color}" title="${esc(m.name)}">${esc(initials(m.name))}</span>`;
+  return `<span class="av ${cls}" style="--c:${esc(m.color)}" title="${esc(m.name)}">${esc(initials(m.name))}</span>`;
 }
 const avatarStack = (ids, cls = '') => (ids || []).map((id) => avatar(id, cls)).join('');
 const firstName = (id) => (memberById(id) ? memberById(id).name.split(' ')[0] : '—');
 function labelBar(l, expanded) {
   if (!l) return '';
-  return expanded ? `<span class="lbl lbl-${l.color} lbl-open" title="${esc(l.name)}">${esc(l.name)}</span>` : `<span class="lbl lbl-${l.color}" title="${esc(l.name)}"></span>`;
+  return expanded ? `<span class="lbl lbl-${esc(l.color)} lbl-open" title="${esc(l.name)}">${esc(l.name)}</span>` : `<span class="lbl lbl-${esc(l.color)}" title="${esc(l.name)}"></span>`;
 }
 const btn = (act, text, cls = '', extra = '') => `<button class="btn ${cls}" data-act="${act}" ${extra}>${text}</button>`;
 
@@ -2348,7 +2401,11 @@ C['import-file'] = (el) => {
   const f = el.files && el.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
-    try { importJSON(String(r.result)); closePop(); closeModal(); commit(); toast('Zaimportowano dane'); }
+    const text = String(r.result);
+    try {
+      if (text.includes('"auth"') || text.includes('"pw"')) toast('Plik zawiera dane logowania — hasła nie zostaną zaimportowane');
+      importJSON(text); closePop(); closeModal(); commit(); toast('Zaimportowano dane');
+    }
     catch (e) { toast(e.message || 'Nie udało się zaimportować pliku'); }
   };
   r.readAsText(f);
@@ -2407,6 +2464,11 @@ function loadXlsxLib() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
   return new Promise((res, rej) => {
     const s = document.createElement('script');
+    /* TODO: zbundluj bibliotekę xlsx lokalnie zamiast ładować ją z CDN.
+       Celowo nie ma tu atrybutu integrity (SRI): nie znamy zaufanego hasha
+       dla xlsx 0.18.5, a fałszywy hash zablokowałby ładowanie. Ładowanie
+       z CDN wymaga internetu i ufa zewnętrznemu serwerowi; błąd ładowania
+       jest już obsługiwany poniżej (rej → komunikat o zapisaniu pliku jako CSV). */
     s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
     s.onload = () => (window.XLSX ? res(window.XLSX) : rej(new Error('lib')));
     s.onerror = () => rej(new Error('lib'));
@@ -2505,11 +2567,11 @@ function importHTML() {
       ${f.rows.length ? `<p><b>${esc(f.file)}</b>: wczytano ${f.total} ${plural(f.total, 'wiersz', 'wiersze', 'wierszy')}, ${f.rows.filter((r) => r.status !== 'dup').length} unikalnych. Do utworzenia: <b>${nNew}</b>.</p>
       <div class="tbl-wrap imp-tbl"><table class="tbl"><thead><tr><th></th><th>Nazwa po oczyszczeniu</th><th>Wiersz w pliku</th><th>Wynik</th></tr></thead><tbody>${f.rows.map((r, i) => `<tr class="${r.status !== 'new' ? 'closed' : ''}"><td><input type="checkbox" data-chg="imp-sel" data-i="${i}" ${r.sel ? 'checked' : ''} ${r.status !== 'new' ? 'disabled' : ''} aria-label="${esc(r.name)}"></td><td><b>${esc(r.name)}</b></td><td class="muted">${r.trimmed ? `„${esc(r.raw.replace(/[ ]/g, '␣'))}” (oczyszczono spacje)` : '—'}</td><td><span class="tag ${stat[r.status][1]}">${stat[r.status][0]}</span></td></tr>`).join('')}</tbody></table></div>
       <div class="form-grid two pt">
-        <label class="fld"><span>Obszar (segment)</span><select data-chg="imp-seg"><option value="">— bez obszaru —</option>${board.labels.map((l) => `<option value="${l.id}" ${f.seg === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
+        <label class="fld"><span>Obszar (segment)</span><select data-chg="imp-seg"><option value="">— bez obszaru —</option>${board.labels.map((l) => `<option value="${esc(l.id)}" ${f.seg === l.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
         <label class="fld"><span>Termin raportu</span><input type="date" value="${f.due}" data-chg="imp-due"></label>
-        <label class="fld"><span>Status</span><select data-chg="imp-status">${statusLists().map((l) => `<option value="${l.id}" ${l.id === f.status ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}</select></label>
+        <label class="fld"><span>Status</span><select data-chg="imp-status">${statusLists().map((l) => `<option value="${esc(l.id)}" ${l.id === f.status ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}</select></label>
       </div>
-      <div class="fld"><span>Odpowiedzialni</span><div class="row gap wrap">${members().map((m) => `<label class="chk pill-pick ${f.members.includes(m.id) ? 'sel' : ''}"><input type="checkbox" data-chg="imp-member" value="${m.id}" ${f.members.includes(m.id) ? 'checked' : ''}>${avatar(m.id, 'xs')}<span>${esc(m.name)}</span></label>`).join('')}</div></div>` : ''}
+      <div class="fld"><span>Odpowiedzialni</span><div class="row gap wrap">${members().map((m) => `<label class="chk pill-pick ${f.members.includes(m.id) ? 'sel' : ''}"><input type="checkbox" data-chg="imp-member" value="${esc(m.id)}" ${f.members.includes(m.id) ? 'checked' : ''}>${avatar(m.id, 'xs')}<span>${esc(m.name)}</span></label>`).join('')}</div></div>` : ''}
       <div class="m-foot">${btn('close-modal', 'Anuluj')}<span class="grow"></span>${btn('imp-go', `${ico('check')} Utwórz ${nNew} ${plural(nNew, 'zadanie', 'zadania', 'zadań')}`, 'primary', nNew ? '' : 'disabled')}</div>
     </div></div>`;
 }
@@ -2517,6 +2579,7 @@ function importHTML() {
 C['imp-file'] = async (el) => {
   const file = el.files && el.files[0]; if (!file) return;
   imp.file = file.name; imp.error = ''; imp.rows = []; imp.total = 0;
+  if (file.size > 5 * 1024 * 1024) { imp.error = 'Plik jest za duży (limit 5 MB). Podziel listę na mniejsze pliki.'; renderModal(); return; }
   try {
     let names = [];
     if (/\.(csv|txt)$/i.test(file.name)) names = parseCsv(await file.text());
@@ -2528,8 +2591,11 @@ C['imp-file'] = async (el) => {
       names = X.utils.sheet_to_json(ws, { header: 1, defval: '' }).map((r) => (Array.isArray(r) ? r.find((v) => cleanName(v)) : r)).filter((v) => cleanName(v));
     }
     if (names.length && /^(nazwa|klient|sie[cć]|zlecenie|lp)\b/i.test(cleanName(names[0]))) names.shift();
+    let truncated = false;
+    if (names.length > 500) { names = names.slice(0, 500); truncated = true; }
     imp.total = names.length; imp.rows = classify(names);
     if (!imp.rows.length) imp.error = 'W pliku nie znaleziono żadnych nazw w pierwszej kolumnie.';
+    else if (truncated) imp.error = 'Wczytano tylko pierwsze 500 wierszy z pliku (limit 500). Podziel listę na mniejsze pliki.';
   } catch (e) {
     imp.error = /lib/.test(e.message) ? 'Nie udało się wczytać biblioteki do odczytu Excela (potrzebne połączenie z internetem). Zapisz plik jako CSV i spróbuj ponownie.' : 'Nie udało się odczytać pliku. Sprawdź, czy to poprawny plik .xlsx lub .csv (starszy format .xls wymaga połączenia z internetem).';
   }
@@ -3113,7 +3179,12 @@ function simMove(id, tone, by) {
   const c = S.cards[id]; const l = listByTone(tone); if (!c || !l || c.listId === l.id) return false;
   setStatus(c, l.id, by); return true;
 }
-function simExpense(name, amount) { S.meta.budget.expenses.push({ id: uid('e'), date: todayStr(), name, amount }); return true; }
+function simExpense(name, amount) {
+  const d = todayStr();
+  const ex = (S.meta.budget || {}).expenses || [];
+  if (ex.some((e) => e.name === name && Number(e.amount) === Number(amount) && e.date === d)) return false; // ten sam wydatek już dopisany tego dnia — nie duplikuj
+  S.meta.budget.expenses.push({ id: uid('e'), date: d, name, amount }); return true;
+}
 function simAsk(id, by, question) {
   const c = S.cards[id]; if (!c || (c.decision && c.decision.status === 'pending')) return false;
   c.decision = { status: 'pending', question, asked: nowIso(), by, note: '' }; logEvent(c, 'poproszono szefa o decyzję', by); return true;
@@ -3124,7 +3195,12 @@ function simKpi(id, v) { const r = (S.meta.scorecard.rows || []).find((x) => x.i
 function simMeeting(mid, items) {
   const m = S.meetings[mid]; if (!m) return 0;
   m.status = 'done'; m.items = m.items || [];
-  items.forEach((it) => m.items.push({ cardId: null, ...it })); return items.length;
+  let added = 0;
+  items.forEach((it) => {
+    if (it && it.id && m.items.some((x) => x.id === it.id)) return; // ustalenie o tym id już istnieje — nie duplikuj
+    m.items.push({ cardId: null, ...it }); added++;
+  });
+  return added;
 }
 const nm = (id) => (memberById(id) || {}).name || '';
 /* zamyka najbliższe otwarte zadanie z serii (np. cotygodniowy nadzór Szefa); kolejne wystąpienie powstaje samo */
@@ -3292,7 +3368,7 @@ function simSync() {
 }
 /* przeniesienie panelu na wybrany dzień (dowolny: wcześniejszy lub późniejszy) */
 function simGoTo(d) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '') || isNaN(parseYmd(d)) || d < '2020-01-01' || d > '2030-12-31') { toast('Podaj poprawną datę.'); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '') || isNaN(parseYmd(d)) || ymd(parseYmd(d)) !== d || d < '2020-01-01' || d > '2030-12-31') { toast('Podaj poprawną datę.'); return; }
   const sim = simState(); const was = todayStr();
   sim.today = d === realToday() ? null : d;
   const r = simCatchUp(d);
@@ -3861,11 +3937,12 @@ A['my-go'] = (el) => {
 
 'use strict';
 /* Menedżerski Panel Zarządzania — logowanie hasłem: ekran logowania, konto, zmiana i reset hasła.
-   Hasło każdej osoby zapisuje się w danych jako skrót SHA-256 z solą; osoba bez własnego hasła używa hasła domyślnego (DEFAULT_PW).
+   Hasło każdej osoby zapisuje się w danych jako iterowany skrót SHA-256 (5000 iteracji) z solą; osoba bez własnego hasła używa hasła domyślnego (DEFAULT_PW).
    To bramka dostępu dla prototypu, a nie pełne zabezpieczenie: dane w bazie wspólnej są odczytywane przez przeglądarkę każdego, kto ma dostęp do panelu. */
 
 const DEFAULT_PW = '1234';
-const MIN_PW = 4;
+const MIN_PW = 8;
+const PW_ITERS = 5000;
 
 const sha256 = (() => {
   const K = new Uint32Array([
@@ -3900,8 +3977,25 @@ const sha256 = (() => {
 /* ---------- hasła ---------- */
 const pwRecord = (id) => ((id === 'boss' ? (S.meta.auth || {}).boss : (memberById(id) || {}).pw) || null);
 const usesDefaultPw = (id) => !pwRecord(id);
-function verifyPw(id, pw) { const r = pwRecord(id); return r ? sha256(r.s + pw) === r.h : pw === DEFAULT_PW; }
-function makePw(pw) { const s = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); return { s, h: sha256(s + pw) }; }
+/* Iterowane hashowanie: pierwsza runda to sha256(sól + hasło), kolejne to sha256(poprzedni skrót).
+   Rekordy bez pola `it` to starszy format (jedno sha256) — nadal weryfikowane, ale nie migrowane automatycznie. */
+function hashPw(s, pw, it) { let h = sha256(s + pw); const n = it || 1; for (let i = 1; i < n; i++) h = sha256(h); return h; }
+function verifyPw(id, pw) {
+  const r = pwRecord(id);
+  if (!r) return pw === DEFAULT_PW;
+  if (r.it) return hashPw(r.s, pw, r.it) === r.h;
+  return sha256(r.s + pw) === r.h; // legacy: jednokrotny SHA-256, bez automatycznej zmiany hasła
+}
+function randomSalt() {
+  try {
+    if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+      const a = new Uint8Array(16); crypto.getRandomValues(a);
+      return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (e) { /* fallback poniżej */ }
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+function makePw(pw) { const s = randomSalt(); return { s, h: hashPw(s, pw, PW_ITERS), it: PW_ITERS }; }
 function storePw(id, rec) {
   if (id === 'boss') { S.meta.auth = S.meta.auth || { v: 1 }; if (rec) S.meta.auth.boss = rec; else delete S.meta.auth.boss; return true; }
   const m = memberById(id); if (!m) return false;
@@ -3910,7 +4004,22 @@ function storePw(id, rec) {
 }
 
 /* ---------- ekran logowania ---------- */
-const login = { pick: null, err: '', fails: 0, until: 0 };
+const login = { pick: null, err: '' };
+
+/* Lockout po błędnych logowaniach: trwały (localStorage, klucz 'mpz:login-fails:v1',
+   przez lsGet/lsSet ze store.js), liczony osobno dla każdej osoby: {fails, until} per id.
+   5 błędów dla danej osoby -> blokada tej osoby na 30 s; błędy innych osób jej nie dotyczą. */
+const LS_LOGIN_FAILS = 'mpz:login-fails:v1';
+function loadLoginFails() { try { return JSON.parse(lsGet(LS_LOGIN_FAILS) || '{}') || {}; } catch (e) { return {}; } }
+function saveLoginFails(m) { lsSet(LS_LOGIN_FAILS, JSON.stringify(m)); }
+function loginFailState(id) { const m = loadLoginFails(); return m[id] || { fails: 0, until: 0 }; }
+function recordLoginFail(id) {
+  const m = loadLoginFails(); const st = m[id] || { fails: 0, until: 0 };
+  st.fails = (st.fails || 0) + 1;
+  if (st.fails >= 5) { st.fails = 0; st.until = Date.now() + 30000; }
+  m[id] = st; saveLoginFails(m); return st;
+}
+function clearLoginFail(id) { const m = loadLoginFails(); if (m[id]) { delete m[id]; saveLoginFails(m); } }
 
 function renderLogin() {
   const root = $('#login-root'); if (!root) return;
@@ -3930,8 +4039,7 @@ function renderLogin() {
        <label class="fld"><span>Hasło</span><input id="lg-pw" type="password" autocomplete="current-password" maxlength="100" data-enter="login-submit" aria-describedby="lg-err" ${!P.ready ? 'disabled' : ''}></label>
        <div class="login-err" id="lg-err" role="alert">${esc(login.err)}</div>
        ${wait}
-       <div class="row gap pt">${btn('login-submit', 'Zaloguj', 'primary', !P.ready ? 'disabled' : '')}</div>
-       ${usesDefaultPw(who.id) ? `<p class="hint pt">Dane demonstracyjne: hasło tej osoby to <b>${DEFAULT_PW}</b>. Po zalogowaniu zmienisz je w menu konta.</p>` : ''}`;
+       <div class="row gap pt">${btn('login-submit', 'Zaloguj', 'primary', !P.ready ? 'disabled' : '')}</div>`;
   root.innerHTML = `<div class="login-card">${head}${body}</div>`;
   if (who) setTimeout(() => { const i = $('#lg-pw'); if (i && !i.disabled) i.focus(); }, 30);
 }
@@ -3942,16 +4050,22 @@ function loginSubmit() {
   const pw = ($('#lg-pw') || {}).value || '';
   const fail = (msg) => { login.err = msg; renderLogin(); const i = $('#lg-pw'); if (i) i.focus(); };
   if (!P.ready) { fail('Łączenie ze wspólną bazą. Spróbuj za chwilę.'); return; }
-  if (Date.now() < login.until) { fail(`Zbyt wiele błędnych prób. Spróbuj za ${Math.ceil((login.until - Date.now()) / 1000)} s.`); return; }
+  const failState = loginFailState(id);
+  if (Date.now() < failState.until) { fail(`Zbyt wiele błędnych prób. Spróbuj za ${Math.ceil((failState.until - Date.now()) / 1000)} s.`); return; }
   if (id === 'boss' && !bossAllowed()) { fail('Konto Szefa jest dostępne tylko dla właściciela i redaktorów panelu.'); return; }
+  const wasDefault = usesDefaultPw(id);
   if (!verifyPw(id, pw)) {
-    login.fails++;
-    if (login.fails >= 5) { login.fails = 0; login.until = Date.now() + 30000; fail('Zbyt wiele błędnych prób. Odczekaj 30 sekund.'); } else fail('Nieprawidłowe hasło.');
+    const st = recordLoginFail(id);
+    if (st.until && Date.now() < st.until) fail('Zbyt wiele błędnych prób. Odczekaj 30 sekund.'); else fail('Nieprawidłowe hasło.');
     return;
   }
-  login.fails = 0; login.err = ''; login.pick = null;
+  clearLoginFail(id); login.err = ''; login.pick = null;
   ui.auth = id; setMe(id); renderLogin(); requestRender(); if (typeof szReset === 'function') szReset();
   toast(id === 'boss' ? 'Zalogowano jako Szef: widzisz cały projekt' : `Cześć, ${firstName(id)}! Widzisz swoje sprawy.`);
+  if (wasDefault) {
+    toast('Zmień hasło domyślne w menu konta');
+    ui.focus = 'pw-old'; openModal(pwModalHTML, 'modal-form');
+  }
 }
 A['login-submit'] = loginSubmit; K['login-submit'] = loginSubmit;
 
@@ -4020,7 +4134,7 @@ A['pw-save'] = pwSave; K['pw-save'] = pwSave;
 
 A['pw-reset'] = (el) => {
   const m = memberById(el.dataset.id); if (!m || !isBoss()) return;
-  confirmPop(el, `Zresetować hasło osoby ${m.name} do ${DEFAULT_PW}? Osoba zmieni je po zalogowaniu w menu konta.`, 'Zresetuj', () => { storePw(m.id, null); commit(); toast(`Hasło osoby ${m.name} wróciło do ${DEFAULT_PW}`); });
+  confirmPop(el, `Zresetować hasło osoby ${m.name} do hasła startowego? Osoba zmieni je po zalogowaniu w menu konta.`, 'Zresetuj', () => { storePw(m.id, null); commit(); toast(`Hasło osoby ${m.name} zostało zresetowane do hasła startowego`); });
 };
 
 'use strict';
@@ -4038,7 +4152,10 @@ function rangeBounds(r) {
     default: return ['0000-00-00', '9999-12-31'];
   }
 }
-const dInRange = (d, b) => !d || (d >= b[0] && d <= b[1]);
+/* Wiersz bez daty należy do zakresu 'all' (b[0] === '0000-00-00', zob. rangeBounds),
+   ale do żadnego węższego zakresu — inaczej zadania/wydatki bez terminu
+   zawyżałyby każdy zakres czasowy i łamały wykresy miesięczne. */
+const dInRange = (d, b) => (!d ? b[0] === '0000-00-00' : (d >= b[0] && d <= b[1]));
 const dPerson = () => (isBoss() ? ui.dashPerson || '' : ui.me);
 const dHasPerson = (ids) => { const p = dPerson(); return !p || (ids || []).includes(p); };
 const monthLbl = (ym) => `${MON_SHORT[Number(ym.slice(5, 7)) - 1]} ${ym.slice(2, 4)}`;
@@ -4167,7 +4284,7 @@ function dashQuery(cfg) {
   })));
   const val = (c, s) => { const a = cell.get(c + '\u0001' + s); if (!a) return 0; return ms.agg === 'avg' ? Math.round((a.sum / a.n) * 10) / 10 : Math.round(a.sum * 100) / 100; };
   /* kategorie */
-  let cats = [...catTot.keys()];
+  let cats = [...catTot.keys()].filter(Boolean);
   if (dim.kind === 'time') { cats.sort(); if (cats.length) cats = monthsBetween(cats[0], cats[cats.length - 1]); }
   else if (dim.order) { const ord = dim.order(); cats = ord.filter((x) => catTot.has(x)).concat(cats.filter((x) => !ord.includes(x))); }
   else cats.sort((a, b) => (catTot.get(b) - catTot.get(a)) || a.localeCompare(b, 'pl'));

@@ -22,13 +22,13 @@ function saveUi() {
 /* ---------- małe komponenty ---------- */
 function avatar(id, cls = '') {
   const m = memberById(id); if (!m) return '';
-  return `<span class="av ${cls}" style="--c:${m.color}" title="${esc(m.name)}">${esc(initials(m.name))}</span>`;
+  return `<span class="av ${cls}" style="--c:${esc(m.color)}" title="${esc(m.name)}">${esc(initials(m.name))}</span>`;
 }
 const avatarStack = (ids, cls = '') => (ids || []).map((id) => avatar(id, cls)).join('');
 const firstName = (id) => (memberById(id) ? memberById(id).name.split(' ')[0] : '—');
 function labelBar(l, expanded) {
   if (!l) return '';
-  return expanded ? `<span class="lbl lbl-${l.color} lbl-open" title="${esc(l.name)}">${esc(l.name)}</span>` : `<span class="lbl lbl-${l.color}" title="${esc(l.name)}"></span>`;
+  return expanded ? `<span class="lbl lbl-${esc(l.color)} lbl-open" title="${esc(l.name)}">${esc(l.name)}</span>` : `<span class="lbl lbl-${esc(l.color)}" title="${esc(l.name)}"></span>`;
 }
 const btn = (act, text, cls = '', extra = '') => `<button class="btn ${cls}" data-act="${act}" ${extra}>${text}</button>`;
 

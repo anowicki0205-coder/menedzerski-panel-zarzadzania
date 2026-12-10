@@ -1,10 +1,11 @@
 'use strict';
 /* Menedżerski Panel Zarządzania — logowanie hasłem: ekran logowania, konto, zmiana i reset hasła.
-   Hasło każdej osoby zapisuje się w danych jako skrót SHA-256 z solą; osoba bez własnego hasła używa hasła domyślnego (DEFAULT_PW).
+   Hasło każdej osoby zapisuje się w danych jako iterowany skrót SHA-256 (5000 iteracji) z solą; osoba bez własnego hasła używa hasła domyślnego (DEFAULT_PW).
    To bramka dostępu dla prototypu, a nie pełne zabezpieczenie: dane w bazie wspólnej są odczytywane przez przeglądarkę każdego, kto ma dostęp do panelu. */
 
 const DEFAULT_PW = '1234';
-const MIN_PW = 4;
+const MIN_PW = 8;
+const PW_ITERS = 5000;
 
 const sha256 = (() => {
   const K = new Uint32Array([
@@ -39,8 +40,25 @@ const sha256 = (() => {
 /* ---------- hasła ---------- */
 const pwRecord = (id) => ((id === 'boss' ? (S.meta.auth || {}).boss : (memberById(id) || {}).pw) || null);
 const usesDefaultPw = (id) => !pwRecord(id);
-function verifyPw(id, pw) { const r = pwRecord(id); return r ? sha256(r.s + pw) === r.h : pw === DEFAULT_PW; }
-function makePw(pw) { const s = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); return { s, h: sha256(s + pw) }; }
+/* Iterowane hashowanie: pierwsza runda to sha256(sól + hasło), kolejne to sha256(poprzedni skrót).
+   Rekordy bez pola `it` to starszy format (jedno sha256) — nadal weryfikowane, ale nie migrowane automatycznie. */
+function hashPw(s, pw, it) { let h = sha256(s + pw); const n = it || 1; for (let i = 1; i < n; i++) h = sha256(h); return h; }
+function verifyPw(id, pw) {
+  const r = pwRecord(id);
+  if (!r) return pw === DEFAULT_PW;
+  if (r.it) return hashPw(r.s, pw, r.it) === r.h;
+  return sha256(r.s + pw) === r.h; // legacy: jednokrotny SHA-256, bez automatycznej zmiany hasła
+}
+function randomSalt() {
+  try {
+    if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+      const a = new Uint8Array(16); crypto.getRandomValues(a);
+      return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+  } catch (e) { /* fallback poniżej */ }
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+function makePw(pw) { const s = randomSalt(); return { s, h: hashPw(s, pw, PW_ITERS), it: PW_ITERS }; }
 function storePw(id, rec) {
   if (id === 'boss') { S.meta.auth = S.meta.auth || { v: 1 }; if (rec) S.meta.auth.boss = rec; else delete S.meta.auth.boss; return true; }
   const m = memberById(id); if (!m) return false;
@@ -49,7 +67,22 @@ function storePw(id, rec) {
 }
 
 /* ---------- ekran logowania ---------- */
-const login = { pick: null, err: '', fails: 0, until: 0 };
+const login = { pick: null, err: '' };
+
+/* Lockout po błędnych logowaniach: trwały (localStorage, klucz 'mpz:login-fails:v1',
+   przez lsGet/lsSet ze store.js), liczony osobno dla każdej osoby: {fails, until} per id.
+   5 błędów dla danej osoby -> blokada tej osoby na 30 s; błędy innych osób jej nie dotyczą. */
+const LS_LOGIN_FAILS = 'mpz:login-fails:v1';
+function loadLoginFails() { try { return JSON.parse(lsGet(LS_LOGIN_FAILS) || '{}') || {}; } catch (e) { return {}; } }
+function saveLoginFails(m) { lsSet(LS_LOGIN_FAILS, JSON.stringify(m)); }
+function loginFailState(id) { const m = loadLoginFails(); return m[id] || { fails: 0, until: 0 }; }
+function recordLoginFail(id) {
+  const m = loadLoginFails(); const st = m[id] || { fails: 0, until: 0 };
+  st.fails = (st.fails || 0) + 1;
+  if (st.fails >= 5) { st.fails = 0; st.until = Date.now() + 30000; }
+  m[id] = st; saveLoginFails(m); return st;
+}
+function clearLoginFail(id) { const m = loadLoginFails(); if (m[id]) { delete m[id]; saveLoginFails(m); } }
 
 function renderLogin() {
   const root = $('#login-root'); if (!root) return;
@@ -69,8 +102,7 @@ function renderLogin() {
        <label class="fld"><span>Hasło</span><input id="lg-pw" type="password" autocomplete="current-password" maxlength="100" data-enter="login-submit" aria-describedby="lg-err" ${!P.ready ? 'disabled' : ''}></label>
        <div class="login-err" id="lg-err" role="alert">${esc(login.err)}</div>
        ${wait}
-       <div class="row gap pt">${btn('login-submit', 'Zaloguj', 'primary', !P.ready ? 'disabled' : '')}</div>
-       ${usesDefaultPw(who.id) ? `<p class="hint pt">Dane demonstracyjne: hasło tej osoby to <b>${DEFAULT_PW}</b>. Po zalogowaniu zmienisz je w menu konta.</p>` : ''}`;
+       <div class="row gap pt">${btn('login-submit', 'Zaloguj', 'primary', !P.ready ? 'disabled' : '')}</div>`;
   root.innerHTML = `<div class="login-card">${head}${body}</div>`;
   if (who) setTimeout(() => { const i = $('#lg-pw'); if (i && !i.disabled) i.focus(); }, 30);
 }
@@ -81,16 +113,22 @@ function loginSubmit() {
   const pw = ($('#lg-pw') || {}).value || '';
   const fail = (msg) => { login.err = msg; renderLogin(); const i = $('#lg-pw'); if (i) i.focus(); };
   if (!P.ready) { fail('Łączenie ze wspólną bazą. Spróbuj za chwilę.'); return; }
-  if (Date.now() < login.until) { fail(`Zbyt wiele błędnych prób. Spróbuj za ${Math.ceil((login.until - Date.now()) / 1000)} s.`); return; }
+  const failState = loginFailState(id);
+  if (Date.now() < failState.until) { fail(`Zbyt wiele błędnych prób. Spróbuj za ${Math.ceil((failState.until - Date.now()) / 1000)} s.`); return; }
   if (id === 'boss' && !bossAllowed()) { fail('Konto Szefa jest dostępne tylko dla właściciela i redaktorów panelu.'); return; }
+  const wasDefault = usesDefaultPw(id);
   if (!verifyPw(id, pw)) {
-    login.fails++;
-    if (login.fails >= 5) { login.fails = 0; login.until = Date.now() + 30000; fail('Zbyt wiele błędnych prób. Odczekaj 30 sekund.'); } else fail('Nieprawidłowe hasło.');
+    const st = recordLoginFail(id);
+    if (st.until && Date.now() < st.until) fail('Zbyt wiele błędnych prób. Odczekaj 30 sekund.'); else fail('Nieprawidłowe hasło.');
     return;
   }
-  login.fails = 0; login.err = ''; login.pick = null;
+  clearLoginFail(id); login.err = ''; login.pick = null;
   ui.auth = id; setMe(id); renderLogin(); requestRender(); if (typeof szReset === 'function') szReset();
   toast(id === 'boss' ? 'Zalogowano jako Szef: widzisz cały projekt' : `Cześć, ${firstName(id)}! Widzisz swoje sprawy.`);
+  if (wasDefault) {
+    toast('Zmień hasło domyślne w menu konta');
+    ui.focus = 'pw-old'; openModal(pwModalHTML, 'modal-form');
+  }
 }
 A['login-submit'] = loginSubmit; K['login-submit'] = loginSubmit;
 
@@ -159,5 +197,5 @@ A['pw-save'] = pwSave; K['pw-save'] = pwSave;
 
 A['pw-reset'] = (el) => {
   const m = memberById(el.dataset.id); if (!m || !isBoss()) return;
-  confirmPop(el, `Zresetować hasło osoby ${m.name} do ${DEFAULT_PW}? Osoba zmieni je po zalogowaniu w menu konta.`, 'Zresetuj', () => { storePw(m.id, null); commit(); toast(`Hasło osoby ${m.name} wróciło do ${DEFAULT_PW}`); });
+  confirmPop(el, `Zresetować hasło osoby ${m.name} do hasła startowego? Osoba zmieni je po zalogowaniu w menu konta.`, 'Zresetuj', () => { storePw(m.id, null); commit(); toast(`Hasło osoby ${m.name} zostało zresetowane do hasła startowego`); });
 };

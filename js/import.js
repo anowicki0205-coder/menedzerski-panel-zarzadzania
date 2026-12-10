@@ -9,12 +9,15 @@ function loadXlsxLib() {
   if (window.XLSX) return Promise.resolve(window.XLSX);
   return new Promise((res, rej) => {
     const s = document.createElement('script');
-    /* TODO: zbundluj bibliotekę xlsx lokalnie zamiast ładować ją z CDN.
-       Celowo nie ma tu atrybutu integrity (SRI): nie znamy zaufanego hasha
-       dla xlsx 0.18.5, a fałszywy hash zablokowałby ładowanie. Ładowanie
-       z CDN wymaga internetu i ufa zewnętrznemu serwerowi; błąd ładowania
-       jest już obsługiwany poniżej (rej → komunikat o zapisaniu pliku jako CSV). */
+    /* SRI: hash sha384 policzony z pliku serwowanego przez cdnjs dla
+       xlsx 0.18.5 — przeglądarka odrzuci skrypt, gdyby CDN podał inny kod.
+       Biblioteka jest potrzebna tylko do starszego formatu .xls; pliki .xlsx
+       czyta wbudowany czytnik (readXlsxFirstColumn) bez żadnych zależności.
+       Ładowanie z CDN wymaga internetu; błąd ładowania jest obsługiwany
+       poniżej (rej → komunikat o zapisaniu pliku jako CSV). */
     s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.integrity = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';
+    s.crossOrigin = 'anonymous';
     s.onload = () => (window.XLSX ? res(window.XLSX) : rej(new Error('lib')));
     s.onerror = () => rej(new Error('lib'));
     document.head.appendChild(s);

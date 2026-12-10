@@ -95,7 +95,10 @@ function anRisks() {
     <div class="row pt">${btn('risk-add', `${ico('plus')} Dodaj ryzyko`, 'sm primary')}</div>`;
 }
 A['risk-add'] = () => {
-  const n = Object.keys(S.risks).length + 1; const id = uid('r');
+  /* kod z liczby ryzyk powtarzał się po usunięciu (np. 5 ryzyk, usuń R2,
+     nowe dostawało R5 — duplikat). Numerujemy od najwyższego istniejącego kodu. */
+  const n = Object.values(S.risks).reduce((m, r) => { const k = parseInt(String(r.code || '').slice(1), 10); return Number.isFinite(k) ? Math.max(m, k) : m; }, 0) + 1;
+  const id = uid('r');
   S.risks[id] = { id, code: 'R' + n, title: 'Nowe ryzyko', p: 3, w: 3, signal: '', action: '', owners: [ui.me], status: 'open' };
   commit();
 };

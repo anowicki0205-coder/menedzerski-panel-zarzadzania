@@ -172,7 +172,7 @@ document.addEventListener('dragover', (e) => { const el = e.target.closest && e.
 document.addEventListener('dragend', () => { dragW = null; $$('.dw.dragging, .dw.over').forEach((x) => x.classList.remove('dragging', 'over')); });
 document.addEventListener('drop', (e) => {
   const el = e.target.closest && e.target.closest('.dw[data-w]'); if (!dragW || !el) return; e.preventDefault(); const from = dragW, to = el.dataset.w; dragW = null;
-  mutDash((d) => { const i = d.widgets.findIndex((w) => w.id === from), j = d.widgets.findIndex((w) => w.id === to); if (i < 0 || j < 0 || i === j) return; const [m] = d.widgets.splice(i, 1); d.widgets.splice(j, 0, m); });
+  mutDash((d) => { const i = d.widgets.findIndex((w) => w.id === from), j = d.widgets.findIndex((w) => w.id === to); if (i < 0 || j < 0 || i === j) return; const [m] = d.widgets.splice(i, 1); d.widgets.splice(i < j ? j - 1 : j, 0, m); }); // po usunięciu elementu cel przesuwa się o jeden w dół — bez korekty upuszczenie lądowało o jedną pozycję za daleko
 });
 
 /* ---------- nowy dashboard i szablony ---------- */

@@ -76,9 +76,24 @@ function qrSvg(text, { margin = 2, fg = '#2a1647', bg = '#ffffff', label = 'Kod 
 }
 
 /* ---------- karta „Otwórz na telefonie” ---------- */
+/* kod QR nie może prowadzić byle gdzie: dozwolone są tylko adresy, pod którymi
+   naprawdę działa ten panel (GitHub Pages, artefakt Claude) oraz domena,
+   z której panel został właśnie otwarty. Dowolny inny adres wpisany przez
+   Szefa jest ignorowany — w przeciwnym razie QR mógłby prowadzić np. na
+   stronę podszywającą się pod panel i wyłudzać hasło. */
+const QR_ALLOWED_HOSTS = ['anowicki0205-coder.github.io', 'claude.ai', 'www.claude.ai'];
+function qrUrlAllowed(u) {
+  try {
+    const p = new URL(u);
+    if (p.protocol !== 'https:') return false;
+    if (QR_ALLOWED_HOSTS.includes(p.host)) return true;
+    try { if (p.host === location.host) return true; } catch (e) { /* */ }
+    return false;
+  } catch (e) { return false; }
+}
 function panelUrl() {
-  const cfg = (S.meta && S.meta.share && S.meta.share.url) || ''; if (cfg) return cfg;
-  if (MPZ_ARTIFACT_URL) return MPZ_ARTIFACT_URL;
+  const cfg = (S.meta && S.meta.share && S.meta.share.url) || ''; if (cfg && qrUrlAllowed(cfg)) return cfg;
+  if (MPZ_ARTIFACT_URL && qrUrlAllowed(MPZ_ARTIFACT_URL)) return MPZ_ARTIFACT_URL;
   try { if (/^https?:/.test(location.href) && window.top === window) return location.href.split('#')[0]; } catch (e) { /* strona w ramce */ }
   return QR_PAGES_URL;
 }
@@ -98,6 +113,11 @@ A['qr-open'] = (el) => {
   }, { w: 320 });
 };
 A['qr-copy'] = async () => { const i = $('#qr-url'); const ok = await copyText(i ? i.value : panelUrl()); toast(ok ? 'Skopiowano adres panelu' : 'Nie udało się skopiować adresu'); };
-function qrSave() { if (!isBoss() || P.readOnly) return; const v = (($('#qr-url') || {}).value || '').trim(); if (!/^https:\/\/\S+$/.test(v)) { toast('Podaj pełny adres zaczynający się od https://'); return; } S.meta.share = { url: v }; commit(); refreshPop(); toast('Zapisano adres panelu'); }
+function qrSave() {
+  if (!isBoss() || P.readOnly) return; const v = (($('#qr-url') || {}).value || '').trim();
+  if (!/^https:\/\/\S+$/.test(v)) { toast('Podaj pełny adres zaczynający się od https://'); return; }
+  if (!qrUrlAllowed(v)) { toast('Ten adres nie jest dozwolony: kod QR może prowadzić tylko do panelu na GitHub Pages, do artefaktu Claude albo do domeny, z której panel jest otwarty.'); return; }
+  S.meta.share = { url: v }; commit(); refreshPop(); toast('Zapisano adres panelu');
+}
 A['qr-save'] = qrSave; K['qr-save'] = qrSave;
 A['qr-reset'] = () => { if (!isBoss() || P.readOnly) return; delete S.meta.share; commit(); refreshPop(); toast('Przywrócono adres automatyczny'); };

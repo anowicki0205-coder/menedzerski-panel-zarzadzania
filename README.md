@@ -16,7 +16,7 @@ Panel nie jest tablicą Kanban. Statusy zadań (Do zrobienia, W trakcie, Zrobion
 
 ## Uruchomienie
 
-Strona (GitHub Pages) serwuje `index.html` razem z katalogami `css/` i `js/`, bez budowania. Lokalnie otwórz `dist/panel.html` w przeglądarce (dwuklik) albo `index.html` przez dowolny serwer statyczny. Dane zapisują się w przeglądarce (localStorage), więc każdy odwiedzający pracuje na własnej kopii danych przykładowych. Uwaga: `dist/panel.html` wymaga internetu do Google Fonts — bez połączenia strona użyje fontów systemowych.
+Strona (GitHub Pages) serwuje `index.html` razem z katalogami `css/` i `js/`, bez budowania. Lokalnie otwórz `dist/panel.html` w przeglądarce (dwuklik) albo `index.html` przez dowolny serwer statyczny. Dane zapisują się w przeglądarce (localStorage), więc każdy odwiedzający pracuje na własnej kopii danych przykładowych. Fonty (Inter i Space Grotesk) są zbundlowane lokalnie w `css/fonts.css`, więc `dist/panel.html` działa też offline, bez połączenia z Google Fonts.
 
 ## Kod QR do wejścia z telefonu
 

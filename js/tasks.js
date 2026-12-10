@@ -136,7 +136,7 @@ A['toggle-done'] = (el, e) => {
   const c = S.cards[el.dataset.id]; if (!c) return;
   if (isCardClosed(c)) {
     const back = S.lists[c.prevListId] && S.lists[c.prevListId].kind === 'status' && S.lists[c.prevListId].tone !== 'done' ? c.prevListId : (listByTone('todo') || {}).id;
-    c.done = false; if (cardTone(c) === 'done') setStatus(c, back); else { logEvent(c, 'cofnięto ukończenie'); c.updated = nowIso(); }
+    c.done = false; if (cardTone(c) === 'done') setStatus(c, back); else { logEvent(c, 'cofnięto ukończenie'); c.updated = stampIso(); }
   } else {
     const done = listByTone('done'); c.prevListId = c.listId;
     if (done) setStatus(c, done.id); else { c.done = true; logEvent(c, 'oznaczono jako zrobione'); }

@@ -27,6 +27,14 @@ const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate(
 let SIM_NOW = null;
 const todayStr = () => SIM_NOW || (typeof S !== 'undefined' && S && S.meta && S.meta.sim && S.meta.sim.today) || ymd(new Date());
 const nowIso = () => `${todayStr()}T${new Date().toTimeString().slice(0, 8)}`;
+/* data rzeczywista (nie data panelu): do znaczników czasu działań użytkownika.
+   Gdy panel jest cofnięty w symulacji, utworzenie/zamknięcie zadania albo
+   komentarz nie mogą dostać daty symulacji — to byłoby backdatowanie. */
+const realTodayStr = () => ymd(new Date());
+const realNowIso = () => `${realTodayStr()}T${new Date().toTimeString().slice(0, 8)}`;
+/* znacznik czasu zapisu: w trakcie dopisywania dnia scenariusza (SIM_NOW)
+   zdarzenia mają datę tego dnia; poza scenariuszem — datę rzeczywistą. */
+const stampIso = () => (SIM_NOW ? nowIso() : realNowIso());
 const parseYmd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
 const diffDays = (a, b) => Math.round((parseYmd(a) - parseYmd(b)) / 86400000);

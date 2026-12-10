@@ -242,7 +242,7 @@ function szDecide(q, raw) {
 A['sz-confirm'] = (el) => {
   const c = S.cards[el.dataset.id]; if (!c || !c.decision || c.decision.status !== 'pending' || !isBoss()) { szPush('bot', 'Ta prośba została już rozpatrzona.'); return; }
   const r = el.dataset.r; const note = sz.pending && sz.pending.id === c.id ? sz.pending.note : ''; sz.pending = null;
-  Object.assign(c.decision, { status: r, note, at: nowIso(), resolvedBy: ui.me }); logEvent(c, `${r === 'approved' ? 'zatwierdzono' : 'odrzucono'} decyzję${note ? ': ' + note : ''} (przez Szefunia)`); const wasHold = cardTone(c) === 'hold'; afterCardChange(c);
+  Object.assign(c.decision, { status: r, note, at: stampIso(), resolvedBy: ui.me }); logEvent(c, `${r === 'approved' ? 'zatwierdzono' : 'odrzucono'} decyzję${note ? ': ' + note : ''} (przez Szefunia)`); const wasHold = cardTone(c) === 'hold'; afterCardChange(c);
   szPush('bot', `Gotowe: <b>${esc(c.title)}</b> ${r === 'approved' ? 'zatwierdzone ✅' : 'odrzucone'}.${r === 'approved' && wasHold ? ' Zadanie było wstrzymane, więc mogę je odblokować.' : ''}`, r === 'approved' && wasHold ? [szBtn('Odblokuj zadanie', 'sz-unblock', { id: c.id })] : []);
 };
 A['sz-unblock'] = (el) => { const c = S.cards[el.dataset.id]; const l = listByTone('progress'); if (c && l) { setStatus(c, l.id); commit(); szPush('bot', `Zadanie <b>${esc(c.title)}</b> wróciło do realizacji.`); } };

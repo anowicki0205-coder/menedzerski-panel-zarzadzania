@@ -58,7 +58,24 @@ document.addEventListener('keydown', (e) => {
     if (pop.el) { closePop(); return; }
     if (modal.render) { closeModal(); return; }
   }
+  if (e.key === 'Tab' && modal.render) { trapModalTab(e); }
 });
+/* focus trap: Tab w otwartym oknie modalnym krąży tylko po jego elementach */
+function trapModalTab(e) {
+  const root = $('.modal', $('#modal-root')); if (!root) return;
+  const els = $$('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])', root)
+    .filter((el) => el.getClientRects().length);
+  if (!els.length) { e.preventDefault(); return; }
+  const first = els[0], last = els[els.length - 1];
+  if (e.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  else if (!root.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+}
+function focusWithCaret(f) {
+  if (!f || !f.focus) return;
+  f.focus({ preventScroll: true });
+  if (typeof f.value === 'string' && f.setSelectionRange) { try { const n = f.value.length; f.setSelectionRange(n, n); } catch (e) { /* */ } }
+}
 
 /* ---------- dymki (popover) ---------- */
 const pop = { el: null, anchor: null, rect: null, render: null, opts: {}, confirm: null };
@@ -113,8 +130,13 @@ function confirmPop(anchor, message, label, fn) {
 A['confirm-yes'] = () => { const f = pop.confirm; closePop(); if (f) f(); };
 
 /* ---------- okno modalne ---------- */
-const modal = { render: null, cls: '' };
-function openModal(render, cls = '') { modal.render = render; modal.cls = cls; renderModal(); }
+const modal = { render: null, cls: '', prevFocus: null, justOpened: false };
+function openModal(render, cls = '') {
+  const a = document.activeElement;
+  modal.prevFocus = a && !$('#modal-root').contains(a) ? a : null; // po zamknięciu fokus wraca tu, skąd otwarto okno
+  modal.justOpened = true;
+  modal.render = render; modal.cls = cls; renderModal();
+}
 function renderModal() {
   const root = $('#modal-root');
   if (!modal.render) { root.innerHTML = ''; document.body.classList.remove('modal-open'); return; }
@@ -124,7 +146,11 @@ function renderModal() {
   root.innerHTML = `<div class="overlay ${modal.cls.includes('drawer') ? 'ov-drawer' : ''}" data-act="backdrop"><div class="modal ${modal.cls}" role="dialog" aria-modal="true">${modal.render()}</div></div>`;
   document.body.classList.add('modal-open');
   const sc = $('.modal-scroll', root); if (sc) sc.scrollTop = st;
-  if (hadFocus && !ui.focus) { const f = document.getElementById(hadFocus); if (f && f.focus) f.focus({ preventScroll: true }); }
+  if (modal.justOpened) {
+    modal.justOpened = false;
+    const f = $('.modal [data-autofocus]', root) || $('.modal [data-act="close-modal"]', root) || $('.modal button, .modal input, .modal textarea, .modal select, .modal [tabindex]', root);
+    if (f) f.focus({ preventScroll: true });
+  } else if (hadFocus && !ui.focus) { focusWithCaret(document.getElementById(hadFocus)); }
   applyFocus();
   if (typeof afterModal === 'function') afterModal();
 }
@@ -139,6 +165,8 @@ function applyFocus() {
 function closeModal() {
   modal.render = null; ui.cardId = null; ui.meetingId = null;
   renderModal(); closePop();
+  const f = modal.prevFocus; modal.prevFocus = null;
+  if (f && f.isConnected && f.focus) f.focus({ preventScroll: true }); // powrót fokusu do elementu, który otworzył okno
 }
 A.backdrop = (el, e) => { if (e.target === el) closeModal(); };
 A['close-modal'] = () => closeModal();

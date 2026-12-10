@@ -14,7 +14,7 @@ function openCard(id) {
   openModal(cardModalHTML, 'modal-card drawer');
 }
 const curCard = () => S.cards[ui.cardId];
-const touchCard = (c) => { c.updated = nowIso(); };
+const touchCard = (c) => { c.updated = stampIso(); };
 function afterCardChange(c) { if (c) touchCard(c); commit(); }
 
 function decisionBlock(c) {
@@ -145,7 +145,7 @@ I['cm-draft'] = (el) => { commentDraft = el.value; };
 A['cm-add'] = () => {
   const c = curCard(); const ta = $('#cm-text'); const v = ta ? ta.value.trim() : '';
   if (!v) { if (ta) ta.focus(); return; }
-  c.comments.push({ id: uid('cm'), by: ui.me, text: v, ts: nowIso(), kind: 'comment' });
+  c.comments.push({ id: uid('cm'), by: ui.me, text: v, ts: stampIso(), kind: 'comment' });
   commentDraft = ''; afterCardChange(c);
 };
 
@@ -202,7 +202,12 @@ A['att-add'] = attAdd; K['att-add'] = attAdd;
 /* ---------- działania ---------- */
 A['card-copy'] = () => {
   const c = curCard(); const id = uid('c');
-  const cp = clone(c); cp.id = id; cp.title = c.title + ' (kopia)'; cp.pos = c.pos + 1; cp.comments = []; cp.created = nowIso(); cp.decision = null; delete cp.decision; delete cp.stage;
+  const todo = listByTone('todo');
+  const cp = clone(c); cp.id = id; cp.title = c.title + ' (kopia)'; cp.comments = []; cp.created = stampIso(); cp.decision = null; delete cp.decision; delete cp.stage;
+  /* kopia to nowe, otwarte zadanie: nie zachowuje statusu „zrobione”, daty
+     zamknięcia ani śladu po poprzednim wystąpieniu zadania cyklicznego */
+  cp.done = false; cp.closedAt = null; cp.spawned = false; cp.hist = false; delete cp.prevListId;
+  if (todo) { cp.listId = todo.id; cp.boardId = todo.boardId; cp.pos = nextPos(cardsOf(todo.id)); } else cp.pos = c.pos + 1;
   cp.checklists.forEach((cl) => { cl.id = uid('k'); cl.items.forEach((i) => { i.id = uid('ci'); i.done = false; }); });
   cp.source = null; S.cards[id] = cp; logEvent(cp, 'utworzono kopię zadania');
   commit(); toast('Skopiowano zadanie'); openCard(id);
@@ -223,7 +228,7 @@ A['dc-ask-cancel'] = () => { askOpen = false; renderModal(); };
 A['dc-ask'] = () => {
   const c = curCard(); const q = ($('#dc-q') ? $('#dc-q').value : askDraft).trim();
   if (!q) { toast('Wpisz pytanie, na które szef ma odpowiedzieć.'); return; }
-  c.decision = { status: 'pending', question: q, asked: nowIso(), by: ui.me, note: '' };
+  c.decision = { status: 'pending', question: q, asked: stampIso(), by: ui.me, note: '' };
   logEvent(c, 'poproszono szefa o decyzję'); askOpen = false; askDraft = '';
   afterCardChange(c); toast('Prośba o decyzję trafiła do szefa');
 };
@@ -233,7 +238,7 @@ A['dc-resolve'] = (el) => {
   const note = ($(`#dc-note-${c.id}`) ? $(`#dc-note-${c.id}`).value : '').trim();
   const r = el.dataset.r;
   if (r !== 'approved' && !note) { const n = $(`#dc-note-${c.id}`); if (n) { n.focus(); } toast(r === 'rejected' ? 'Dodaj krótkie uzasadnienie odrzucenia.' : 'Napisz, co zespół ma poprawić.'); return; }
-  Object.assign(c.decision, { status: r, note, at: nowIso(), resolvedBy: ui.me });
+  Object.assign(c.decision, { status: r, note, at: stampIso(), resolvedBy: ui.me });
   const label = { approved: 'zatwierdzono', rejected: 'odrzucono', changes: 'zwrócono z uwagami' }[r];
   logEvent(c, `${label} decyzję${note ? ': ' + note : ''}`);
   const wasHold = cardTone(c) === 'hold';

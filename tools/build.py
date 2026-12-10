@@ -17,6 +17,15 @@ import pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 src = (root / "index.html").read_text(encoding="utf-8")
 css = (root / "css/app.css").read_text(encoding="utf-8")
+# Fonty są zbundlowane lokalnie (css/fonts.css, data: URI) — panel nie
+# zależy od Google Fonts i działa offline. Brak pliku = błąd budowania.
+fonts_path = root / "css/fonts.css"
+if not fonts_path.is_file():
+    print("Błąd: brak css/fonts.css (fonty zbundlowane lokalnie)", file=sys.stderr)
+    sys.exit(1)
+fonts_css = fonts_path.read_text(encoding="utf-8")
+assert "</style" not in fonts_css.lower(), "css/fonts.css zawiera sekwencję </style"
+css = fonts_css + "\n" + css
 
 scripts = re.findall(r'<script src="([^"]+)"></script>', src)
 if not scripts:
@@ -30,8 +39,9 @@ js = "\n".join((root / s).read_text(encoding="utf-8") for s in scripts)
 assert "</script" not in js.lower(), "kod JS zawiera sekwencję </script"
 assert "</style" not in css.lower(), "kod CSS zawiera sekwencję </style"
 
-fonts_m = re.search(r'<link rel="stylesheet" href="(https://fonts\.googleapis\.com[^"]+)">', src)
-fonts = fonts_m.group(1) if fonts_m else ""
+if re.search(r'fonts\.googleapis\.com|fonts\.gstatic\.com', src):
+    print("Błąd: index.html wciąż odwołuje się do Google Fonts — fonty mają być zbundlowane lokalnie (css/fonts.css)", file=sys.stderr)
+    sys.exit(1)
 body = re.search(r"<body>(.*?)<script", src, re.S).group(1).strip()
 
 full = f"""<!doctype html>
@@ -40,7 +50,6 @@ full = f"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Menedżerski Panel Zarządzania</title>
-<link rel="stylesheet" href="{fonts}">
 <style>
 {css}
 </style>
@@ -69,7 +78,6 @@ if "--check" in sys.argv[1:]:
 (root / "dist/panel.html").write_text(full, encoding="utf-8")
 
 fragment = f"""<title>Menedżerski Panel Zarządzania</title>
-<link rel="stylesheet" href="{fonts}">
 <style>
 {css}
 </style>

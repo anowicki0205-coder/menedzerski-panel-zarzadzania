@@ -6,12 +6,16 @@
 const fmtDayLong = (s) => `${fmtDow(s)}, ${fmtLong(s)}`;
 
 /* ---------- pomocnicze operacje scenariusza ---------- */
-function simSay(id, by, text) { const c = S.cards[id]; if (!c) return false; c.comments.push({ id: uid('cm'), by, text, ts: nowIso(), kind: 'comment' }); c.updated = nowIso(); return true; }
+function simSay(id, by, text) {
+  const c = S.cards[id]; if (!c) return false;
+  if ((c.comments || []).some((x) => x.kind === 'comment' && x.by === by && x.text === text)) return false; // ten komentarz scenariusza już jest — ponowne odpalenie dnia go nie duplikuje
+  c.comments.push({ id: uid('cm'), by, text, ts: stampIso(), kind: 'comment' }); c.updated = stampIso(); return true;
+}
 function simTick(id, re, n) {
   const c = S.cards[id]; if (!c) return 0;
   const cl = (c.checklists || []).find((x) => re.test(x.title)); if (!cl) return 0;
   let k = 0; for (const it of cl.items) { if (k >= n) break; if (!it.done) { it.done = true; k++; } }
-  if (k) c.updated = nowIso();
+  if (k) c.updated = stampIso();
   return k;
 }
 function simMove(id, tone, by) {
@@ -26,14 +30,15 @@ function simExpense(name, amount) {
 }
 function simAsk(id, by, question) {
   const c = S.cards[id]; if (!c || (c.decision && c.decision.status === 'pending')) return false;
-  c.decision = { status: 'pending', question, asked: nowIso(), by, note: '' }; logEvent(c, 'poproszono szefa o decyzję', by); return true;
+  c.decision = { status: 'pending', question, asked: stampIso(), by, note: '' }; logEvent(c, 'poproszono szefa o decyzję', by); return true;
 }
 function simRisk(rid, p, w) { const r = S.risks[rid]; if (!r) return null; r.p = p; r.w = w; return `${r.code} ${riskLevelName(r)}`; }
 const riskLevelName = (r) => `ocena ${riskScore(r)} (${RISK_LABEL[riskLevel(riskScore(r))].toLowerCase()})`;
 function simKpi(id, v) { const r = (S.meta.scorecard.rows || []).find((x) => x.id === id); if (r) r.current = v; }
 function simMeeting(mid, items) {
   const m = S.meetings[mid]; if (!m) return 0;
-  m.status = 'done'; m.items = m.items || [];
+  m.status = 'done'; m.autoDone = false; // to spotkanie odbyło się naprawdę w scenariuszu (ma ustalenia), więc cofnięcie daty go nie przywraca
+  m.items = m.items || [];
   let added = 0;
   items.forEach((it) => {
     if (it && it.id && m.items.some((x) => x.id === it.id)) return; // ustalenie o tym id już istnieje — nie duplikuj
@@ -181,8 +186,9 @@ function simRun(d) {
   let out = [];
   try {
     out = (SIM_SCRIPT[d] || []).map((f) => { try { return f(); } catch (e) { console.error(e); return null; } }).filter(Boolean);
-    /* spotkania, które miały się odbyć do tego dnia, a nie mają własnego scenariusza, uznajemy za odbyte */
-    Object.values(S.meetings).forEach((m) => { if (m.date <= d && m.status === 'planned') m.status = 'done'; });
+    /* spotkania, które miały się odbyć do tego dnia, a nie mają własnego scenariusza, uznajemy za odbyte —
+       ale tylko jako automatyczne (autoDone), żeby cofnięcie daty panelu mogło je przywrócić do „zaplanowane” */
+    Object.values(S.meetings).forEach((m) => { if (m.date <= d && m.status === 'planned') { m.status = 'done'; m.autoDone = true; } });
   } finally { SIM_NOW = null; }
   sim.log = (sim.log || []).concat(out.map((text) => ({ ts: `${d}T${new Date().toTimeString().slice(0, 8)}`, date: d, text }))).slice(-80);
   return out.length;
@@ -205,18 +211,27 @@ function simSync() {
   simCatchUp(todayStr());
   if (S.meta.sim.done !== before) { if (P.readOnly) requestRender(); else commit(); }
 }
+/* cofnięcie daty panelu: spotkania oznaczone automatycznie jako odbyte
+   (autoDone, bez ustaleń scenariusza) wracają do „zaplanowane”, gdy ich data
+   jest późniejsza niż nowa data panelu. Zdarzenia scenariusza się nie cofają. */
+function simRestoreMeetings(d) {
+  let n = 0;
+  Object.values(S.meetings).forEach((m) => { if (m.autoDone && m.date > d) { m.status = 'planned'; delete m.autoDone; n++; } });
+  return n;
+}
 /* przeniesienie panelu na wybrany dzień (dowolny: wcześniejszy lub późniejszy) */
 function simGoTo(d) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '') || isNaN(parseYmd(d)) || ymd(parseYmd(d)) !== d || d < '2020-01-01' || d > '2030-12-31') { toast('Podaj poprawną datę.'); return; }
   const sim = simState(); const was = todayStr();
   sim.today = d === realToday() ? null : d;
+  const restored = d < was ? simRestoreMeetings(d) : 0;
   const r = simCatchUp(d);
   commit();
   if (pop.el) refreshPop();
   const live = !sim.today;
   toast(r.events
     ? `${fmtDayLong(d)}: ${r.events} ${plural(r.events, 'zdarzenie scenariusza', 'zdarzenia scenariusza', 'zdarzeń scenariusza')}`
-    : `${fmtDayLong(d)}${live ? ' (dziś)' : ''}${d < was ? '. Dane zostają, zmienia się tylko data.' : '. Brak zdarzeń scenariusza w tym dniu, dane możesz zmieniać ręcznie.'}`, { ms: 4500 });
+    : `${fmtDayLong(d)}${live ? ' (dziś)' : ''}${d < was ? `. Dane zostają, zmienia się tylko data.${restored ? ` Przywrócono ${restored} ${plural(restored, 'spotkanie', 'spotkania', 'spotkań')} do „zaplanowane”.` : ''}` : '. Brak zdarzeń scenariusza w tym dniu, dane możesz zmieniać ręcznie.'}`, { ms: 4500 });
 }
 const simStepDay = (dir) => { let d = addDays(todayStr(), dir); while (dowIdx(d) >= 5) d = addDays(d, dir); return d; };
 

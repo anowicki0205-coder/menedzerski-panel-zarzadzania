@@ -68,7 +68,7 @@ function requestRender(opts = {}) {
   rafR = requestAnimationFrame(() => { rafR = 0; const r = pendingR; pendingR = null; if (r) doRender(r); });
 }
 function doRender(r) {
-  if (r.all || r.chrome) renderChrome();
+  if (r.all || r.chrome) { try { renderChrome(); } catch (e) { console.error(e); } } // błąd w nagłówku/menu nie może wysypać całego panelu
   if (r.all || r.main) renderMain();
   if (r.all) { renderModal(); refreshPop(); }
 }
@@ -87,6 +87,10 @@ function renderMain() {
   const root = $('#main');
   const keep = {};
   $$('[data-keep]', root).forEach((el) => { keep[el.dataset.keep] = [el.scrollLeft, el.scrollTop]; });
+  /* pełny re-render nie może gubić fokusu ani pozycji kursora w polu, w którym użytkownik właśnie pisze */
+  const a = document.activeElement;
+  const focusId = a && root.contains(a) && a.id ? a.id : null;
+  const focusSel = focusId && typeof a.selectionStart === 'number' ? [a.selectionStart, a.selectionEnd] : null;
   let html = '';
   try { html = vw(ui.view).render(); } catch (e) {
     console.error(e);
@@ -96,6 +100,10 @@ function renderMain() {
   labelCells(root);
   if (typeof afterMain === 'function') afterMain();
   $$('[data-keep]', root).forEach((el) => { const k = keep[el.dataset.keep]; if (k) { el.scrollLeft = k[0]; el.scrollTop = k[1]; } });
+  if (focusId && !ui.focus) {
+    const f = document.getElementById(focusId);
+    if (f && f.focus) { f.focus({ preventScroll: true }); if (focusSel && f.setSelectionRange) { try { f.setSelectionRange(focusSel[0], focusSel[1]); } catch (e) { /* */ } } }
+  }
   applyFocus();
 }
 

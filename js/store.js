@@ -236,7 +236,7 @@ const RISK_LABEL = { crit: 'Krytyczny', high: 'Wysoki', mod: 'Umiarkowany', low:
 
 function logEvent(card, text, by = ui.me) {
   card.comments = card.comments || [];
-  card.comments.push({ id: uid('ev'), by, text, ts: nowIso(), kind: 'event' });
+  card.comments.push({ id: uid('ev'), by, text, ts: stampIso(), kind: 'event' });
   if (card.comments.length > 80) card.comments = card.comments.slice(-80);
 }
 
@@ -247,7 +247,7 @@ function addCard(listId, title, extra = {}) {
   S.cards[id] = {
     id, boardId: list.boardId, listId, pos: nextPos(cardsOf(listId)), title: title.trim(), desc: '', labels: [], members: [],
     due: null, done: list.tone === 'done', checklists: [], attachments: [], comments: [], pinChecklist: false, archived: false,
-    created: nowIso(), updated: nowIso(), ...extra,
+    created: stampIso(), updated: stampIso(), ...extra,
   };
   logEvent(S.cards[id], `utworzono zadanie (status: ${list.title})`);
   return S.cards[id];
@@ -261,8 +261,8 @@ function setStatus(card, listId, by = ui.me) {
   card.listId = listId; card.boardId = list.boardId; card.pos = nextPos(cardsOf(listId).filter((c) => c.id !== card.id));
   card.done = list.tone === 'done';
   if (wasDone && !card.done) card.spawned = false; // cofnięcie ukończenia: zadanie cykliczne może powstać ponownie
-  card.closedAt = card.done ? nowIso() : null;
-  card.updated = nowIso();
+  card.closedAt = card.done ? stampIso() : null;
+  card.updated = stampIso();
   logEvent(card, `zmieniono status: „${from}” → „${list.title}”`, by);
   if (card.done && card.series && card.series.rolling && !card.spawned) spawnNext(card, by);
 }
@@ -291,7 +291,7 @@ function spawnNext(card, by) {
     if (!nd) return;
   }
   const id = uid('c'); const cp = clone(card);
-  Object.assign(cp, { id, listId: todo.id, boardId: todo.boardId, pos: nextPos(cardsOf(todo.id)), due: nd, done: false, closedAt: null, spawned: false, hist: false, comments: [], created: nowIso(), updated: nowIso(), title: card.title.replace(/(\d+)\s*$/, (m, n) => String(Number(n) + 1)) });
+  Object.assign(cp, { id, listId: todo.id, boardId: todo.boardId, pos: nextPos(cardsOf(todo.id)), due: nd, done: false, closedAt: null, spawned: false, hist: false, comments: [], created: stampIso(), updated: stampIso(), title: card.title.replace(/(\d+)\s*$/, (m, n) => String(Number(n) + 1)) });
   delete cp.decision; delete cp.source;
   (cp.checklists || []).forEach((cl) => { cl.id = uid('k'); cl.items.forEach((i) => { i.id = uid('ci'); i.done = false; }); });
   S.cards[id] = cp; card.spawned = true;

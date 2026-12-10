@@ -270,7 +270,7 @@ function makeTask(m, it) {
     members: it.owner ? [it.owner] : [], due: it.due || null, labels: [],
     desc: `Ustalenie ze spotkania „${m.title}” (${fmtLong(m.date)}).`, source: { meetingId: m.id, itemId: it.id },
   });
-  it.cardId = c.id; it.convertedAt = nowIso();
+  it.cardId = c.id; it.convertedAt = stampIso();
   return { card: c, list };
 }
 A['ag-make'] = (el) => {

@@ -116,7 +116,7 @@ Po zmianach w `css/` lub `js/` uruchom `python3 tools/build.py`.
 
 ## Testy
 
-Testy jednostkowe są w `tools/test.js` (czysty Node, bez frameworka) i obejmują: daty zadań cyklicznych (`recurNext`, `spawnNext`), zapytania dashboardów (`dashQuery`, w tym zadania bez terminu), `dueState`, `riskLevel`, walidację importu (`importJSON`) oraz dane Etapu 4 (wymagania MVP, karta decyzji `c_mvp`, karty `c_e1`/`c_e2` na liście „Zrobione”).
+Testy jednostkowe są w `tools/test.js` (czysty Node, bez frameworka) i obejmują: daty zadań cyklicznych (`recurNext`, `spawnNext`, w tym rok przestępny i cofnięcie ukończenia), zapytania dashboardów (`dashQuery`, w tym zadania bez terminu, metryki i blokada wydatków dla osoby z zespołu), `dueState`, `riskLevel`, `dInRange`, `monthsBetween` i `monthBuckets`, walidację importu (`importJSON`) i round-trip import → eksport, hasła (iterowane hashowanie 5000x, rekordy legacy, hasło domyślne, lockout po 5 błędach, zmiana hasła `pwSave`), decyzję MVP `c_mvp` (zatwierdzenie / odrzucenie / zwrot z uwagami), załączniki (oznaczenie „brak pliku”, link z adresem), symulację dni (`simGoTo`, `simRestoreMeetings`, idempotencja `simSay` / `simExpense` / `simMeeting`) oraz bezpieczeństwo (eksport bez haseł, odrzucanie złej wersji i nie-JSON, usuwanie `__proto__`/`constructor`, escapowanie XSS w `esc`, `avatar`, `labelBar` i `rich`), a także dane Etapu 4 (wymagania MVP, karta decyzji `c_mvp`, karty `c_e1`/`c_e2` na liście „Zrobione”).
 
 ```sh
 node tools/test.js              # same testy, kod 0 = wszystko przeszło

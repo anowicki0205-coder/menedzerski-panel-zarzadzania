@@ -1,15 +1,20 @@
 #!/usr/bin/env node
 'use strict';
-/* Menedżerski Panel Zarządzania — testy jednostkowe (Etap 4), bez frameworka.
+/* Menedżerski Panel Zarządzania — testy jednostkowe (Etapy 4–5), bez frameworka.
    Uruchomienie:  node tools/test.js          (kod 0 = wszystko przeszło)
    Testy są też uruchamiane razem z:  python3 tools/build.py --check
 
-   Jak to działa: pliki panelu (util, data, store, dash-data) są wczytywane
-   i wykonywane jako jeden skrypt — tak jak w dist/panel.html, gdzie build.py
-   skleja je w jeden <script>. Przeglądarka nie jest potrzebna: localStorage
-   i bieżący użytkownik (ui) są podstawione atrapami, a data panelu jest
-   zamrożona na 2026-11-16 (S.meta.sim.today). Nie testujemy tu renderowania
-   w przeglądarce (focus trap, fonty, modale) — to wymaga sprawdzenia na żywo. */
+   Jak to działa: pliki panelu (util, data, store, ui, dash-data, overview,
+   auth, sim, card) są wczytywane i wykonywane jako jeden skrypt — tak jak
+   w dist/panel.html, gdzie build.py skleja je w jeden <script>. Przeglądarka
+   nie jest potrzebna: localStorage i bieżący użytkownik (ui) są podstawione
+   atrapami, a data panelu jest zamrożona na 2026-11-16 (S.meta.sim.today).
+   Grupy: funkcjonalne (hasła, zadania cykliczne, decyzja MVP, załączniki),
+   integracyjne (import/export, symulacja dni, dashboardy), bezpieczeństwa
+   (import, eksport, XSS) oraz logika UI bez przeglądarki (dInRange,
+   monthsBetween, dueState, riskLevel). Nie testujemy tu renderowania
+   w przeglądarce (focus trap, fonty, modale, klikanie) ani testów
+   użyteczności z prawdziwymi użytkownikami — to wymaga sprawdzenia na żywo. */
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -25,21 +30,28 @@ global.localStorage = {
   removeItem(k) { delete this._m[k]; },
 };
 const fakeEl = () => ({
-  innerHTML: '', textContent: '', value: '', style: {},
+  innerHTML: '', textContent: '', value: '', style: {}, scrollTop: 0,
   classList: { add() {}, remove() {}, toggle() {} },
   appendChild() {}, remove() {}, setAttribute() {}, addEventListener() {}, focus() {}, blur() {},
   querySelector: () => fakeEl(), querySelectorAll: () => [], closest: () => null, contains: () => false,
+  getClientRects: () => [], getBoundingClientRect: () => ({ left: 0, right: 0, top: 0, bottom: 0 }),
 });
+/* querySelector/getElementById zwracają ten sam element dla danego selektora,
+   więc test może wpisać wartość w pole (np. #pw-new) i kod ją odczyta */
+const elCache = new Map();
+const elFor = (key) => { if (!elCache.has(key)) elCache.set(key, fakeEl()); return elCache.get(key); };
 global.document = {
   addEventListener() {}, activeElement: null,
   body: { classList: { add() {}, remove() {}, toggle() {} } },
   createElement: fakeEl,
-  getElementById: () => fakeEl(), querySelector: () => fakeEl(), querySelectorAll: () => [],
+  getElementById: (id) => elFor('#' + id), querySelector: (sel) => elFor(sel), querySelectorAll: () => [],
 };
 global.window = { addEventListener() {}, innerWidth: 1024, innerHeight: 768 };
 
-/* kolejność jak w index.html (ui.js daje m.in. firstName i btn) */
-const files = ['js/util.js', 'js/data.js', 'js/store.js', 'js/ui.js', 'js/dash-data.js'];
+/* kolejność jak w index.html (ui.js daje m.in. firstName i btn;
+   overview.js — taskStats/budgetInfo potrzebne symulacji, auth.js — hasła,
+   sim.js — scenariusz dni, card.js — decyzje i załączniki) */
+const files = ['js/util.js', 'js/data.js', 'js/store.js', 'js/ui.js', 'js/dash-data.js', 'js/overview.js', 'js/auth.js', 'js/sim.js', 'js/card.js'];
 const bundle = files.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
 
 const tests = `
@@ -134,6 +146,236 @@ ok(!!S.cards.c_mvp, 'Etap 4: karta c_mvp istnieje');
 eq(S.cards.c_mvp.decision.status, 'pending', 'Etap 4: decyzja o zakresie MVP czeka na Szefa');
 ok(/MVP/.test(S.cards.c_mvp.decision.question), 'Etap 4: pytanie decyzji dotyczy zakresu MVP');
 ok((S.cards.c_mvp.desc || '').includes('Kryteria odbioru'), 'Etap 4: karta c_mvp zawiera kryteria odbioru');
+
+/* ---------- 7. Funkcjonalne: hasła — hashowanie, legacy, hasło domyślne, lockout ---------- */
+eq(MIN_PW, 8, 'auth: minimalna długość hasła to 8 znaków');
+eq(PW_ITERS, 5000, 'auth: hashowanie iterowane 5000 razy');
+const rec = makePw('Sekretne123');
+eq(rec.it, 5000, 'auth: makePw zapisuje liczbę iteracji');
+ok(rec.s && rec.s.length >= 16, 'auth: makePw generuje sól');
+eq(rec.h.length, 64, 'auth: skrót SHA-256 ma 64 znaki hex');
+eq(hashPw(rec.s, 'Sekretne123', rec.it), rec.h, 'auth: hashPw odtwarza zapisany skrót');
+ok(hashPw(rec.s, 'ZleHaslo', rec.it) !== rec.h, 'auth: błędne hasło daje inny skrót');
+freeze();
+storePw('m_kw', makePw('NoweHaslo123'));
+ok(verifyPw('m_kw', 'NoweHaslo123'), 'auth: weryfikacja świeżo ustawionego hasła');
+ok(!verifyPw('m_kw', 'nowehaslo123'), 'auth: hasło rozróżnia wielkość liter');
+storePw('m_kw', { s: 'sol123', h: sha256('sol123' + 'legacyPw') }); // legacy: jednokrotny SHA-256, bez pola it
+ok(verifyPw('m_kw', 'legacyPw'), 'auth: rekord legacy (bez it) nadal weryfikowany jednokrotnym SHA-256');
+ok(!verifyPw('m_kw', 'inneHaslo'), 'auth: rekord legacy odrzuca błędne hasło');
+storePw('m_kw', null); // brak własnego hasła = hasło domyślne
+ok(usesDefaultPw('m_kw'), 'auth: osoba bez własnego hasła używa hasła domyślnego');
+ok(verifyPw('m_kw', '1234'), 'auth: hasło domyślne to 1234');
+ok(!verifyPw('m_kw', '0000'), 'auth: hasło domyślne odrzuca inne wartości');
+clearLoginFail('m_ml');
+for (let i = 0; i < 4; i++) recordLoginFail('m_ml');
+eq(loginFailState('m_ml').fails, 4, 'auth: po 4 błędach licznik pokazuje 4, blokady jeszcze nie ma');
+eq(loginFailState('m_ml').until, 0, 'auth: po 4 błędach nie ma jeszcze blokady');
+const locked = recordLoginFail('m_ml');
+ok(locked.until > Date.now(), 'auth: 5. błąd blokuje osobę na 30 s');
+eq(loginFailState('m_ml').fails, 0, 'auth: po przekroczeniu progu licznik błędów się zeruje');
+eq(loginFailState('m_kw').until, 0, 'auth: blokada jednej osoby nie dotyczy innej osoby');
+clearLoginFail('m_ml');
+eq(loginFailState('m_ml').until, 0, 'auth: clearLoginFail usuwa blokadę');
+
+/* ---------- 8. Funkcjonalne: zmiana hasła (pwSave) ---------- */
+freeze();
+ui.auth = 'm_kw';
+storePw('m_kw', makePw('StareHaslo1'));
+document.querySelector('#pw-old').value = 'StareHaslo1';
+document.querySelector('#pw-new').value = 'NoweHaslo123';
+document.querySelector('#pw-new2').value = 'NoweHaslo123';
+pwSave();
+ok(verifyPw('m_kw', 'NoweHaslo123'), 'auth: pwSave zmienia hasło na nowe');
+ok(!verifyPw('m_kw', 'StareHaslo1'), 'auth: po zmianie stare hasło przestaje działać');
+freeze();
+ui.auth = 'm_kw';
+storePw('m_kw', makePw('StareHaslo1'));
+document.querySelector('#pw-old').value = 'ZleStare';
+document.querySelector('#pw-new').value = 'NoweHaslo123';
+document.querySelector('#pw-new2').value = 'NoweHaslo123';
+document.querySelector('#pw-err').textContent = '';
+pwSave();
+ok(verifyPw('m_kw', 'StareHaslo1'), 'auth: pwSave z błędnym obecnym hasłem nie zmienia hasła');
+ok(document.querySelector('#pw-err').textContent.length > 0, 'auth: pwSave z błędnym hasłem pokazuje komunikat');
+document.querySelector('#pw-old').value = 'StareHaslo1';
+document.querySelector('#pw-new').value = 'krotkie';
+document.querySelector('#pw-new2').value = 'krotkie';
+pwSave();
+ok(verifyPw('m_kw', 'StareHaslo1'), 'auth: pwSave odrzuca nowe hasło krótsze niż 8 znaków');
+document.querySelector('#pw-new').value = 'NoweHaslo123';
+document.querySelector('#pw-new2').value = 'InneHaslo123';
+pwSave();
+ok(verifyPw('m_kw', 'StareHaslo1'), 'auth: pwSave odrzuca niezgodne powtórzenie nowego hasła');
+
+/* ---------- 9. Funkcjonalne: recurNext — przypadki brzegowe, rok przestępny ---------- */
+eq(recurNext('2024-02-29', 'month'), '2024-03-29', 'recurNext: 29.02.2024 (przestępny) + miesiąc = 29.03');
+eq(recurNext('2024-01-31', 'month'), '2024-02-29', 'recurNext: 31.01.2024 + miesiąc = 29.02 (rok przestępny)');
+eq(recurNext('2023-01-31', 'month'), '2023-02-28', 'recurNext: 31.01.2023 + miesiąc = 28.02 (rok nieprzestępny)');
+eq(recurNext('2024-02-29', 'quarter'), '2024-05-29', 'recurNext: 29.02.2024 + kwartał = 29.05');
+eq(recurNext('2026-04-30', 'month'), '2026-05-30', 'recurNext: 30.04 + miesiąc = 30.05');
+eq(recurNext('2026-12-31', 'month'), '2027-01-31', 'recurNext: 31.12 + miesiąc przechodzi na nowy rok');
+eq(recurNext('2026-12-31', 'quarter'), '2027-03-31', 'recurNext: 31.12 + kwartał = 31.03 następnego roku');
+eq(recurNext('2026-02-28', 'month'), '2026-03-28', 'recurNext: 28.02 + miesiąc = 28.03');
+/* cofnięcie ukończenia zadania cyklicznego pozwala mu powstać ponownie */
+freeze();
+const cyc2 = addCard('l_todo', 'Zadanie cykliczne do cofnięcia', { due: '2026-10-16', series: { id: 's_undo', every: 'month', label: 'co miesiąc', rolling: true } });
+const baseCount = Object.keys(S.cards).length;
+setStatus(cyc2, 'l_done');
+eq(Object.keys(S.cards).length, baseCount + 1, 'spawnNext: po ukończeniu powstało kolejne wystąpienie');
+eq(cyc2.spawned, true, 'spawnNext: oryginał oznaczony jako spawned');
+setStatus(cyc2, 'l_todo');
+eq(cyc2.spawned, false, 'spawnNext: cofnięcie ukończenia resetuje spawned');
+eq(cyc2.done, false, 'spawnNext: cofnięcie ukończenia otwiera zadanie');
+setStatus(cyc2, 'l_done');
+eq(Object.keys(S.cards).length, baseCount + 2, 'spawnNext: ponowne ukończenie tworzy kolejne wystąpienie');
+
+/* ---------- 10. Funkcjonalne: decyzja MVP c_mvp (A['dc-resolve']) ---------- */
+freeze();
+ui.me = 'boss';
+const pendBefore = decisionsPending().length;
+A['dc-resolve']({ dataset: { id: 'c_mvp', r: 'approved' } });
+eq(S.cards.c_mvp.decision.status, 'approved', 'decyzja MVP: zatwierdzenie zmienia status decyzji');
+ok(S.meta.requirements.rows.every((r) => r.status === 'approved'), 'decyzja MVP: zatwierdzenie ustawia wszystkie wymagania na approved');
+eq(decisionsPending().length, pendBefore - 1, 'decyzja MVP: po zatwierdzeniu jest o jedną oczekującą decyzję mniej');
+freeze();
+ui.me = 'boss';
+document.querySelector('#dc-note-c_mvp').value = '';
+A['dc-resolve']({ dataset: { id: 'c_mvp', r: 'changes' } });
+eq(S.cards.c_mvp.decision.status, 'pending', 'decyzja MVP: zwrot z uwagami bez uzasadnienia nie rozstrzyga decyzji');
+ok(S.meta.requirements.rows.every((r) => r.status === 'todo'), 'decyzja MVP: nierozstrzygnięta decyzja nie zmienia wymagań');
+freeze();
+ui.me = 'boss';
+document.querySelector('#dc-note-c_mvp').value = 'Za wąski zakres';
+A['dc-resolve']({ dataset: { id: 'c_mvp', r: 'rejected' } });
+eq(S.cards.c_mvp.decision.status, 'rejected', 'decyzja MVP: odrzucenie z uzasadnieniem zmienia status decyzji');
+eq(S.cards.c_mvp.decision.note, 'Za wąski zakres', 'decyzja MVP: uzasadnienie odrzucenia jest zapisywane');
+ok(S.meta.requirements.rows.every((r) => r.status === 'todo'), 'decyzja MVP: odrzucenie wraca wymagania do „Do zatwierdzenia”');
+
+/* ---------- 11. Funkcjonalne: załączniki — „brak pliku” i XSS w nazwie ---------- */
+freeze();
+ui.cardId = 'c_koszt';
+const kosztHtml = cardModalHTML();
+ok(kosztHtml.includes('Kosztorys projektu.xlsx'), 'załącznik: nazwa załącznika bez pliku jest widoczna');
+ok(kosztHtml.includes('brak pliku'), 'załącznik: załącznik bez adresu oznaczony „brak pliku”');
+ok(!kosztHtml.includes('<a href'), 'załącznik: załącznik bez adresu nie jest martwym linkiem');
+const withUrl = addCard('l_todo', 'Karta testowa z załącznikiem', { attachments: [{ id: 'a_t1', name: 'Dokument.pdf', url: 'https://example.com/d.pdf' }] });
+ui.cardId = withUrl.id;
+const urlHtml = cardModalHTML();
+ok(urlHtml.includes('<a href="https://example.com/d.pdf"'), 'załącznik: załącznik z adresem jest linkiem');
+ok(!urlHtml.includes('brak pliku'), 'załącznik: załącznik z adresem nie ma oznaczenia „brak pliku”');
+const xssCard = addCard('l_todo', 'Karta testowa XSS', { attachments: [{ id: 'a_t2', name: '<img src=x onerror=alert(1)>', url: '' }] });
+ui.cardId = xssCard.id;
+const xssHtml = cardModalHTML();
+ok(xssHtml.includes('&lt;img'), 'załącznik: nazwa załącznika jest escapowana');
+ok(!xssHtml.includes('<img src=x'), 'załącznik: nazwa załącznika nie wstrzykuje HTML');
+
+/* ---------- 12. Bezpieczeństwo: XSS — esc, avatar, labelBar, rich ---------- */
+eq(esc('<script>alert("x")</script>'), '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;', 'XSS: esc escapuje < > "');
+eq(esc("a'b & c"), 'a&#39;b &amp; c', "XSS: esc escapuje ' oraz &");
+eq(esc(null), '', 'XSS: esc(null) to pusty tekst');
+freeze();
+const m0 = S.meta.members.list[0];
+m0.color = 'red" onmouseover="alert(1)';
+m0.name = '<script>alert(1)</script>';
+const avHtml = avatar(m0.id);
+ok(!avHtml.includes('onmouseover="alert'), 'XSS: avatar nie wstrzykuje atrybutu z koloru');
+ok(avHtml.includes('&quot;'), 'XSS: cudzysłów w kolorze avatara jest escapowany');
+ok(avHtml.includes('&lt;script&gt;'), 'XSS: nazwa osoby w avatarze jest escapowana');
+ok(!avHtml.includes('<script>alert'), 'XSS: avatar nie zawiera surowego <script>');
+const lbHtml = labelBar({ color: 'red"><svg onload=alert(1)>', name: '<b>X</b>' }, true);
+ok(!lbHtml.includes('<svg') && !lbHtml.includes('<b>X</b>'), 'XSS: labelBar nie wstrzykuje HTML z koloru ani nazwy');
+ok(lbHtml.includes('&lt;b&gt;X&lt;/b&gt;'), 'XSS: labelBar escapuje nazwę etykiety');
+ok(!rich('<script>alert(1)</script>').includes('<script>'), 'XSS: rich() escapuje wstawiony skrypt');
+ok(rich('**pogrubienie**').includes('<strong>pogrubienie</strong>'), 'rich: **tekst** staje się <strong>');
+
+/* ---------- 13. Integracyjne: importJSON → exportJSON (round-trip) ---------- */
+freeze();
+const before = JSON.parse(exportJSON());
+ok(!('auth' in before.data.meta), 'eksport: eksport nie zawiera meta.auth');
+ok(!before.data.meta.members.list.some((m) => 'pw' in m), 'eksport: eksport nie zawiera haseł członków');
+importJSON(exportJSON());
+const after = JSON.parse(exportJSON());
+eq(after.data, before.data, 'round-trip: eksport po imporcie jest identyczny z eksportem przed importem');
+throws(() => importJSON('to nie jest JSON'), 'importJSON: odrzuca tekst, który nie jest JSON-em');
+const withAuth = JSON.parse(exportJSON()); withAuth.data.meta.auth = { boss: { s: 'x', h: 'y', it: 5000 } };
+importJSON(JSON.stringify(withAuth));
+ok(!('auth' in S.meta), 'importJSON: meta.auth z pliku nie przechodzi importem');
+const withCtor = JSON.parse(exportJSON()); withCtor.data.cards.constructor = { polluted: true };
+importJSON(JSON.stringify(withCtor));
+ok(!Object.prototype.hasOwnProperty.call(S.cards, 'constructor'), 'importJSON: klucz constructor jest usuwany');
+ok({}.polluted === undefined, 'importJSON: prototyp nie jest zanieczyszczony przez constructor');
+
+/* ---------- 14. Integracyjne: symulacja dni — simGoTo i simRestoreMeetings ---------- */
+freeze();
+ok(S.meetings.mt_1116.status === 'planned', 'sim: spotkanie 16.11 jest zaplanowane przed scenariuszem');
+ok(simSay('c_dino', 'm_tz', 'Komentarz testowy symulacji'), 'sim: simSay dopisuje komentarz po raz pierwszy');
+ok(!simSay('c_dino', 'm_tz', 'Komentarz testowy symulacji'), 'sim: simSay nie duplikuje tego samego komentarza');
+eq(S.cards.c_dino.comments.filter((x) => x.text === 'Komentarz testowy symulacji').length, 1, 'sim: komentarz scenariusza występuje dokładnie raz');
+ok(simExpense('Testowy wydatek', 100), 'sim: simExpense dopisuje wydatek po raz pierwszy');
+ok(!simExpense('Testowy wydatek', 100), 'sim: simExpense nie duplikuje tego samego wydatku tego samego dnia');
+ok(simExpense('Testowy wydatek', 200), 'sim: wydatek o innej kwocie to inny wydatek');
+eq(simMeeting('mt_1117', [{ id: 'it_t1', text: 'Ustalenie testowe', owner: 'm_kw', due: '2026-11-20' }]), 1, 'sim: simMeeting dodaje ustalenie');
+eq(simMeeting('mt_1117', [{ id: 'it_t1', text: 'Ustalenie testowe', owner: 'm_kw', due: '2026-11-20' }]), 0, 'sim: simMeeting nie duplikuje ustalenia o tym samym id');
+eq(S.meetings.mt_1117.status, 'done', 'sim: spotkanie z ustaleniami jest oznaczone jako odbyte');
+eq(S.meetings.mt_1117.autoDone, false, 'sim: spotkanie z ustaleniami nie jest auto-oznaczone');
+freeze();
+simGoTo('2026-11-19');
+eq(S.meetings.mt_1116.status, 'done', 'sim: przejście na 19.11 oznacza spotkanie z 16.11 jako odbyte');
+eq(S.meetings.mt_1116.autoDone, true, 'sim: spotkanie bez scenariusza jest auto-oznaczone');
+eq(S.meetings.mt_1119b.status, 'done', 'sim: przejście na 19.11 oznacza warsztat z 19.11 jako odbyty');
+eq(S.meetings.mt_1119b.autoDone, true, 'sim: warsztat bez scenariusza jest auto-oznaczony');
+eq(S.meetings.mt_1119.autoDone, false, 'sim: odprawa ze scenariuszem nie jest auto-oznaczona');
+simGoTo('2026-11-17');
+eq(S.meetings.mt_1119b.status, 'planned', 'sim: cofnięcie daty do 17.11 przywraca warsztat z 19.11 do „zaplanowane”');
+eq(S.meetings.mt_1119b.autoDone, undefined, 'sim: przywrócone spotkanie nie ma już flagi autoDone');
+eq(S.meetings.mt_1116.status, 'done', 'sim: cofnięcie daty nie przywraca spotkania z 16.11 (data nie późniejsza niż 17.11)');
+eq(S.meetings.mt_1119.status, 'done', 'sim: cofnięcie daty nie przywraca spotkania ze scenariuszem');
+
+/* ---------- 15. Integracyjne: dashboardy na danych demo ---------- */
+freeze();
+ui.me = 'boss'; ui.dashPerson = ''; ui.dashRange = 'all';
+const qTasks = dashQuery({ source: 'tasks', groupBy: 'status', measure: 'count' });
+ok(qTasks.total > 0, 'dashQuery: zadania demo mają łączną liczbę większą od zera');
+eq(qTasks.total, qTasks.n, 'dashQuery: total zadań zgadza się z liczbą wierszy');
+ok(qTasks.cats.length > 0, 'dashQuery: zapytanie o zadania zwraca kategorie statusów');
+const qMeet = dashQuery({ source: 'meetings', groupBy: 'type', measure: 'hours' });
+ok(qMeet.total > 0, 'dashQuery: spotkania demo mają łączny czas większy od zera');
+ok(qMeet.cats.some((c) => c.label), 'dashQuery: zapytanie o spotkania zwraca kategorie rodzajów');
+const qRisks = dashQuery({ source: 'risks', groupBy: 'level', measure: 'count' });
+eq(qRisks.total, 12, 'dashQuery: w danych demo jest 12 ryzyk (8 otwartych i 4 zamknięte)');
+eq(qRisks.n, 12, 'dashQuery: zapytanie o ryzyka zwraca 12 wierszy');
+const qRisksSt = dashQuery({ source: 'risks', groupBy: 'status', measure: 'count' });
+const iOpen = qRisksSt.cats.findIndex((c) => c.key === 'Otwarte');
+const iClosed = qRisksSt.cats.findIndex((c) => c.key === 'Zamknięte');
+eq(qRisksSt.series[0].values[iOpen], 8, 'dashQuery: 8 ryzyk jest otwartych');
+eq(qRisksSt.series[0].values[iClosed], 4, 'dashQuery: 4 ryzyka są zamknięte');
+const qUnknown = dashQuery({ source: 'nieistnieje', groupBy: 'status', measure: 'count' });
+ok(qUnknown.empty === true && qUnknown.total === 0, 'dashQuery: nieznane źródło zwraca pusty wynik');
+ui.me = 'm_kw';
+const qLocked = dashQuery({ source: 'expenses', groupBy: 'category', measure: 'amount' });
+ok(qLocked.locked === true, 'dashQuery: wydatki są zablokowane dla osoby z zespołu (tylko Szef)');
+ui.me = 'boss';
+const qExp = dashQuery({ source: 'expenses', groupBy: 'category', measure: 'amount' });
+ok(qExp.total > 0, 'dashQuery: wydatki demo mają łączną kwotę większą od zera');
+const dmOverdue = dashMetric('overdue');
+ok(typeof dmOverdue.value === 'number' && dmOverdue.value >= 0, 'dashMetric: metryka „po terminie” zwraca liczbę nieujemną');
+const dmDone = dashMetric('done_pct');
+ok(typeof dmDone.value === 'number' && dmDone.value >= 0 && dmDone.value <= 100, 'dashMetric: metryka „zadania zakończone %” jest w przedziale 0–100');
+
+/* ---------- 16. Logika UI bez przeglądarki: dInRange, monthsBetween, monthBuckets, dueState ---------- */
+eq(dInRange(null, ['0000-00-00', '9999-12-31']), true, 'dInRange: wiersz bez daty należy do zakresu „all”');
+eq(dInRange(null, ['2026-10-18', '2026-11-16']), false, 'dInRange: wiersz bez daty nie należy do zakresu last30');
+eq(dInRange('2026-10-17', ['2026-10-18', '2026-11-16']), false, 'dInRange: data przed zakresem nie należy do zakresu');
+eq(dInRange('2026-10-18', ['2026-10-18', '2026-11-16']), true, 'dInRange: początek zakresu należy do zakresu');
+eq(dInRange('2026-11-16', ['2026-10-18', '2026-11-16']), true, 'dInRange: koniec zakresu należy do zakresu');
+eq(monthsBetween('2026-11', '2027-02'), ['2026-11', '2026-12', '2027-01', '2027-02'], 'monthsBetween: miesiące od listopada do lutego');
+eq(monthsBetween('2026-12', '2027-01'), ['2026-12', '2027-01'], 'monthsBetween: przełom roku');
+eq(monthsBetween('2026-11', '2026-11'), ['2026-11'], 'monthsBetween: jeden miesiąc');
+eq(monthBuckets(3, '2026-11'), ['2026-09', '2026-10', '2026-11'], 'monthBuckets: 3 miesiące do listopada');
+eq(monthBuckets(2, '2027-01'), ['2026-12', '2027-01'], 'monthBuckets: 2 miesiące do stycznia przechodzą przez rok');
+eq(dueState({ due: '2026-11-16', done: false }), 'soon', 'dueState: termin dziś to „wkrótce”');
+eq(dueState({ due: '2026-11-15', done: false }), 'overdue', 'dueState: termin wczoraj to po terminie');
 
 globalThis.__MPZ_TESTS = { asserts: __asserts, failures: __failures };
 if (__failures.length) throw new Error('Nie przeszło: ' + __failures.join(' | '));

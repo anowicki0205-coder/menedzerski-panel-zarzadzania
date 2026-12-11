@@ -1108,8 +1108,10 @@ function makeSeed() {
   });
 
   /* ---------- etapy (kamienie milowe) ---------- */
-  card('c_e1', 'l_todo', 'ETAP 1 — Brief i dobór próby: 21 sieci, 5 placówek na sieć', { done: true, stage: 1, labels: ['l_met'], due: '2026-11-06' });
-  card('c_e2', 'l_todo', 'ETAP 2 — Zgody, protokół audytu i szkolenie audytorów', { done: true, stage: 2, labels: ['l_klient'], due: '2026-11-13' });
+  /* Etap 4: karty zakończone leżą na liście „Zrobione”, nie „Do zrobienia”
+     (wcześniej done: true na l_todo — ta sama sprzeczność, co w Trello). */
+  card('c_e1', 'l_done', 'ETAP 1 — Brief i dobór próby: 21 sieci, 5 placówek na sieć', { done: true, stage: 1, labels: ['l_met'], due: '2026-11-06' });
+  card('c_e2', 'l_done', 'ETAP 2 — Zgody, protokół audytu i szkolenie audytorów', { done: true, stage: 2, labels: ['l_klient'], due: '2026-11-13' });
   card('c_e3', 'l_todo', 'ETAP 3 — Wizyty terenowe i pomiary (fala 1 i 2)', { stage: 3, labels: ['l_data'], due: '2026-12-11' });
   card('c_e4', 'l_todo', 'ETAP 4 — Analiza, raporty i prezentacje wyników', { stage: 4, labels: ['l_klient'], due: '2026-12-18' });
 
@@ -1225,6 +1227,14 @@ function makeSeed() {
   card('t_zarzad', 'l_todo', 'Prezentacja wyników dla kierownictwa', {
     labels: ['l_klient'], members: [M.kw], due: '2026-12-16',
     desc: 'Zbiorcze podsumowanie 21 zleceń: wnioski wspólne dla sieci, najczęstsze wąskie gardła, rekomendacje.',
+  });
+  /* Etap 4: zatwierdzenie zakresu MVP jako decyzja Szefa (mechanizm decyzji
+     z js/card.js / js/decisions.js). Kryteria odbioru to wymagania MVP
+     z D.meta.requirements; zatwierdzenie zmienia ich statusy na „approved”. */
+  card('c_mvp', 'l_todo', 'Zakres MVP i kryteria odbioru — zatwierdzenie', {
+    labels: ['l_klient'], members: [M.kw],
+    desc: 'Kryteria odbioru (wymagania MVP, Karta projektu):\n- Kalendarz i spotkania z celem, datą i uczestnikami\n- Ustalenia ze spotkań zamieniane w zadania\n- Dobór uczestników z rekomendacją\n- Zadania ze statusami, terminami i właścicielami oraz monitoring po terminie\n- Dashboard i statystyki zespołu\n- PESTEL, SWOT, ryzyka, raport statusowy i KPI\n- Budżet i kosztorys\nPoza zakresem: wdrożenie rekomendacji w sieciach.',
+    decision: { status: 'pending', question: 'Czy zatwierdzasz zakres MVP i kryteria odbioru (wymagania r1–r7, poza zakresem r8)?', asked: at('13', '15:30'), by: M.kw, note: '' },
   });
   D.cards.c_kaufland.source = { meetingId: 'mt_1113', itemId: 'it_p1' };
   D.cards.c_stacja.source = { meetingId: 'mt_1113', itemId: 'it_p2' };
@@ -1366,6 +1376,27 @@ function makeSeed() {
     ],
     scopeIn: ['Audyty logistyki dostaw w 21 sieciach', 'Pomiary temperatury w łańcuchu chłodniczym (loggery)', 'Raport z rekomendacjami dla każdego klienta', 'Prezentacja wyników i ankieta klienta', 'Zbiorcze podsumowanie dla kierownictwa'],
     scopeOut: ['Wdrożenie rekomendacji w sieciach', 'Audyty magazynów centralnych', 'Badania poza Polską', 'Dodatkowe placówki ponad próbę (wycena osobno)'],
+  };
+
+  /* ---------- wymagania MVP (Etap 4) ----------
+     Lista wynika z kart Trello (kalendarz, spotkania, zadania z ustaleń,
+     dobór uczestników, dashboard/KPI, analizy, budżet) i z tego, co panel
+     faktycznie robi — nie dopisano tu nowych funkcji produktu.
+     Status „todo” = do zatwierdzenia; zatwierdza je Szef decyzją na karcie
+     „Zakres MVP i kryteria odbioru” (widok Do decyzji). Po zatwierdzeniu
+     wszystkie statusy zmieniają się na „approved” (zob. dc-resolve). */
+  D.meta.requirements = {
+    note: 'Wymagania MVP z priorytetem MoSCoW (Must / Should / Could / Won’t). Zatwierdzenie zakresu to decyzja Szefa — do tego czasu wszystkie statusy to „Do zatwierdzenia”.',
+    rows: [
+      { id: 'r1', priority: 'Must', title: 'Kalendarz i spotkania', acceptance: 'Spotkanie ma datę, godzinę, cel i uczestników; lista spotkań jest widoczna w harmonogramie wraz z agendą i notatkami.', status: 'todo' },
+      { id: 'r2', priority: 'Must', title: 'Ustalenia ze spotkań zamieniane w zadania', acceptance: 'Ustalenie można zamienić w zadanie jednym kliknięciem; zadanie zachowuje powiązanie ze spotkaniem i jego punktem.', status: 'todo' },
+      { id: 'r3', priority: 'Must', title: 'Dobór uczestników spotkań', acceptance: 'Panel rekomenduje uczestników z uzasadnieniem (reguły punktowe); skład zawsze zatwierdza organizator.', status: 'todo' },
+      { id: 'r4', priority: 'Must', title: 'Zadania: statusy, terminy, właściciele, monitoring po terminie', acceptance: 'Każde aktywne zadanie ma właściciela i termin; zadania po terminie są widoczne na Przeglądzie i w widoku Do decyzji.', status: 'todo' },
+      { id: 'r5', priority: 'Must', title: 'Dashboard i statystyki zespołu', acceptance: 'Dashboard pokazuje liczbę spotkań, czas spotkań, realizację i terminowość zadań oraz zadania według statusów.', status: 'todo' },
+      { id: 'r6', priority: 'Should', title: 'PESTEL, SWOT, rejestr ryzyk, raport statusowy i KPI', acceptance: 'Analizy, macierz ryzyk 5×5, raport statusowy i karta wyników są dostępne w panelu i przeliczają się z danych.', status: 'todo' },
+      { id: 'r7', priority: 'Should', title: 'Budżet i kosztorys', acceptance: 'Wydatki są zestawione wobec budżetu wraz z tempem wydatków wobec upływu czasu.', status: 'todo' },
+      { id: 'r8', priority: 'Won’t', title: 'Wdrożenie rekomendacji w sieciach', acceptance: 'Poza zakresem MVP: panel nie wdraża rekomendacji w placówkach i nie prowadzi audytów magazynów centralnych.', status: 'todo' },
+    ],
   };
 
   /* ================= HISTORIA 2026 (styczeń – październik) ================= */
@@ -2765,7 +2796,9 @@ function cardModalHTML() {
       <div class="cl-add"><input id="cl-new-${cl.id}" placeholder="Dodaj punkt…" maxlength="200" data-enter="cl-item-add" data-cl="${cl.id}" aria-label="Nowy punkt checklisty">${btn('cl-item-add', 'Dodaj', 'sm', `data-cl="${cl.id}"`)}</div>
     </div>`;
   }).join('');
-  const atts = (c.attachments || []).map((a) => `<li class="att">${ico('clip')}<span class="att-n">${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.name || a.url)}</a>` : esc(a.name)}</span><button class="icon-btn sm" data-act="att-del" data-id="${a.id}" aria-label="Usuń załącznik">${ico('x')}</button></li>`).join('');
+  /* Załącznik bez adresu to nie link, tylko nazwa pliku, którego nie ma
+     w panelu — pokazujemy to wyraźnie, zamiast martwego odnośnika. */
+  const atts = (c.attachments || []).map((a) => `<li class="att">${ico('clip')}<span class="att-n">${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.name || a.url)}</a>` : `${esc(a.name)} <span class="tag tag-warn">brak pliku</span>`}</span><button class="icon-btn sm" data-act="att-del" data-id="${a.id}" aria-label="Usuń załącznik">${ico('x')}</button></li>`).join('');
   const acts = sortBy(c.comments || [], (x) => x.ts).slice().reverse();
   const actHTML = acts.map((x) => {
     if (x.kind === 'event') return `<li class="ev">${avatar(x.by, 'sm')}<div><b>${esc(firstName(x.by))}</b> ${esc(x.text)}<small>${relTime(x.ts)}</small></div></li>`;
@@ -2943,6 +2976,11 @@ A['dc-resolve'] = (el) => {
   const r = el.dataset.r;
   if (r !== 'approved' && !note) { const n = $(`#dc-note-${c.id}`); if (n) { n.focus(); } toast(r === 'rejected' ? 'Dodaj krótkie uzasadnienie odrzucenia.' : 'Napisz, co zespół ma poprawić.'); return; }
   Object.assign(c.decision, { status: r, note, at: stampIso(), resolvedBy: ui.me });
+  /* Etap 4: decyzja o zakresie MVP zatwierdza (albo cofa) wymagania
+     z Karty projektu. Odrzucenie/zwrot z uwagami wraca do „Do zatwierdzenia”. */
+  if (c.id === 'c_mvp' && S.meta.requirements && Array.isArray(S.meta.requirements.rows)) {
+    S.meta.requirements.rows.forEach((row) => { row.status = r === 'approved' ? 'approved' : 'todo'; });
+  }
   const label = { approved: 'zatwierdzono', rejected: 'odrzucono', changes: 'zwrócono z uwagami' }[r];
   logEvent(c, `${label} decyzję${note ? ': ' + note : ''}`);
   const wasHold = cardTone(c) === 'hold';
@@ -3803,6 +3841,23 @@ function renderTeamView() {
 }
 A['person-tasks'] = (el) => { Object.assign(ui.tf, { q: '', status: '', member: el.dataset.id, due: '', label: '', phase: '', period: 'now', group: 'status' }); closePop(); setView('tasks'); };
 
+/* Wymagania MVP (Etap 4): lista z D.meta.requirements. Status „Zatwierdzone”
+   nadaje dopiero decyzja Szefa na karcie „Zakres MVP i kryteria odbioru”
+   (widok Do decyzji); do tego czasu wszystko jest „Do zatwierdzenia”. */
+const REQ_PRIO = { Must: 'Musi', Should: 'Powinno', Could: 'Może', 'Won’t': 'Nie będzie' };
+function requirementsHTML() {
+  const req = S.meta.requirements || { rows: [] };
+  const rows = req.rows || [];
+  if (!rows.length) return '';
+  const approved = rows.filter((r) => r.status === 'approved').length;
+  return `<section class="panel wide"><h2 class="ph">${ico('list')}Wymagania MVP <span class="count">${approved}/${rows.length} zatwierdzonych</span></h2>
+    <p class="hint">${esc(req.note || '')}</p>
+    <table class="tbl"><thead><tr><th>Wymaganie</th><th>Priorytet (MoSCoW)</th><th>Kryteria akceptacji</th><th>Status</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td><b>${esc(r.title)}</b></td><td><span class="tag">${esc(r.priority)} · ${esc(REQ_PRIO[r.priority] || r.priority)}</span></td><td>${esc(r.acceptance || '')}</td><td>${r.status === 'approved' ? '<span class="tag tag-ok">Zatwierdzone</span>' : '<span class="tag tag-warn">Do zatwierdzenia</span>'}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="row gap pt">${btn('goto-view', `${ico('gavel')} Decyzja o zatwierdzeniu zakresu`, 'sm', 'data-v="decisions"')}</div></section>`;
+}
+
 function renderProjectView() {
   const pj = project(); const b = mainBoard();
   const brief = briefCards(); const costs = costCards();
@@ -3813,9 +3868,10 @@ function renderProjectView() {
       <dl class="facts">${(pj.facts || []).map((f) => `<div><dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd></div>`).join('')}<div><dt>Osoby</dt><dd>${members().map((m) => esc(m.name)).join(', ')}</dd></div></dl></section>
     <section class="panel"><h2 class="ph">${ico('check')}Zakres MVP</h2>${lst(pj.scopeIn || [])}</section>
     <section class="panel"><h2 class="ph">${ico('x')}Poza MVP</h2>${lst(pj.scopeOut || [])}</section>
+    ${requirementsHTML()}
     <section class="panel wide"><h2 class="ph">Założenia projektu</h2>
-      <div class="brief">${brief.map((c) => `<button class="brief-c" data-act="open-card" data-card="${c.id}"><b>${esc(c.title)}</b>${c.desc ? `<div class="rich">${rich(c.desc)}</div>` : ''}${(c.attachments || []).length ? `<small class="muted">${ico('clip')} ${c.attachments.map((a) => esc(a.name)).join(', ')}</small>` : ''}</button>`).join('')}</div></section>
-    ${costs.length ? `<section class="panel wide"><h2 class="ph">Dokumenty kosztorysu</h2><div class="brief">${costs.map((c) => `<button class="brief-c" data-act="open-card" data-card="${c.id}"><b>${esc(c.title)}</b>${c.desc ? `<div class="rich">${rich(c.desc)}</div>` : ''}${(c.attachments || []).length ? `<small class="muted">${ico('clip')} ${c.attachments.map((a) => esc(a.name)).join(', ')}</small>` : ''}</button>`).join('')}</div></section>` : ''}
+      <div class="brief">${brief.map((c) => `<button class="brief-c" data-act="open-card" data-card="${c.id}"><b>${esc(c.title)}</b>${c.desc ? `<div class="rich">${rich(c.desc)}</div>` : ''}${(c.attachments || []).length ? `<small class="muted">${ico('clip')} ${c.attachments.map((a) => esc(a.name) + (a.url ? '' : ' (brak pliku)')).join(', ')}</small>` : ''}</button>`).join('')}</div></section>
+    ${costs.length ? `<section class="panel wide"><h2 class="ph">Dokumenty kosztorysu</h2><div class="brief">${costs.map((c) => `<button class="brief-c" data-act="open-card" data-card="${c.id}"><b>${esc(c.title)}</b>${c.desc ? `<div class="rich">${rich(c.desc)}</div>` : ''}${(c.attachments || []).length ? `<small class="muted">${ico('clip')} ${c.attachments.map((a) => esc(a.name) + (a.url ? '' : ' (brak pliku)')).join(', ')}</small>` : ''}</button>`).join('')}</div></section>` : ''}
   </div>`;
 }
 
@@ -6141,7 +6197,7 @@ const VIEWS = {
   history: { hash: 'historia', label: 'Historia i plan', icon: 'trend', title: 'Historia i plan', sub: () => 'Od stycznia 2026 do lutego 2027: co się wydarzyło i co zaplanowano', render: () => renderHistoryView() },
   strategy: { hash: 'analiza', label: 'PESTEL i SWOT', icon: 'layers', title: 'PESTEL i SWOT', sub: () => 'Otoczenie projektu i analiza sytuacji', render: () => renderStrategyView() },
   plan: { hash: 'plan', label: 'Plan działań', icon: 'flag', title: 'Plan działań', sub: () => 'Re-baseline 14–28 listopada 2026', render: () => renderPlanView() },
-  project: { hash: 'projekt', label: 'Karta projektu', icon: 'briefcase', title: 'Karta projektu', sub: () => 'Cel, zakres MVP, zespół i założenia', render: () => renderProjectView() },
+  project: { hash: 'projekt', label: 'Karta projektu', icon: 'briefcase', title: 'Karta projektu', sub: () => 'Cel, zakres MVP, wymagania i założenia', render: () => renderProjectView() },
 };
 const VIEW_ME = {
   overview: { label: 'Mój przegląd', title: 'Mój przegląd', sub: () => `${(memberById(ui.me) || BOSS).name} · stan na ${fmtLong(todayStr())}`, render: () => renderMyOverview() },

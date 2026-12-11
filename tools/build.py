@@ -8,9 +8,12 @@
     python3 tools/build.py            - zbuduj dist/panel.html i dist/artifact.html
     python3 tools/build.py --check    - tylko porównaj wygenerowany dist/panel.html
                                         z istniejącym plikiem; kod 1, gdy się różnią
-                                        (nic nie nadpisuje).
+                                        (nic nie nadpisuje). Po sprawdzeniu dist
+                                        uruchamia też testy: node tools/test.js.
 """
 import re
+import shutil
+import subprocess
 import sys
 import pathlib
 
@@ -72,6 +75,16 @@ if "--check" in sys.argv[1:]:
         print("Błąd: dist/panel.html jest nieaktualny względem źródeł — uruchom python3 tools/build.py", file=sys.stderr)
         sys.exit(1)
     print("OK: dist/panel.html jest aktualny")
+    # Testy jednostkowe (tools/test.js) są częścią sprawdzenia: --check
+    # ma wyłapywać regresje logiki, nie tylko nieświeży dist.
+    node = shutil.which("node")
+    if not node:
+        print("Ostrzeżenie: brak node — testy tools/test.js pominięte", file=sys.stderr)
+        sys.exit(0)
+    r = subprocess.run([node, "tools/test.js"], cwd=root)
+    if r.returncode != 0:
+        print("Błąd: testy tools/test.js nie przeszły", file=sys.stderr)
+        sys.exit(1)
     sys.exit(0)
 
 (root / "dist").mkdir(exist_ok=True)

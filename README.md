@@ -34,7 +34,7 @@ W menu bocznym (na komputerze) jest karta **„Otwórz na telefonie”** z kodem
 | **Kadry i urlopy** | Fikcyjne dane kadrowe: saldo urlopu (przysługuje, wykorzystano, zaplanowano, oczekuje), wniosek urlopowy z wyliczaniem dni roboczych i kontrolą salda, tryb pracy (biuro, zdalnie, teren) ze schematem tygodnia, wyjątkami dla dni i polityką minimum 2 dni w biurze, wynagrodzenie (skład, netto orientacyjnie, widełki, benefity, paski wypłat do pobrania), umowa, dokumenty, cele i budżet szkoleniowy. Szef dodatkowo: wnioski do zatwierdzenia (z konfliktami terminów), kalendarz nieobecności zespołu, tabela kadrowa i koszty płac |
 | **Dashboardy** | Kreator dashboardów: sześć gotowych szablonów (Przegląd Szefa, Zespół i obciążenie, Finanse projektu, Klienci i raporty, Kalendarz i spotkania, Mój dashboard) i własne zestawienia z 12 rodzajów widżetów (kafelki KPI, mierniki, słupki w czasie i w stosie, linie i obszary, rankingi, pierścienie, mapa proporcji, kalendarz cieplny, radar zespołu, obciążenie osób, macierz ryzyk, postęp zleceń). Filtry zakresu i osoby, 3 walidowane palety kolorów, edycja układu (przeciąganie i strzałki), podgląd na żywo w kreatorze, widok tabelaryczny każdego widżetu, tryb prezentacji. Osoba z zespołu widzi te same dashboardy z własnymi danymi |
 | **Historia i plan** | Oś roku od stycznia 2026 do lutego 2027 z fazami i kamieniami milowymi, aktywność miesiąc po miesiącu (zadania, spotkania, wydatki, część zaplanowana kreskowana), trend wskaźników i lista zaplanowanych zadań z oznaczeniem cykliczności; klik w fazę pokazuje jej zadania |
-| **Ryzyka, Budżet, Karta wyników, Raport statusowy, PESTEL i SWOT, Plan działań, Karta projektu** | Moduły z dokumentu zespołu; wskaźniki, ocena ryzyka i macierz 5×5 przeliczają się na żywo |
+| **Ryzyka, Budżet, Karta wyników, Raport statusowy, PESTEL i SWOT, Plan działań, Karta projektu** | Moduły z dokumentu zespołu; wskaźniki, ocena ryzyka i macierz 5×5 przeliczają się na żywo. Karta projektu zawiera też **wymagania MVP** z priorytetem MoSCoW, kryteriami akceptacji i statusem zatwierdzenia (zatwierdza je Szef decyzją „Zakres MVP i kryteria odbioru” w widoku Do decyzji) |
 
 ## Szefunio (czat)
 
@@ -108,10 +108,23 @@ js/hr.js          Kadry i urlopy: widok osoby i zespołu
 js/analysis.js    ryzyka, PESTEL, SWOT, karta wyników, raport, plan, budżet
 js/app.js         start, menu boczne, nawigacja
 tools/build.py    buduje dist/panel.html i dist/artifact.html
+tools/test.js     testy jednostkowe w czystym Node (bez frameworka)
+docs/ARCHITEKTURA.md  rejestr decyzji architektonicznych
 ```
 
 Po zmianach w `css/` lub `js/` uruchom `python3 tools/build.py`.
 
+## Testy
+
+Testy jednostkowe są w `tools/test.js` (czysty Node, bez frameworka) i obejmują: daty zadań cyklicznych (`recurNext`, `spawnNext`), zapytania dashboardów (`dashQuery`, w tym zadania bez terminu), `dueState`, `riskLevel`, walidację importu (`importJSON`) oraz dane Etapu 4 (wymagania MVP, karta decyzji `c_mvp`, karty `c_e1`/`c_e2` na liście „Zrobione”).
+
+```sh
+node tools/test.js              # same testy, kod 0 = wszystko przeszło
+python3 tools/build.py --check  # sprawdza świeżość dist i uruchamia testy
+```
+
+Testy nie obejmują renderowania w przeglądarce (focus trap, fonty, modale) — to wymaga sprawdzenia na żywo.
+
 ## Ograniczenia prototypu
 
-Brak logowania i uprawnień na poziomie danych, załączniki są linkami, brak integracji z kalendarzami i powiadomień. Dane są fikcyjne i służą pokazaniu możliwości systemu.
+Brak logowania i uprawnień na poziomie danych, załączniki bez dołączonego pliku są oznaczone jako „brak pliku” (prawdziwych plików `.docx`/`.xlsx`/`.svg` nie ma w repo), brak integracji z kalendarzami i powiadomień. Dane są fikcyjne i służą pokazaniu możliwości systemu.

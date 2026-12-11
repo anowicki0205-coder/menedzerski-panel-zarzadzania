@@ -83,8 +83,10 @@ function makeSeed() {
   });
 
   /* ---------- etapy (kamienie milowe) ---------- */
-  card('c_e1', 'l_todo', 'ETAP 1 — Brief i dobór próby: 21 sieci, 5 placówek na sieć', { done: true, stage: 1, labels: ['l_met'], due: '2026-11-06' });
-  card('c_e2', 'l_todo', 'ETAP 2 — Zgody, protokół audytu i szkolenie audytorów', { done: true, stage: 2, labels: ['l_klient'], due: '2026-11-13' });
+  /* Etap 4: karty zakończone leżą na liście „Zrobione”, nie „Do zrobienia”
+     (wcześniej done: true na l_todo — ta sama sprzeczność, co w Trello). */
+  card('c_e1', 'l_done', 'ETAP 1 — Brief i dobór próby: 21 sieci, 5 placówek na sieć', { done: true, stage: 1, labels: ['l_met'], due: '2026-11-06' });
+  card('c_e2', 'l_done', 'ETAP 2 — Zgody, protokół audytu i szkolenie audytorów', { done: true, stage: 2, labels: ['l_klient'], due: '2026-11-13' });
   card('c_e3', 'l_todo', 'ETAP 3 — Wizyty terenowe i pomiary (fala 1 i 2)', { stage: 3, labels: ['l_data'], due: '2026-12-11' });
   card('c_e4', 'l_todo', 'ETAP 4 — Analiza, raporty i prezentacje wyników', { stage: 4, labels: ['l_klient'], due: '2026-12-18' });
 
@@ -200,6 +202,14 @@ function makeSeed() {
   card('t_zarzad', 'l_todo', 'Prezentacja wyników dla kierownictwa', {
     labels: ['l_klient'], members: [M.kw], due: '2026-12-16',
     desc: 'Zbiorcze podsumowanie 21 zleceń: wnioski wspólne dla sieci, najczęstsze wąskie gardła, rekomendacje.',
+  });
+  /* Etap 4: zatwierdzenie zakresu MVP jako decyzja Szefa (mechanizm decyzji
+     z js/card.js / js/decisions.js). Kryteria odbioru to wymagania MVP
+     z D.meta.requirements; zatwierdzenie zmienia ich statusy na „approved”. */
+  card('c_mvp', 'l_todo', 'Zakres MVP i kryteria odbioru — zatwierdzenie', {
+    labels: ['l_klient'], members: [M.kw],
+    desc: 'Kryteria odbioru (wymagania MVP, Karta projektu):\n- Kalendarz i spotkania z celem, datą i uczestnikami\n- Ustalenia ze spotkań zamieniane w zadania\n- Dobór uczestników z rekomendacją\n- Zadania ze statusami, terminami i właścicielami oraz monitoring po terminie\n- Dashboard i statystyki zespołu\n- PESTEL, SWOT, ryzyka, raport statusowy i KPI\n- Budżet i kosztorys\nPoza zakresem: wdrożenie rekomendacji w sieciach.',
+    decision: { status: 'pending', question: 'Czy zatwierdzasz zakres MVP i kryteria odbioru (wymagania r1–r7, poza zakresem r8)?', asked: at('13', '15:30'), by: M.kw, note: '' },
   });
   D.cards.c_kaufland.source = { meetingId: 'mt_1113', itemId: 'it_p1' };
   D.cards.c_stacja.source = { meetingId: 'mt_1113', itemId: 'it_p2' };
@@ -341,6 +351,27 @@ function makeSeed() {
     ],
     scopeIn: ['Audyty logistyki dostaw w 21 sieciach', 'Pomiary temperatury w łańcuchu chłodniczym (loggery)', 'Raport z rekomendacjami dla każdego klienta', 'Prezentacja wyników i ankieta klienta', 'Zbiorcze podsumowanie dla kierownictwa'],
     scopeOut: ['Wdrożenie rekomendacji w sieciach', 'Audyty magazynów centralnych', 'Badania poza Polską', 'Dodatkowe placówki ponad próbę (wycena osobno)'],
+  };
+
+  /* ---------- wymagania MVP (Etap 4) ----------
+     Lista wynika z kart Trello (kalendarz, spotkania, zadania z ustaleń,
+     dobór uczestników, dashboard/KPI, analizy, budżet) i z tego, co panel
+     faktycznie robi — nie dopisano tu nowych funkcji produktu.
+     Status „todo” = do zatwierdzenia; zatwierdza je Szef decyzją na karcie
+     „Zakres MVP i kryteria odbioru” (widok Do decyzji). Po zatwierdzeniu
+     wszystkie statusy zmieniają się na „approved” (zob. dc-resolve). */
+  D.meta.requirements = {
+    note: 'Wymagania MVP z priorytetem MoSCoW (Must / Should / Could / Won’t). Zatwierdzenie zakresu to decyzja Szefa — do tego czasu wszystkie statusy to „Do zatwierdzenia”.',
+    rows: [
+      { id: 'r1', priority: 'Must', title: 'Kalendarz i spotkania', acceptance: 'Spotkanie ma datę, godzinę, cel i uczestników; lista spotkań jest widoczna w harmonogramie wraz z agendą i notatkami.', status: 'todo' },
+      { id: 'r2', priority: 'Must', title: 'Ustalenia ze spotkań zamieniane w zadania', acceptance: 'Ustalenie można zamienić w zadanie jednym kliknięciem; zadanie zachowuje powiązanie ze spotkaniem i jego punktem.', status: 'todo' },
+      { id: 'r3', priority: 'Must', title: 'Dobór uczestników spotkań', acceptance: 'Panel rekomenduje uczestników z uzasadnieniem (reguły punktowe); skład zawsze zatwierdza organizator.', status: 'todo' },
+      { id: 'r4', priority: 'Must', title: 'Zadania: statusy, terminy, właściciele, monitoring po terminie', acceptance: 'Każde aktywne zadanie ma właściciela i termin; zadania po terminie są widoczne na Przeglądzie i w widoku Do decyzji.', status: 'todo' },
+      { id: 'r5', priority: 'Must', title: 'Dashboard i statystyki zespołu', acceptance: 'Dashboard pokazuje liczbę spotkań, czas spotkań, realizację i terminowość zadań oraz zadania według statusów.', status: 'todo' },
+      { id: 'r6', priority: 'Should', title: 'PESTEL, SWOT, rejestr ryzyk, raport statusowy i KPI', acceptance: 'Analizy, macierz ryzyk 5×5, raport statusowy i karta wyników są dostępne w panelu i przeliczają się z danych.', status: 'todo' },
+      { id: 'r7', priority: 'Should', title: 'Budżet i kosztorys', acceptance: 'Wydatki są zestawione wobec budżetu wraz z tempem wydatków wobec upływu czasu.', status: 'todo' },
+      { id: 'r8', priority: 'Won’t', title: 'Wdrożenie rekomendacji w sieciach', acceptance: 'Poza zakresem MVP: panel nie wdraża rekomendacji w placówkach i nie prowadzi audytów magazynów centralnych.', status: 'todo' },
+    ],
   };
 
   /* ================= HISTORIA 2026 (styczeń – październik) ================= */

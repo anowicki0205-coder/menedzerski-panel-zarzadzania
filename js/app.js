@@ -29,7 +29,7 @@ const VIEWS = {
   history: { hash: 'historia', label: 'Historia i plan', icon: 'trend', title: 'Historia i plan', sub: () => 'Od stycznia 2026 do lutego 2027: co się wydarzyło i co zaplanowano', render: () => renderHistoryView() },
   strategy: { hash: 'analiza', label: 'PESTEL i SWOT', icon: 'layers', title: 'PESTEL i SWOT', sub: () => 'Otoczenie projektu i analiza sytuacji', render: () => renderStrategyView() },
   plan: { hash: 'plan', label: 'Plan działań', icon: 'flag', title: 'Plan działań', sub: () => 'Re-baseline 14–28 listopada 2026', render: () => renderPlanView() },
-  project: { hash: 'projekt', label: 'Karta projektu', icon: 'briefcase', title: 'Karta projektu', sub: () => 'Cel, zakres MVP, zespół i założenia', render: () => renderProjectView() },
+  project: { hash: 'projekt', label: 'Karta projektu', icon: 'briefcase', title: 'Karta projektu', sub: () => 'Cel, zakres MVP, wymagania i założenia', render: () => renderProjectView() },
 };
 const VIEW_ME = {
   overview: { label: 'Mój przegląd', title: 'Mój przegląd', sub: () => `${(memberById(ui.me) || BOSS).name} · stan na ${fmtLong(todayStr())}`, render: () => renderMyOverview() },

@@ -61,7 +61,9 @@ function cardModalHTML() {
       <div class="cl-add"><input id="cl-new-${cl.id}" placeholder="Dodaj punkt…" maxlength="200" data-enter="cl-item-add" data-cl="${cl.id}" aria-label="Nowy punkt checklisty">${btn('cl-item-add', 'Dodaj', 'sm', `data-cl="${cl.id}"`)}</div>
     </div>`;
   }).join('');
-  const atts = (c.attachments || []).map((a) => `<li class="att">${ico('clip')}<span class="att-n">${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.name || a.url)}</a>` : esc(a.name)}</span><button class="icon-btn sm" data-act="att-del" data-id="${a.id}" aria-label="Usuń załącznik">${ico('x')}</button></li>`).join('');
+  /* Załącznik bez adresu to nie link, tylko nazwa pliku, którego nie ma
+     w panelu — pokazujemy to wyraźnie, zamiast martwego odnośnika. */
+  const atts = (c.attachments || []).map((a) => `<li class="att">${ico('clip')}<span class="att-n">${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.name || a.url)}</a>` : `${esc(a.name)} <span class="tag tag-warn">brak pliku</span>`}</span><button class="icon-btn sm" data-act="att-del" data-id="${a.id}" aria-label="Usuń załącznik">${ico('x')}</button></li>`).join('');
   const acts = sortBy(c.comments || [], (x) => x.ts).slice().reverse();
   const actHTML = acts.map((x) => {
     if (x.kind === 'event') return `<li class="ev">${avatar(x.by, 'sm')}<div><b>${esc(firstName(x.by))}</b> ${esc(x.text)}<small>${relTime(x.ts)}</small></div></li>`;
@@ -239,6 +241,11 @@ A['dc-resolve'] = (el) => {
   const r = el.dataset.r;
   if (r !== 'approved' && !note) { const n = $(`#dc-note-${c.id}`); if (n) { n.focus(); } toast(r === 'rejected' ? 'Dodaj krótkie uzasadnienie odrzucenia.' : 'Napisz, co zespół ma poprawić.'); return; }
   Object.assign(c.decision, { status: r, note, at: stampIso(), resolvedBy: ui.me });
+  /* Etap 4: decyzja o zakresie MVP zatwierdza (albo cofa) wymagania
+     z Karty projektu. Odrzucenie/zwrot z uwagami wraca do „Do zatwierdzenia”. */
+  if (c.id === 'c_mvp' && S.meta.requirements && Array.isArray(S.meta.requirements.rows)) {
+    S.meta.requirements.rows.forEach((row) => { row.status = r === 'approved' ? 'approved' : 'todo'; });
+  }
   const label = { approved: 'zatwierdzono', rejected: 'odrzucono', changes: 'zwrócono z uwagami' }[r];
   logEvent(c, `${label} decyzję${note ? ': ' + note : ''}`);
   const wasHold = cardTone(c) === 'hold';

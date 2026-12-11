@@ -28,6 +28,23 @@ function renderTeamView() {
 }
 A['person-tasks'] = (el) => { Object.assign(ui.tf, { q: '', status: '', member: el.dataset.id, due: '', label: '', phase: '', period: 'now', group: 'status' }); closePop(); setView('tasks'); };
 
+/* Wymagania MVP (Etap 4): lista z D.meta.requirements. Status „Zatwierdzone”
+   nadaje dopiero decyzja Szefa na karcie „Zakres MVP i kryteria odbioru”
+   (widok Do decyzji); do tego czasu wszystko jest „Do zatwierdzenia”. */
+const REQ_PRIO = { Must: 'Musi', Should: 'Powinno', Could: 'Może', 'Won’t': 'Nie będzie' };
+function requirementsHTML() {
+  const req = S.meta.requirements || { rows: [] };
+  const rows = req.rows || [];
+  if (!rows.length) return '';
+  const approved = rows.filter((r) => r.status === 'approved').length;
+  return `<section class="panel wide"><h2 class="ph">${ico('list')}Wymagania MVP <span class="count">${approved}/${rows.length} zatwierdzonych</span></h2>
+    <p class="hint">${esc(req.note || '')}</p>
+    <table class="tbl"><thead><tr><th>Wymaganie</th><th>Priorytet (MoSCoW)</th><th>Kryteria akceptacji</th><th>Status</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr><td><b>${esc(r.title)}</b></td><td><span class="tag">${esc(r.priority)} · ${esc(REQ_PRIO[r.priority] || r.priority)}</span></td><td>${esc(r.acceptance || '')}</td><td>${r.status === 'approved' ? '<span class="tag tag-ok">Zatwierdzone</span>' : '<span class="tag tag-warn">Do zatwierdzenia</span>'}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="row gap pt">${btn('goto-view', `${ico('gavel')} Decyzja o zatwierdzeniu zakresu`, 'sm', 'data-v="decisions"')}</div></section>`;
+}
+
 function renderProjectView() {
   const pj = project(); const b = mainBoard();
   const brief = briefCards(); const costs = costCards();
@@ -38,8 +55,9 @@ function renderProjectView() {
       <dl class="facts">${(pj.facts || []).map((f) => `<div><dt>${esc(f.k)}</dt><dd>${esc(f.v)}</dd></div>`).join('')}<div><dt>Osoby</dt><dd>${members().map((m) => esc(m.name)).join(', ')}</dd></div></dl></section>
     <section class="panel"><h2 class="ph">${ico('check')}Zakres MVP</h2>${lst(pj.scopeIn || [])}</section>
     <section class="panel"><h2 class="ph">${ico('x')}Poza MVP</h2>${lst(pj.scopeOut || [])}</section>
+    ${requirementsHTML()}
     <section class="panel wide"><h2 class="ph">Założenia projektu</h2>
-      <div class="brief">${brief.map((c) => `<button class="brief-c" data-act="open-card" data-card="${c.id}"><b>${esc(c.title)}</b>${c.desc ? `<div class="rich">${rich(c.desc)}</div>` : ''}${(c.attachments || []).length ? `<small class="muted">${ico('clip')} ${c.attachments.map((a) => esc(a.name)).join(', ')}</small>` : ''}</button>`).join('')}</div></section>
-    ${costs.length ? `<section class="panel wide"><h2 class="ph">Dokumenty kosztorysu</h2><div class="brief">${costs.map((c) => `<button class="brief-c" data-act="open-card" data-card="${c.id}"><b>${esc(c.title)}</b>${c.desc ? `<div class="rich">${rich(c.desc)}</div>` : ''}${(c.attachments || []).length ? `<small class="muted">${ico('clip')} ${c.attachments.map((a) => esc(a.name)).join(', ')}</small>` : ''}</button>`).join('')}</div></section>` : ''}
+      <div class="brief">${brief.map((c) => `<button class="brief-c" data-act="open-card" data-card="${c.id}"><b>${esc(c.title)}</b>${c.desc ? `<div class="rich">${rich(c.desc)}</div>` : ''}${(c.attachments || []).length ? `<small class="muted">${ico('clip')} ${c.attachments.map((a) => esc(a.name) + (a.url ? '' : ' (brak pliku)')).join(', ')}</small>` : ''}</button>`).join('')}</div></section>
+    ${costs.length ? `<section class="panel wide"><h2 class="ph">Dokumenty kosztorysu</h2><div class="brief">${costs.map((c) => `<button class="brief-c" data-act="open-card" data-card="${c.id}"><b>${esc(c.title)}</b>${c.desc ? `<div class="rich">${rich(c.desc)}</div>` : ''}${(c.attachments || []).length ? `<small class="muted">${ico('clip')} ${c.attachments.map((a) => esc(a.name) + (a.url ? '' : ' (brak pliku)')).join(', ')}</small>` : ''}</button>`).join('')}</div></section>` : ''}
   </div>`;
 }

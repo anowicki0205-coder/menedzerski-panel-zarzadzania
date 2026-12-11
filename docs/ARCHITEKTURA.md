@@ -1,0 +1,114 @@
+# Architektura — Menedżerski Panel Zarządzania
+
+Rejestr decyzji architektonicznych (Etap 4). Stan na grudzień 2026, po Etapach 1–4.
+Panel to prototyp: decyzje poniżej opisują to, co jest, a nie to, co powinno być
+w systemie produkcyjnym.
+
+## 1. Statyczna strona bez serwera
+
+- Jeden samodzielny plik `dist/panel.html` budowany z `index.html`, `css/` i `js/`
+  przez `python3 tools/build.py` (drugi plik, `dist/artifact.html`, to ten sam kod
+  jako fragment strony do publikacji jako artefakt).
+- Brak serwera, brak endpointów, brak API — przeglądarka nie wykonuje żadnego
+  zapytania sieciowego do własnego backendu (brak `fetch` do backendu).
+- Konsekwencja: wszystko, co panel robi, musi działać w jednej przeglądarce,
+  na danych wczytanych przy starcie.
+
+## 2. Model danych
+
+- Stan to jeden obiekt `S` (`js/store.js`): kolekcje `boards`, `lists`, `cards`,
+  `meetings`, `risks` i `meta` (członkowie, PESTEL, SWOT, karta wyników, plan,
+  budżet, raport, karta projektu, wymagania MVP).
+- Dane startowe to `makeSeed()` w `js/data.js` (`SEED_VERSION = 6`): fikcyjny
+  projekt agencji badawczej, 21 zleceń, 5 fikcyjnych osób zespołu.
+- Relacje są realizowane przez identyfikatory (`listId`, `members`,
+  `source: { meetingId, itemId }`, `owners` ryzyk). Nie ma kluczy obcych
+  ani integralności referencyjnej — usunięcie zadania nie usuwa powiązań
+  (poza odpięciem `cardId` w ustaleniach spotkań, `deleteCard()`).
+- Wersjonowanie: import odrzuca dane, których `meta.seeded.v` różni się od
+  `SEED_VERSION` (Etap 1). Stare eksporty z `seeded.v = 1` nie zaimportują się.
+- Wymagania MVP żyją w `S.meta.requirements` (lista z priorytetem MoSCoW,
+  kryteriami akceptacji i statusem). Zatwierdza je decyzja Szefa na karcie
+  `c_mvp` „Zakres MVP i kryteria odbioru” (widok Do decyzji).
+
+## 3. Zapis danych
+
+- Tryb lokalny (domyślny): cały stan w `localStorage`, klucz `mpz:dane:v1`.
+  Każdy odwiedzający pracuje na własnej kopii danych demonstracyjnych.
+- Przed cichym resetem do danych demo panel zapisuje kopię zapasową
+  w `mpz:dane:backup:v1` (Etap 1).
+- Tryb wspólny (opcjonalny, tylko jako artefakt z włączoną bazą): każda
+  encja to osobny dokument, zapis po jednym dokumencie naraz; przy błędzie
+  zapisu niezapisane zmiany nie są nadpisywane danymi zdalnymi (Etap 1).
+- Nie ma kopii zapasowych po stronie serwera ani synchronizacji między
+  przeglądarkami poza trybem wspólnym.
+
+## 4. Prawdziwa baza danych — brak (znana luka)
+
+- Nie ma serwera, SQL, tabel ani API. Odpowiednikiem tabel są kolekcje
+  obiektów JS w pamięci i w `localStorage`.
+- Poprawność danych jest zapewniona tylko częściowo: walidacja importu JSON
+  (`importJSON`: kształt kolekcji, wersja danych, usuwanie kluczy
+  `__proto__`/`constructor`/`prototype` i haseł) oraz wersja danych.
+- Dla prototypu to wystarcza. Dla produkcji potrzebne są: serwer, baza
+  z integralnością referencyjną, kopie zapasowe i uprawnienia na poziomie
+  danych (zob. punkt 6).
+
+## 5. Hasła, role i logowanie
+
+- Logowanie hasłem (ekran startowy): Szef albo jedna z osób zespołu.
+  Hasła to iterowany skrót SHA-256 (5000 iteracji) z solą (Etap 1),
+  minimum 8 znaków, blokada po 5 błędnych próbach na 30 s (trwała,
+  liczona osobno dla każdej osoby).
+- Hasło startowe jest słabe i znane tylko administratorowi panelu; po
+  pierwszym logowaniu panel sam otwiera okno zmiany hasła.
+- Role są **tylko po stronie klienta**: przeglądarka każdego użytkownika
+  wczytuje całość danych, w tym skróty haseł. To bramka dostępu dla
+  prototypu, a nie pełne zabezpieczenie. Prawdziwej poufności bez
+  logowania po stronie serwera i osobnych danych dla każdej osoby nie ma.
+- Eksport i import JSON nigdy nie zawierają haseł (`stripPasswords`, Etap 1).
+
+## 6. Fonty i zasoby zewnętrzne
+
+- Fonty Inter i Space Grotesk są zbundlowane lokalnie w `css/fonts.css`
+  jako data-URI (woff2, podzbiory latin i latin-ext). Panel nie odwołuje
+  się do Google Fonts i działa offline (Etap 3).
+- Jedyny zewnętrzny skrypt to biblioteka XLSX z CDN (import z Excela),
+  ładowana z SRI (`sha384-…`, Etap 3). Bez niej import Excela nie działa,
+  ale panel pokazuje komunikat i proponuje CSV.
+
+## 7. Symulacja „Dzień w panelu”
+
+- Panel ma własną datę (`S.meta.sim.today`): terminy, alerty, harmonogram,
+  budżet i wskaźniki przeliczają się dla wybranego dnia.
+- Znaczniki czasu działań użytkownika biorą datę rzeczywistą
+  (`stampIso()`), a nie datę panelu — edycja przy cofniętej dacie nie jest
+  backdatowana (Etap 2). Wyjątek: zdarzenia dopisywane przez scenariusz
+  mają datę dnia scenariusza (`SIM_NOW`).
+- Cofnięcie daty przywraca spotkania, które symulacja sama oznaczyła jako
+  odbyte (`simRestoreMeetings`, Etap 2). Zdarzenia scenariusza (komentarze,
+  ruchy kart, wydatki) cofnięciu nie podlegają — pomaga tylko reset do
+  danych demonstracyjnych.
+
+## 8. Testy (Etap 4)
+
+- `tools/test.js`: testy jednostkowe w czystym Node, bez frameworka.
+  Obejmują daty zadań cyklicznych (`recurNext`, `spawnNext`), zapytania
+  dashboardów (`dashQuery`, w tym zadania bez terminu), `dueState`,
+  `riskLevel`, walidację importu (`importJSON`) oraz dane Etapu 4
+  (wymagania MVP, karta `c_mvp`, karty `c_e1`/`c_e2` na liście „Zrobione”).
+- Testy uruchamiane są razem z `python3 tools/build.py --check`
+  (po sprawdzeniu świeżości `dist/panel.html`).
+- Nie ma testów w przeglądarce (focus trap, renderowanie fontów,
+  interakcje w modalach wymagają sprawdzenia na żywo).
+
+## 9. Co celowo nie istnieje
+
+- Prawdziwa baza danych, serwer, API, monitoring/telemetria.
+- Powiadomienia i integracje z kalendarzami zewnętrznymi.
+- Prawdziwe pliki załączników: załączniki w danych demo to tylko nazwy
+  z pustym adresem; panel pokazuje je jako „brak pliku” (Etap 4),
+  zamiast martwego linku.
+- Prawdziwy zespół: dane demo to fikcyjne osoby (Karolina, Tomasz, Marek,
+  Ewa, Natalia). Podmiana na prawdziwy zespół wymaga decyzji i przebudowy
+  danych demo, historii i spotkań — nie została zrobiona w Etapie 4.

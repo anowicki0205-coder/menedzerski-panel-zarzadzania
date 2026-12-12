@@ -112,3 +112,43 @@ w systemie produkcyjnym.
 - Prawdziwy zespół: dane demo to fikcyjne osoby (Karolina, Tomasz, Marek,
   Ewa, Natalia). Podmiana na prawdziwy zespół wymaga decyzji i przebudowy
   danych demo, historii i spotkań — nie została zrobiona w Etapie 4.
+- Prawdziwa integracja HRM/ATS, Google Analytics i Looker Studio oraz
+  wdrożenie prototypu Streamlit: Etap 6 pokazuje te tematy na danych
+  demo w panelu i jako lokalny prototyp w Pythonie (sekcja 10).
+
+## 10. Etap 6: rekrutacja/talenty, analiza danych, zarządzanie zmianą
+
+- Nowy moduł `js/rozwoj.js` (ładowany przed `js/app.js`): trzy widoki
+  tylko dla Szefa — „Rekrutacja i talenty” (`#rekrutacja`, grupa Kadry),
+  „Analiza danych” (`#analiza-danych`, grupa Analiza i plan) oraz
+  „Zarządzanie zmianą” (`#zmiana`, grupa Zarządzanie). Osoba z zespołu
+  nie ma ich w menu, a routing odrzuca te hashe poza widokiem Szefa.
+- Rekrutacja i talenty: lejek rekrutacyjny z konwersjami, macierz
+  talentów fikcyjnego zespołu (wyniki × potencjał, sukcesja, ryzyko
+  odejścia), ocena 360° (samoocena / przełożony / zespół, luki).
+  To pokaz metody na danych fikcyjnych, nie system HRM/ATS: brak bazy
+  kandydatów, anonimowych ankiet 360°, umów i integracji kadrowych.
+- Analiza danych: określony zbiór w stylu Google Analytics
+  (miesięczne sesje/użytkownicy/konwersje/koszt 2026, dane demo
+  wygenerowane w repo), prognoza trendu regresją liniową liczoną
+  w przeglądarce (czysta funkcja `rozRegresja`, wykres SVG, R²),
+  drzewo decyzyjne jako jawne reguły klasyfikacji kanałów
+  (`rozDrzewoKlasyfikuj`), rekomendacja decyzji oraz eksport CSV
+  pod Excela. Brak połączenia z prawdziwym Google Analytics ani
+  Looker Studio (dawne Google Data Studio) — wymaga konta i kluczy.
+- Zarządzanie zmianą: model Kottera (8 kroków) jako tracker
+  (postęp, właściciel, komunikacja, ryzyko/opór, następny krok),
+  plan komunikacji i implementacji; decyzje i ryzyka są czytane
+  z istniejących danych panelu, bez duplikowania.
+- Funkcje obliczeniowe (`rozRegresja`, `rozPrognoza`, `rozKonwersja`,
+  `rozOcena360`/`rozSrednia360`, `rozDrzewoKlasyfikuj`, `rozCsv`)
+  są czyste i globalne; `tools/test.js` wczytuje `js/rozwoj.js`
+  i testuje je oraz renderowanie widoków bez przeglądarki.
+- Prototyp Streamlit (`streamlit/`): osobna aplikacja Python
+  (Streamlit + pandas + scikit-learn) na tym samym zbiorze demo
+  (`streamlit/dane.csv`, 48 wierszy: 12 miesięcy × 4 kanały;
+  sumy miesięczne zgodne z panelem). KPI z filtrami, regresja
+  liniowa z prognozą, `DecisionTreeClassifier` z dokładnością
+  i regułami. Prototyp lokalny, niewdrożony: bez serwera, bazy
+  danych, logowania i integracji GA. Uruchomienie:
+  `pip install -r requirements.txt && streamlit run app.py`.

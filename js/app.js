@@ -2,10 +2,10 @@
 /* Menedżerski Panel Zarządzania — start aplikacji, menu boczne, nagłówek strony, routing, tryb wspólny */
 
 const NAV_BOSS = [
-  { group: 'Zarządzanie', items: ['overview', 'decisions', 'tasks', 'team', 'schedule'] },
+  { group: 'Zarządzanie', items: ['overview', 'decisions', 'tasks', 'team', 'schedule', 'zmiana'] },
   { group: 'Kontrola', items: ['risks', 'budget', 'scorecard', 'report'] },
-  { group: 'Kadry', items: ['hr'] },
-  { group: 'Analiza i plan', items: ['dashboards', 'history', 'strategy', 'plan', 'project'] },
+  { group: 'Kadry', items: ['hr', 'rekrutacja'] },
+  { group: 'Analiza i plan', items: ['dashboards', 'analizaDanych', 'history', 'strategy', 'plan', 'project'] },
 ];
 const NAV_ME = [
   { group: 'Moja praca', items: ['overview', 'tasks', 'schedule', 'dashboards'] },
@@ -30,6 +30,9 @@ const VIEWS = {
   strategy: { hash: 'analiza', label: 'PESTEL i SWOT', icon: 'layers', title: 'PESTEL i SWOT', sub: () => 'Otoczenie projektu i analiza sytuacji', render: () => renderStrategyView() },
   plan: { hash: 'plan', label: 'Plan działań', icon: 'flag', title: 'Plan działań', sub: () => 'Re-baseline 14–28 listopada 2026', render: () => renderPlanView() },
   project: { hash: 'projekt', label: 'Karta projektu', icon: 'briefcase', title: 'Karta projektu', sub: () => 'Cel, zakres MVP, wymagania i założenia', render: () => renderProjectView() },
+  rekrutacja: { hash: 'rekrutacja', label: 'Rekrutacja i talenty', icon: 'userplus', title: 'Rekrutacja i talenty', sub: () => 'Lejek rekrutacyjny, macierz talentów, sukcesja i ocena 360° (dane fikcyjne)', render: () => renderRekrutacjaView() },
+  analizaDanych: { hash: 'analiza-danych', label: 'Analiza danych', icon: 'chart', title: 'Analiza danych', sub: () => 'Zbiór w stylu Google Analytics, prognoza trendu i drzewo decyzyjne (dane demo)', render: () => renderAnalizaDanychView() },
+  zmiana: { hash: 'zmiana', label: 'Zarządzanie zmianą', icon: 'repeat', title: 'Zarządzanie zmianą', sub: () => 'Model Kottera: 8 kroków, komunikacja i implementacja zmiany w zespole', render: () => renderZmianaView() },
 };
 const VIEW_ME = {
   overview: { label: 'Mój przegląd', title: 'Mój przegląd', sub: () => `${(memberById(ui.me) || BOSS).name} · stan na ${fmtLong(todayStr())}`, render: () => renderMyOverview() },

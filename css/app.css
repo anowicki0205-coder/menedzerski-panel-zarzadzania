@@ -796,3 +796,49 @@ body.previewing [data-act="new-task"], body.previewing [data-act="meeting-new"],
 @media (max-width: 760px) { .hr-head { padding: 12px; } .hr-hn h2 { font-size: 19px; } .hr-conf { margin-left: 0; } .hr-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .hr-tab { flex: none; padding: 8px 12px; } .hr-bal { gap: 12px; } .hr-ring { margin: 0 auto; } .hr-week { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; } .hr-wd { padding: 6px; } .hr-wd .hr-chip { padding: 3px 5px; } .hr-wd .hr-chip svg + * { } .hr-cal-h, .hr-row { grid-template-columns: repeat(5, minmax(0, 1fr)) 44px; gap: 4px; } .hr-cell { min-height: 54px; padding: 5px; } .hr-cell .hr-chip { padding: 2px 4px; font-size: 0; gap: 0; } .hr-cell .hr-chip svg { width: 15px; height: 15px; } .hr-pat { grid-template-columns: repeat(5, minmax(0, 1fr)); } .hr-pat .hr-chip { font-size: 0; gap: 0; } .hr-pay li { grid-template-columns: 52px 1fr 92px; } .hr-goals li { grid-template-columns: 1fr 60px 32px; } }
 
 .ev-abs { display: flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 7px; font-size: 11px; font-weight: 600; background: #fdeaf3; color: #9d2a64; border: 1px solid #f6c9de; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .ev-abs svg { width: 12px; height: 12px; flex: none; } .dot-a { background: #ee7fac; } .ag-abs { background: #fdeaf3; cursor: default; } .ag-abs .ag-time svg { width: 18px; height: 18px; color: #c2308e; }
+
+/* ---------- rozwój: rekrutacja, analiza danych, zmiana (Etap 6) ---------- */
+.roz { display: flex; flex-direction: column; gap: 14px; }
+.roz-h { font-size: 13px; font-weight: 700; margin: 10px 0 6px; }
+.roz-bar { display: block; height: 12px; border-radius: 6px; background: var(--meter-bg); overflow: hidden; min-width: 0; }
+.roz-bar i { display: block; height: 100%; background: var(--accent-grad); border-radius: 6px; }
+.roz-funnel, .roz-360 { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.roz-funnel li { display: grid; grid-template-columns: minmax(130px, 200px) 1fr 44px minmax(150px, auto); gap: 10px; align-items: center; font-size: 13px; }
+.roz-funnel small, .roz-360 small { color: var(--ink-3); }
+.roz-fl { font-weight: 600; overflow-wrap: anywhere; }
+.roz-360 li { display: grid; grid-template-columns: minmax(130px, 200px) 1fr minmax(150px, auto); gap: 10px; align-items: center; font-size: 13px; }
+.roz-360bars { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.roz-360bars .roz-bar { height: 7px; }
+.roz-bar.samo i { background: var(--g1); } .roz-bar.przel i { background: var(--g2); } .roz-bar.zespol i { background: var(--t-done); }
+.roz-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink-2); margin-bottom: 10px; }
+.roz-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.roz-dot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.roz-dot.samo { background: var(--g1); } .roz-dot.przel { background: var(--g2); } .roz-dot.zespol { background: var(--t-done); }
+.roz-chart { width: 100%; height: auto; display: block; }
+.roz-line { fill: none; stroke: var(--g1); stroke-width: 2.5; }
+.roz-trend { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.roz-prog { fill: none; stroke: var(--g2); stroke-width: 2.5; stroke-dasharray: 7 5; }
+.roz-pt { fill: var(--g1); } .roz-pt.prog { fill: #fff; stroke: var(--g2); stroke-width: 2; }
+.roz-ax { font-size: 11px; fill: var(--ink-3); text-anchor: middle; } .roz-ax.prog { fill: var(--accent); font-weight: 700; }
+.roz-tree { margin-bottom: 14px; }
+.roz-node { display: inline-block; padding: 8px 14px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent-line); font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+.roz-node.root { background: var(--accent-grad); color: #fff; border-color: transparent; }
+.roz-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.roz-branch { border: 1px solid var(--line-2); border-radius: 12px; padding: 12px; background: var(--surface-2); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.roz-kotter { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+.roz-kotter li { border: 1px solid var(--line-2); border-radius: 14px; padding: 14px; background: var(--surface-2); display: flex; flex-direction: column; gap: 8px; }
+.roz-kotter li.act { border-color: var(--accent-line); background: var(--accent-soft); }
+.roz-kotter li.done { opacity: .75; }
+.roz-kh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.roz-kotter p { font-size: 13px; color: var(--ink-2); }
+.roz-kf { margin: 0; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
+.roz-kf div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; }
+.roz-kf dt { color: var(--ink-3); font-weight: 600; } .roz-kf dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .roz-funnel li { grid-template-columns: minmax(96px, 1fr) 1fr 36px; }
+  .roz-funnel small { grid-column: 1 / -1; }
+  .roz-360 li { grid-template-columns: minmax(96px, 1fr) 1fr; }
+  .roz-360 small { grid-column: 1 / -1; }
+  .roz-branches { grid-template-columns: minmax(0, 1fr); }
+  .roz-kf div { grid-template-columns: 84px 1fr; }
+}

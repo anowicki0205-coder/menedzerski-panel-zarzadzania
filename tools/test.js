@@ -51,7 +51,7 @@ global.window = { addEventListener() {}, innerWidth: 1024, innerHeight: 768 };
 /* kolejność jak w index.html (ui.js daje m.in. firstName i btn;
    overview.js — taskStats/budgetInfo potrzebne symulacji, auth.js — hasła,
    sim.js — scenariusz dni, card.js — decyzje i załączniki) */
-const files = ['js/util.js', 'js/data.js', 'js/store.js', 'js/ui.js', 'js/dash-data.js', 'js/overview.js', 'js/auth.js', 'js/sim.js', 'js/card.js'];
+const files = ['js/util.js', 'js/data.js', 'js/store.js', 'js/ui.js', 'js/dash-data.js', 'js/overview.js', 'js/auth.js', 'js/sim.js', 'js/card.js', 'js/rozwoj.js'];
 const bundle = files.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
 
 const tests = `
@@ -376,6 +376,54 @@ eq(monthBuckets(3, '2026-11'), ['2026-09', '2026-10', '2026-11'], 'monthBuckets:
 eq(monthBuckets(2, '2027-01'), ['2026-12', '2027-01'], 'monthBuckets: 2 miesiące do stycznia przechodzą przez rok');
 eq(dueState({ due: '2026-11-16', done: false }), 'soon', 'dueState: termin dziś to „wkrótce”');
 eq(dueState({ due: '2026-11-15', done: false }), 'overdue', 'dueState: termin wczoraj to po terminie');
+
+/* ---------- 17. Etap 6: regresja, lejek, ocena 360°, drzewo decyzyjne, CSV ---------- */
+const regProsta = rozRegresja([0, 1, 2, 3], [10, 20, 30, 40]);
+eq(regProsta.a, 10, 'rozRegresja: nachylenie prostej y=10x+10 to 10');
+eq(regProsta.b, 10, 'rozRegresja: wyraz wolny prostej y=10x+10 to 10');
+eq(regProsta.r2, 1, 'rozRegresja: idealna prosta ma R2 = 1');
+eq(rozPrognoza(regProsta, 4), 50, 'rozPrognoza: prognoza dla x=4 to 50');
+const regPlaska = rozRegresja([0, 1, 2], [5, 5, 5]);
+eq(regPlaska.a, 0, 'rozRegresja: stałe y daje nachylenie 0');
+eq(rozPrognoza(regPlaska, 10), 5, 'rozPrognoza: stały trend prognozuje tę samą wartość');
+eq(rozRegresja([], []).n, 0, 'rozRegresja: pusty zbiór nie wybucha');
+const regGa = rozRegresja(ROZ_GA.map((_, i) => i), ROZ_GA.map((r) => r.sesje));
+ok(regGa.a > 300 && regGa.a < 450, 'rozRegresja: trend sesji demo rośnie o ok. 370/mies.');
+ok(regGa.r2 > 0.85, 'rozRegresja: trend sesji demo ma wysokie R2');
+ok(rozPrognoza(regGa, 12) > ROZ_GA[11].sesje, 'rozPrognoza: prognoza na 2027-01 jest wyższa niż grudzień 2026');
+eq(ROZ_GA.length, 12, 'Etap 6: zbiór GA demo ma 12 miesięcy');
+eq(sum(ROZ_KANALY, (k) => k.sesje), sum(ROZ_GA, (r) => r.sesje), 'Etap 6: suma sesji kanałów zgadza się z sumą miesięczną');
+eq(sum(ROZ_KANALY, (k) => k.konwersje), sum(ROZ_GA, (r) => r.konwersje), 'Etap 6: suma konwersji kanałów zgadza się z sumą miesięczną');
+const lejek = rozKonwersja(ROZ_LEJEK);
+eq(lejek[0].zPoprzedniego, 100, 'rozKonwersja: pierwszy etap to 100% z poprzedniego');
+eq(Math.round(lejek[1].zPoprzedniego), 53, 'rozKonwersja: selekcja CV przepuszcza ok. 53% aplikacji');
+eq(Math.round(lejek[lejek.length - 1].odPoczatku), 4, 'rozKonwersja: zatrudnienie to ok. 4% aplikacji');
+ok(lejek.every((e, i) => i === 0 || e.liczba <= lejek[i - 1].liczba), 'rozKonwersja: lejek jest malejący');
+eq(rozKonwersja([]).length, 0, 'rozKonwersja: pusty lejek zwraca pustą listę');
+const oc360 = rozOcena360([{ nazwa: 'X', samo: 5, przelozony: 3, zespol: 4 }]);
+eq(oc360[0].inni, 3.5, 'rozOcena360: średnia innych to (przełożony + zespół) / 2');
+eq(oc360[0].luka, 1.5, 'rozOcena360: luka to samoocena minus średnia innych');
+const sr360 = rozSrednia360(ROZ_360);
+ok(sr360.inni > 3.5 && sr360.inni < 4.5, 'rozSrednia360: średnia innych w demo jest w skali 1–5');
+ok(sr360.luka > 0, 'rozSrednia360: samoocena demo jest wyższa niż ocena innych');
+eq(rozSrednia360([]).inni, 0, 'rozSrednia360: brak kompetencji zwraca zera');
+eq(rozDrzewoKlasyfikuj({ wspKonwersji: 0.067, kosztNaKonwersje: 1.77, sesje: 1125 }).klasa, 'Wysoka jakość — skalować', 'drzewo: polecenia klasyfikowane jako wysoka jakość');
+eq(rozDrzewoKlasyfikuj({ wspKonwersji: 0.032, kosztNaKonwersje: 26, sesje: 3290 }).klasa, 'Niska jakość — ograniczyć budżet', 'drzewo: kanał płatny klasyfikowany jako niska jakość');
+eq(rozDrzewoKlasyfikuj({ wspKonwersji: 0.043, kosztNaKonwersje: 0, sesje: 5312 }).klasa, 'Stabilny wolumen — optymalizować', 'drzewo: organiczne to stabilny wolumen');
+eq(rozDrzewoKlasyfikuj({ wspKonwersji: 0.055, kosztNaKonwersje: 9, sesje: 2240 }).klasa, 'Dobra jakość — pilnować kosztu', 'drzewo: wysoka konwersja przy wyższym koszcie pilnuje kosztu');
+eq(rozDrzewoKlasyfikuj({ wspKonwersji: 0.045, kosztNaKonwersje: 0, sesje: 900 }).klasa, 'Mała skala — testować wzrost', 'drzewo: dobra konwersja przy małej skali testuje wzrost');
+eq(rozDrzewoKlasyfikuj({ wspKonwersji: 0.02, kosztNaKonwersje: 3, sesje: 5000 }).klasa, 'Słaba konwersja — poprawić ofertę', 'drzewo: słaba konwersja przy niskim koszcie poprawia ofertę');
+ok(rozDrzewoKlasyfikuj({ wspKonwersji: 0.067, kosztNaKonwersje: 1.77, sesje: 1125 }).sciezka.length >= 2, 'drzewo: klasyfikacja zwraca ścieżkę reguł');
+eq(rozCsv([{ a: 1, b: 'x;y' }], ['a', 'b']), 'a;b\\n1;"x;y"', 'rozCsv: separator średnik i cudzysłów przy średniku w wartości');
+eq(ROZ_KOTTER.length, 8, 'Etap 6: model Kottera ma 8 kroków');
+ok(ROZ_KOTTER.every((k) => k.postep >= 0 && k.postep <= 100 && k.wlasciciel && k.komunikacja), 'Etap 6: każdy krok Kottera ma postęp, właściciela i komunikację');
+eq(ROZ_TALENTY.length, 5, 'Etap 6: macierz talentów obejmuje 5 osób fikcyjnego zespołu');
+freeze();
+ok(ROZ_TALENTY.every((t) => !!memberById(t.id)), 'Etap 6: talenty odnoszą się do istniejących osób zespołu');
+ok(renderRekrutacjaView().includes('Lejek rekrutacyjny'), 'Etap 6: widok rekrutacji renderuje lejek');
+ok(renderAnalizaDanychView().includes('Drzewo decyzyjne'), 'Etap 6: widok analizy renderuje drzewo decyzyjne');
+ok(renderZmianaView().includes('Model Kottera'), 'Etap 6: widok zmiany renderuje model Kottera');
+ok(!renderRekrutacjaView().includes('<script'), 'Etap 6: widok rekrutacji nie wstrzykuje skryptów');
 
 globalThis.__MPZ_TESTS = { asserts: __asserts, failures: __failures };
 if (__failures.length) throw new Error('Nie przeszło: ' + __failures.join(' | '));

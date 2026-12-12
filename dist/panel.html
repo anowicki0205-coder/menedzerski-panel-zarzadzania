@@ -890,6 +890,13 @@ body.previewing [data-act="new-task"], body.previewing [data-act="meeting-new"],
 .roz { padding-bottom: 96px; }
 .roz .tbl-wrap { scrollbar-width: thin; }
 @media (max-width: 900px) { .roz .tbl { min-width: 640px; } }
+/* moduł HRM demo (Etap 7) */
+.hrm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.hrm-tools, .hrm-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0 14px; }
+.hrm-tools .fld, .hrm-form .fld { flex: 1 1 160px; margin: 0; }
+.hrm-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.hrm-msg { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.5; }
+@media (max-width: 760px) { .hrm-tools .fld, .hrm-form .fld { flex: 1 1 100%; } .hrm-actions .btn { flex: 1 1 auto; justify-content: center; } }
 
 </style>
 </head>
@@ -6217,7 +6224,7 @@ function expAdd() {
 A['exp-add'] = expAdd; K['exp-add'] = expAdd;
 
 'use strict';
-/* Menedżerski Panel Zarządzania — Etap 6: rekrutacja i talenty (HRM, ocena 360°),
+/* Menedżerski Panel Zarządzania — Etapy 6–7: rekrutacja i talenty (HRM, ocena 360°),
    analiza danych (zbiór w stylu Google Analytics, regresja, drzewo decyzyjne)
    oraz zarządzanie zmianą (model Kottera). Widoki tylko dla Szefa, dane demo.
    Funkcje obliczeniowe są czyste i globalne, żeby testował je tools/test.js. */
@@ -6365,6 +6372,259 @@ const ROZ_KOTTER = [
   { krok: '8. Zakotwiczenie w kulturze', opis: 'Nowe zachowania stają się normą: onboarding, oceny, awanse powiązane ze zmianą.', postep: 15, wlasciciel: 'Szef', komunikacja: 'Historie sukcesu, onboarding', ryzyko: 'Zmiana „projektem”, nie normą', nastepny: 'Wpisać panel do onboardingu' },
 ];
 
+/* ---------- Etap 7: moduł HRM demo (ATS, ankieta 360°, e-teczki, szablony) ----------
+   Dane zapisują się w stanie panelu (S.meta.hrm) i tworzą leniwie przy pierwszym
+   wejściu, więc istniejące zapisane dane działają bez podnoszenia SEED_VERSION.
+   Wszystkie osoby i kandydaci są fikcyjni. Ankieta 360° zapisuje odpowiedzi
+   bez autora; prawdziwa anonimowość wymagałaby serwera (patrz notatka w widoku). */
+
+const HRM_ETAPY = [...ROZ_LEJEK.map((e) => e.nazwa), 'Odrzucony'];
+const HRM_KOMPETENCJE = ROZ_360.map((k) => k.nazwa);
+const HRM_DOKUMENTY = [
+  { id: 'umowa', nazwa: 'Umowa o pracę' },
+  { id: 'rodo', nazwa: 'Zgoda RODO' },
+  { id: 'bhp', nazwa: 'Szkolenie BHP' },
+  { id: 'badania', nazwa: 'Badania lekarskie' },
+  { id: 'stanowiskowe', nazwa: 'Szkolenie stanowiskowe' },
+];
+const HRM_PROG_360 = 3; // minimalna liczba odpowiedzi, od której pokazujemy wyniki ankiety
+
+/* czyste funkcje HRM (testowane w tools/test.js) */
+function hrmLicznikiEtapow(kandydaci, etapy = HRM_ETAPY) {
+  const out = {}; etapy.forEach((e) => { out[e] = 0; });
+  (kandydaci || []).forEach((k) => { if (out[k.etap] !== undefined) out[k.etap]++; });
+  return out;
+}
+function hrmPrzesunEtap(kandydat, kierunek, etapy = HRM_ETAPY) {
+  if (!kandydat) return { ok: false, powod: 'Brak kandydata' };
+  const i = etapy.indexOf(kandydat.etap);
+  if (i < 0) return { ok: false, powod: 'Nieznany etap kandydata' };
+  if (kierunek > 0 && !kandydat.rodo) return { ok: false, powod: 'Brak zgody RODO — nie można przesunąć kandydata dalej' };
+  const j = i + (kierunek > 0 ? 1 : -1);
+  if (j < 0 || j >= etapy.length) return { ok: false, powod: kierunek > 0 ? 'Kandydat jest już na ostatnim etapie' : 'Kandydat jest już na pierwszym etapie' };
+  return { ok: true, etap: etapy[j] };
+}
+function hrmAgreguj360(odpowiedzi, osoba, kompetencje = HRM_KOMPETENCJE, prog = HRM_PROG_360) {
+  const moje = (odpowiedzi || []).filter((o) => o && o.osoba === osoba);
+  const srednie = {};
+  kompetencje.forEach((k) => {
+    const wartosci = moje.map((o) => Number((o.oceny || {})[k])).filter((v) => v >= 1 && v <= 5);
+    srednie[k] = wartosci.length ? sum(wartosci) / wartosci.length : 0;
+  });
+  const ogolna = kompetencje.length ? sum(kompetencje, (k) => srednie[k]) / kompetencje.length : 0;
+  return { osoba, liczba: moje.length, prog, widoczne: moje.length >= prog, srednie, ogolna };
+}
+function hrmKompletnoscEteczki(dokumenty, wymagane = HRM_DOKUMENTY) {
+  const docs = dokumenty || {};
+  const kompletne = wymagane.filter((d) => (docs[d.id] || {}).status === 'kompletny').length;
+  return { kompletne, razem: wymagane.length, procent: wymagane.length ? Math.round((kompletne / wymagane.length) * 100) : 0 };
+}
+function hrmSzablonWiadomosci(typ, kandydat) {
+  const k = kandydat || {};
+  const imie = String(k.imieNazwisko || '').trim().split(/\s+/)[0] || 'Kandydacie';
+  const stanowisko = k.stanowisko || 'audytor terenowy';
+  const region = k.region ? ` (${k.region})` : '';
+  if (typ === 'odmowa') return `Dzień dobry ${imie},\n\ndziękujemy za udział w rekrutacji na stanowisko ${stanowisko}${region} i za poświęcony czas. Po analizie zgłoszeń zdecydowaliśmy się kontynuować proces z innymi kandydatami. Życzymy powodzenia w dalszych rekrutacjach.\n\nZespół rekrutacji (wiadomość demo — panel niczego sam nie wysyła)`;
+  if (typ === 'oferta') return `Dzień dobry ${imie},\n\nmamy przyjemność złożyć Ci ofertę pracy na stanowisku ${stanowisko}${region}. Szczegóły warunków prześlemy w osobnym dokumencie do akceptacji. Prosimy o odpowiedź w ciągu 5 dni roboczych.\n\nZespół rekrutacji (wiadomość demo — panel niczego sam nie wysyła)`;
+  return `Dzień dobry ${imie},\n\nzapraszamy na rozmowę rekrutacyjną na stanowisko ${stanowisko}${region}. Proponujemy termin do ustalenia w odpowiedzi na tę wiadomość. Rozmowa potrwa ok. 45 minut.\n\nZespół rekrutacji (wiadomość demo — panel niczego sam nie wysyła)`;
+}
+
+/* dane startowe demo (fikcyjne) */
+function hrmBuild() {
+  const kandydaci = [
+    ['Anna Przykładowa', 'Audytor terenowy', 'Śląsk', 'Rozmowa z kierownikiem', 4, 'Portal pracy', true, '2026-11-20'],
+    ['Piotr Testowy', 'Audytor terenowy', 'Małopolska', 'Selekcja CV', 3, 'Polecenie', true, '2026-11-24'],
+    ['Maria Wzorcowa', 'Audytor terenowy', 'Śląsk', 'Zadanie próbne w terenie', 5, 'Portal pracy', true, '2026-11-10'],
+    ['Jan Demonstracyjny', 'Koordynator wizyt', 'Mazowsze', 'Aplikacje', 3, 'Strona kariery', false, '2026-12-01'],
+    ['Ewa Modelowa', 'Audytor terenowy', 'Wielkopolska', 'Oferta', 5, 'Polecenie', true, '2026-10-28'],
+    ['Tomasz Próbny', 'Audytor terenowy', 'Pomorskie', 'Rozmowa telefoniczna', 4, 'Portal pracy', true, '2026-11-27'],
+    ['Katarzyna Fikcyjna', 'Analityk danych', 'Mazowsze', 'Rozmowa z kierownikiem', 4, 'LinkedIn', true, '2026-11-18'],
+    ['Michał Symulowany', 'Audytor terenowy', 'Śląsk', 'Odrzucony', 2, 'Portal pracy', true, '2026-10-15'],
+    ['Agnieszka Poglądowa', 'Audytor terenowy', 'Małopolska', 'Aplikacje', 3, 'Strona kariery', true, '2026-12-03'],
+    ['Paweł Ilustracyjny', 'Koordynator wizyt', 'Dolny Śląsk', 'Selekcja CV', 4, 'Polecenie', false, '2026-11-29'],
+  ].map(([imieNazwisko, stanowisko, region, etap, ocena, zrodlo, rodo, data], i) => ({ id: 'hk' + (i + 1), imieNazwisko, stanowisko, region, etap, ocena, zrodlo, rodo, data }));
+  const oceny360 = (a) => Object.fromEntries(HRM_KOMPETENCJE.map((k, i) => [k, a[i]]));
+  const ankieta360 = [
+    { osoba: 'm_kw', oceny: oceny360([5, 5, 4, 4, 4, 5]) },
+    { osoba: 'm_kw', oceny: oceny360([4, 5, 4, 5, 3, 4]) },
+    { osoba: 'm_kw', oceny: oceny360([4, 4, 3, 4, 4, 4]) },
+    { osoba: 'm_kw', oceny: oceny360([5, 4, 4, 4, 4, 5]) },
+    { osoba: 'm_tz', oceny: oceny360([4, 4, 4, 3, 3, 4]) },
+    { osoba: 'm_tz', oceny: oceny360([3, 4, 5, 4, 3, 4]) },
+  ];
+  const doc = (status, termin = '') => ({ status, termin });
+  const eteczki = {
+    m_kw: { umowa: doc('kompletny'), rodo: doc('kompletny'), bhp: doc('kompletny', '2027-09-01'), badania: doc('kompletny', '2027-03-15'), stanowiskowe: doc('kompletny') },
+    m_tz: { umowa: doc('kompletny'), rodo: doc('kompletny'), bhp: doc('termin', '2026-12-20'), badania: doc('kompletny', '2027-06-30'), stanowiskowe: doc('kompletny') },
+    m_ml: { umowa: doc('kompletny'), rodo: doc('kompletny'), bhp: doc('kompletny', '2028-01-10'), badania: doc('brak'), stanowiskowe: doc('kompletny') },
+    m_ek: { umowa: doc('kompletny'), rodo: doc('kompletny'), bhp: doc('kompletny', '2027-06-01'), badania: doc('kompletny', '2027-11-20'), stanowiskowe: doc('kompletny') },
+    m_nd: { umowa: doc('kompletny'), rodo: doc('brak'), bhp: doc('termin', '2027-02-05'), badania: doc('kompletny', '2027-02-04'), stanowiskowe: doc('termin', '2026-12-18') },
+  };
+  return { v: 1, kandydaci, ankieta360, eteczki };
+}
+function ensureHrm() {
+  if (!S.meta || !S.meta.seeded) return null;
+  if (!S.meta.hrm || !Array.isArray(S.meta.hrm.kandydaci)) {
+    S.meta.hrm = hrmBuild();
+    if (typeof P === 'undefined' || !P.readOnly) commit({ only: 'none' });
+  }
+  if (!Array.isArray(S.meta.hrm.ankieta360)) S.meta.hrm.ankieta360 = [];
+  if (!S.meta.hrm.eteczki || typeof S.meta.hrm.eteczki !== 'object') S.meta.hrm.eteczki = {};
+  return S.meta.hrm;
+}
+const hrmTeamIds = () => members().map((m) => m.id);
+
+function renderHrmModule() {
+  const hrm = ensureHrm();
+  if (!hrm) return '<section class="panel"><p class="muted">Moduł HRM niedostępny.</p></section>';
+  const filtr = ui.hrmEtap || '';
+  const szukaj = (ui.hrmSzukaj || '').toLowerCase();
+  const liczniki = hrmLicznikiEtapow(hrm.kandydaci);
+  const widoczni = hrm.kandydaci.filter((k) => (!filtr || k.etap === filtr)
+    && (!szukaj || `${k.imieNazwisko} ${k.stanowisko} ${k.region}`.toLowerCase().includes(szukaj)));
+  const etapTag = (k) => `<span class="tag ${k.etap === 'Odrzucony' ? 'tag-bad' : k.etap === 'Zatrudnienie' ? 'tag-ok' : 'tag-acc'}">${esc(k.etap)}</span>`;
+  const kandRows = widoczni.map((k) => `<tr>
+    <td data-l="Kandydat"><b>${esc(k.imieNazwisko)}</b>${k.rodo ? '' : ' <span class="tag tag-bad">brak zgody RODO</span>'}</td>
+    <td data-l="Stanowisko">${esc(k.stanowisko)}</td><td data-l="Region">${esc(k.region)}</td>
+    <td data-l="Etap">${etapTag(k)}</td><td class="nw" data-l="Ocena">${k.ocena} / 5</td>
+    <td data-l="Źródło">${esc(k.zrodlo)}</td><td class="nw" data-l="Zgłoszenie">${esc(k.data)}</td>
+    <td data-l="Akcje"><span class="hrm-actions">
+      ${btn('hrm-kand-cofnij', '← Cofnij', 'sm', `data-id="${esc(k.id)}"`)}
+      ${btn('hrm-kand-dalej', 'Dalej →', 'sm primary', `data-id="${esc(k.id)}"`)}
+      ${k.etap === 'Odrzucony' ? '' : btn('hrm-kand-odrzuc', 'Odrzuć', 'sm', `data-id="${esc(k.id)}"`)}
+    </span></td></tr>`).join('');
+  const osoba360 = ui.hrm360Osoba || 'm_kw';
+  const agg360 = hrmAgreguj360(hrm.ankieta360, osoba360);
+  const wyniki360 = agg360.widoczne
+    ? `<ul class="roz-360">${HRM_KOMPETENCJE.map((k) => `<li><span class="roz-fl">${esc(k)}</span><span class="roz-360bars"><span class="roz-bar zespol"><i style="width:${(agg360.srednie[k] / 5) * 100}%"></i></span></span><small>średnia ${agg360.srednie[k].toFixed(2).replace('.', ',')} / 5</small></li>`).join('')}</ul>
+       <p class="hint">Średnia ogólna: <b>${agg360.ogolna.toFixed(2).replace('.', ',')} / 5</b> z ${agg360.liczba} anonimowych odpowiedzi.</p>`
+    : `<p class="hint">Wyniki ukryte do progu anonimowości: osoba ma ${agg360.liczba} z wymaganych ${agg360.prog} odpowiedzi. Poniżej progu nie pokazujemy średnich, żeby nie dało się zidentyfikować respondentów.</p>`;
+  const eteczkiRows = hrmTeamIds().map((id) => {
+    const docs = hrm.eteczki[id] || {};
+    const komp = hrmKompletnoscEteczki(docs);
+    const komorki = HRM_DOKUMENTY.map((d) => {
+      const st = (docs[d.id] || {}).status || 'brak';
+      const termin = (docs[d.id] || {}).termin;
+      const tag = st === 'kompletny' ? '<span class="tag tag-ok">kompletny</span>' : st === 'termin' ? '<span class="tag tag-warn">termin</span>' : '<span class="tag tag-bad">brak</span>';
+      return `<td data-l="${esc(d.nazwa)}">${tag}${termin ? `<br><small>${esc(termin)}</small>` : ''}${st === 'kompletny' ? '' : `<br>${btn('hrm-doc-kompletny', 'Oznacz kompletny', 'sm', `data-id="${esc(id)}" data-doc="${esc(d.id)}"`)}`}</td>`;
+    }).join('');
+    return `<tr><td class="nw" data-l="Osoba">${avatar(id, 'xs')} <b>${esc(hrName(id))}</b></td>${komorki}<td class="nw" data-l="Kompletność"><b>${komp.procent}%</b> (${komp.kompletne}/${komp.razem})</td></tr>`;
+  }).join('');
+  const umowyRows = hrmTeamIds().map((id) => {
+    const p = hrP(id); const docs = hrm.eteczki[id] || {};
+    const wynagrodzenie = p.base + sum(p.allow, (a) => a[1]);
+    const wymiar = id === 'm_nd' ? 'pełny etat (czas określony)' : 'pełny etat';
+    return `<tr><td class="nw" data-l="Osoba">${avatar(id, 'xs')} <b>${esc(hrName(id))}</b><br><small>${esc(p.pos)}</small></td>
+      <td data-l="Umowa">${esc(p.contract)}</td><td data-l="Wymiar">${esc(wymiar)}</td>
+      <td class="nw" data-l="Wynagrodzenie brutto">${esc(zl(wynagrodzenie))}</td>
+      <td class="nw" data-l="Badania do">${esc((docs.badania || {}).termin || '—')}</td>
+      <td class="nw" data-l="Szkolenie BHP do">${esc((docs.bhp || {}).termin || '—')}</td></tr>`;
+  }).join('');
+  const szablonTyp = ui.hrmSzablon || 'zaproszenie';
+  const szablonKand = hrm.kandydaci.find((k) => k.id === ui.hrmKandydat) || hrm.kandydaci[0] || null;
+  return `<section class="panel"><h2 class="ph">${ico('badge')}Narzędzia HRM <small>moduł demo: ATS, ankieta 360°, e-teczki, umowy i komunikacja</small></h2>
+    <p class="hint">Dane fikcyjne zapisane w stanie panelu. To działające demo metody, nie system HRM: prawdziwy ATS/RODO, anonimowość serwerowa, e-podpisy i wysyłka poczty wymagają integracji zewnętrznej.</p>
+
+    <h3 class="roz-h">Baza kandydatów (ATS demo)</h3>
+    <div class="hrm-chips">${HRM_ETAPY.map((e) => `<span class="tag ${e === 'Odrzucony' ? 'tag-bad' : 'tag-acc'}">${esc(e)}: ${liczniki[e]}</span>`).join('')}</div>
+    <div class="hrm-tools">
+      <label class="fld"><span>Filtr etapu</span><select data-chg="hrm-etap-filtr"><option value="">Wszystkie etapy</option>${HRM_ETAPY.map((e) => `<option value="${esc(e)}" ${filtr === e ? 'selected' : ''}>${esc(e)} (${liczniki[e]})</option>`).join('')}</select></label>
+      <label class="fld"><span>Szukaj kandydata</span><input type="search" id="hrm-szukaj" data-inp="hrm-szukaj" value="${esc(ui.hrmSzukaj || '')}" placeholder="imię, stanowisko, region"></label>
+    </div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Kandydat</th><th>Stanowisko</th><th>Region</th><th>Etap</th><th>Ocena</th><th>Źródło</th><th>Zgłoszenie</th><th>Akcje</th></tr></thead>
+    <tbody>${kandRows || '<tr><td data-l="Kandydat">Brak kandydatów dla tego filtra.</td></tr>'}</tbody></table></div>
+    <div class="hrm-form">
+      <label class="fld"><span>Imię i nazwisko</span><input type="text" id="hrm-k-imie" maxlength="80" placeholder="np. Anna Przykładowa"></label>
+      <label class="fld"><span>Stanowisko</span><input type="text" id="hrm-k-stanowisko" maxlength="60" value="Audytor terenowy"></label>
+      <label class="fld"><span>Region</span><input type="text" id="hrm-k-region" maxlength="40" placeholder="np. Śląsk"></label>
+      <label class="fld"><span>Ocena 1–5</span><input type="number" id="hrm-k-ocena" min="1" max="5" value="3"></label>
+      <label class="fld"><span>Źródło</span><select id="hrm-k-zrodlo"><option>Portal pracy</option><option>Polecenie</option><option>Strona kariery</option><option>LinkedIn</option></select></label>
+      <label class="chk"><input type="checkbox" id="hrm-k-rodo" checked> Zgoda RODO</label>
+      ${btn('hrm-kand-dodaj', `${ico('plus')} Dodaj kandydata`, 'primary sm')}
+    </div>
+
+    <h3 class="roz-h">Anonimowa ankieta 360°</h3>
+    <p class="hint">Odpowiedź zapisuje się bez autora. Wyniki pokazujemy dopiero od ${HRM_PROG_360} odpowiedzi dla osoby (próg anonimowości).</p>
+    <div class="hrm-form">
+      <label class="fld"><span>Oceniana osoba</span><select id="hrm-360-osoba" data-chg="hrm-360-osoba">${hrmTeamIds().map((id) => `<option value="${esc(id)}" ${osoba360 === id ? 'selected' : ''}>${esc(hrName(id))} (${hrmAgreguj360(hrm.ankieta360, id).liczba} odp.)</option>`).join('')}</select></label>
+      ${HRM_KOMPETENCJE.map((k, i) => `<label class="fld"><span>${esc(k)}</span><select id="hrm-360-${i}">${[1, 2, 3, 4, 5].map((v) => `<option value="${v}" ${v === 4 ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`).join('')}
+      ${btn('hrm-360-wyslij', `${ico('send')} Wyślij anonimową ocenę`, 'primary sm')}
+    </div>
+    ${wyniki360}
+
+    <h3 class="roz-h">E-teczki pracowników</h3>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Osoba</th>${HRM_DOKUMENTY.map((d) => `<th>${esc(d.nazwa)}</th>`).join('')}<th>Kompletność</th></tr></thead>
+    <tbody>${eteczkiRows}</tbody></table></div>
+
+    <h3 class="roz-h">Umowy i kadry-płace (pogląd)</h3>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Osoba</th><th>Umowa</th><th>Wymiar</th><th>Wynagrodzenie brutto</th><th>Badania do</th><th>Szkolenie BHP do</th></tr></thead>
+    <tbody>${umowyRows}</tbody></table></div>
+    <p class="hint">Wynagrodzenia i umowy odczytane z istniejących danych Kadr (hr-data.js), bez duplikowania płac. Paski płac i wnioski urlopowe są w widoku „Kadry i urlopy”.</p>
+
+    <h3 class="roz-h">Komunikacja rekrutacyjna</h3>
+    <div class="hrm-tools">
+      <label class="fld"><span>Kandydat</span><select data-chg="hrm-szablon-kandydat">${hrm.kandydaci.map((k) => `<option value="${esc(k.id)}" ${szablonKand && k.id === szablonKand.id ? 'selected' : ''}>${esc(k.imieNazwisko)} — ${esc(k.etap)}</option>`).join('')}</select></label>
+      <label class="fld"><span>Szablon</span><select data-chg="hrm-szablon-typ">
+        <option value="zaproszenie" ${szablonTyp === 'zaproszenie' ? 'selected' : ''}>Zaproszenie na rozmowę</option>
+        <option value="odmowa" ${szablonTyp === 'odmowa' ? 'selected' : ''}>Odmowa</option>
+        <option value="oferta" ${szablonTyp === 'oferta' ? 'selected' : ''}>Oferta</option></select></label>
+      ${btn('hrm-szablon-kopiuj', `${ico('copy')} Kopiuj wiadomość`, 'primary sm')}
+    </div>
+    <textarea class="hrm-msg" id="hrm-msg" rows="7" readonly>${esc(hrmSzablonWiadomosci(szablonTyp, szablonKand))}</textarea>
+    <p class="hint">Panel generuje treść do skopiowania i niczego sam nie wysyła. Wysyłka poczty, zaproszenia kalendarzowe i podpisy elektroniczne wymagają integracji zewnętrznej.</p>
+  </section>`;
+}
+
+const hrmKandydat = (id) => (ensureHrm() || { kandydaci: [] }).kandydaci.find((k) => k.id === id);
+function hrmPrzesun(id, kierunek) {
+  const k = hrmKandydat(id); if (!k) return;
+  const wynik = hrmPrzesunEtap(k, kierunek);
+  if (!wynik.ok) { toast(wynik.powod, { ms: 6000 }); return; }
+  k.etap = wynik.etap; commit(); toast(`Kandydat przesunięty: ${wynik.etap}`);
+}
+A['hrm-kand-dalej'] = (el) => hrmPrzesun(el.dataset.id, 1);
+A['hrm-kand-cofnij'] = (el) => hrmPrzesun(el.dataset.id, -1);
+A['hrm-kand-odrzuc'] = (el) => { const k = hrmKandydat(el.dataset.id); if (!k) return; k.etap = 'Odrzucony'; commit(); toast('Kandydat oznaczony jako odrzucony'); };
+A['hrm-kand-dodaj'] = () => {
+  const hrm = ensureHrm(); if (!hrm) return;
+  const imieNazwisko = ($('#hrm-k-imie').value || '').trim().slice(0, 80);
+  if (!imieNazwisko) { toast('Wpisz imię i nazwisko kandydata', { ms: 5000 }); return; }
+  const ocena = Math.max(1, Math.min(5, Number($('#hrm-k-ocena').value) || 3));
+  hrm.kandydaci.unshift({
+    id: uid('hk'), imieNazwisko,
+    stanowisko: ($('#hrm-k-stanowisko').value || 'Audytor terenowy').trim().slice(0, 60),
+    region: ($('#hrm-k-region').value || '').trim().slice(0, 40),
+    etap: 'Aplikacje', ocena, zrodlo: $('#hrm-k-zrodlo').value,
+    rodo: !!$('#hrm-k-rodo').checked, data: todayStr(),
+  });
+  ui.hrmEtap = ''; ui.hrmSzukaj = ''; commit(); toast('Dodano kandydata do bazy ATS demo');
+};
+A['hrm-doc-kompletny'] = (el) => {
+  const hrm = ensureHrm(); if (!hrm) return;
+  hrm.eteczki[el.dataset.id] = hrm.eteczki[el.dataset.id] || {};
+  const doc = hrm.eteczki[el.dataset.id][el.dataset.doc] || {};
+  hrm.eteczki[el.dataset.id][el.dataset.doc] = { ...doc, status: 'kompletny' };
+  commit(); toast('Dokument oznaczony jako kompletny');
+};
+A['hrm-360-wyslij'] = () => {
+  const hrm = ensureHrm(); if (!hrm) return;
+  const osoba = $('#hrm-360-osoba').value;
+  const oceny = {};
+  HRM_KOMPETENCJE.forEach((k, i) => { oceny[k] = Math.max(1, Math.min(5, Number($('#hrm-360-' + i).value) || 4)); });
+  hrm.ankieta360.push({ osoba, oceny }); // celowo bez autora — anonimowo
+  ui.hrm360Osoba = osoba; commit(); toast('Zapisano anonimową ocenę 360°');
+};
+A['hrm-szablon-kopiuj'] = async () => {
+  const ok = await copyText($('#hrm-msg').value);
+  toast(ok ? 'Skopiowano wiadomość do schowka' : 'Nie udało się skopiować — zaznacz treść ręcznie', { ms: 5000 });
+};
+C['hrm-etap-filtr'] = (el) => { ui.hrmEtap = el.value; requestRender({ only: 'main' }); };
+C['hrm-360-osoba'] = (el) => { ui.hrm360Osoba = el.value; requestRender({ only: 'main' }); };
+C['hrm-szablon-typ'] = (el) => { ui.hrmSzablon = el.value; requestRender({ only: 'main' }); };
+C['hrm-szablon-kandydat'] = (el) => { ui.hrmKandydat = el.value; requestRender({ only: 'main' }); };
+I['hrm-szukaj'] = (el) => { ui.hrmSzukaj = el.value; requestRender({ only: 'main' }); };
+
+
 /* ---------- widok: Rekrutacja i talenty ---------- */
 function renderRekrutacjaView() {
   const lejek = rozKonwersja(ROZ_LEJEK);
@@ -6395,13 +6655,7 @@ function renderRekrutacjaView() {
       <ul class="roz-360">${ocena.map((r) => `<li><span class="roz-fl">${esc(r.nazwa)}</span><span class="roz-360bars">${bar360(r.samo, 'samo')}${bar360(r.przelozony, 'przel')}${bar360(r.zespol, 'zespol')}</span><small>inni ${r.inni.toFixed(2).replace('.', ',')} · luka ${r.luka >= 0 ? '+' : ''}${r.luka.toFixed(2).replace('.', ',')}</small></li>`).join('')}</ul>
       <p class="hint">Interpretacja: samoocena (${sr.samo.toFixed(2).replace('.', ',')}) jest o ${Math.abs(sr.luka).toFixed(2).replace('.', ',')} ${sr.luka >= 0 ? 'wyższa' : 'niższa'} niż ocena innych (${sr.inni.toFixed(2).replace('.', ',')}). Największa luka dotyczy kompetencji „${esc(lukaMax.nazwa)}” — to temat rozmowy rozwojowej, a nie powód do kary: ocena 360° działa tylko przy anonimowości respondentów i bezpieczeństwie psychologicznym.</p>
     </section>
-    <section class="panel"><h2 class="ph">${ico('badge')}Narzędzia HRM <small>co robi panel, a co wymaga integracji zewnętrznej</small></h2>
-      <div class="cols-2">
-        <div><h3 class="roz-h">W panelu (demo)</h3><ul class="ticks"><li>Lejek rekrutacyjny i konwersje etapów</li><li>Macierz talentów, sukcesja, ryzyko odejścia</li><li>Ocena 360° z interpretacją luk</li><li>Kadry i urlopy, płace poglądowe, cele i szkolenia (widok Kadry)</li></ul></div>
-        <div><h3 class="roz-h">Wymaga systemu HRM / integracji</h3><ul class="ticks"><li>Prawdziwe ogłoszenia, ATS i baza kandydatów z RODO</li><li>Anonimowe ankiety 360° i raporty dla respondentów</li><li>Umowy, kadry-płace, e-teczki i podpisy elektroniczne</li><li>Integracja z kalendarzami i pocztą rekrutacyjną</li></ul></div>
-      </div>
-      <p class="hint">Uczciwie: ten widok pokazuje metodę i liczby na danych fikcyjnych. Nie jest systemem HRM i nie przechowuje danych prawdziwych kandydatów ani pracowników.</p>
-    </section>
+    ${renderHrmModule()}
   </div>`;
 }
 

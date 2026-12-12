@@ -126,8 +126,8 @@ w systemie produkcyjnym.
 - Rekrutacja i talenty: lejek rekrutacyjny z konwersjami, macierz
   talentów fikcyjnego zespołu (wyniki × potencjał, sukcesja, ryzyko
   odejścia), ocena 360° (samoocena / przełożony / zespół, luki).
-  To pokaz metody na danych fikcyjnych, nie system HRM/ATS: brak bazy
-  kandydatów, anonimowych ankiet 360°, umów i integracji kadrowych.
+  To pokaz metody na danych fikcyjnych; interaktywny moduł HRM
+  demo opisuje sekcja 11.
 - Analiza danych: określony zbiór w stylu Google Analytics
   (miesięczne sesje/użytkownicy/konwersje/koszt 2026, dane demo
   wygenerowane w repo), prognoza trendu regresją liniową liczoną
@@ -152,3 +152,35 @@ w systemie produkcyjnym.
   i regułami. Prototyp lokalny, niewdrożony: bez serwera, bazy
   danych, logowania i integracji GA. Uruchomienie:
   `pip install -r requirements.txt && streamlit run app.py`.
+
+## 11. Etap 7: moduł HRM demo w widoku Rekrutacja i talenty
+
+- Sekcja „Narzędzia HRM” w `js/rozwoj.js` jest interaktywnym modułem
+  zapisywanym w stanie panelu jako `S.meta.hrm` (`kandydaci`,
+  `ankieta360`, `eteczki`). `ensureHrm()` tworzy dane demo leniwie przy
+  pierwszym wejściu, więc istniejące zapisane dane działają bez
+  podnoszenia `SEED_VERSION`; eksport/import JSON przenosi dane HRM,
+  a hasła nadal są usuwane przez `stripPasswords`.
+- Baza kandydatów (ATS demo): fikcyjni kandydaci ze stanowiskiem,
+  regionem, etapem lejka, oceną, źródłem, zgodą RODO i datą; filtr
+  etapu, wyszukiwarka, dodawanie kandydata oraz przesuwanie
+  dalej/cofanie/odrzucanie przez `commit()`. Kandydat bez zgody RODO
+  jest oznaczony i nie przechodzi dalej (`hrmPrzesunEtap`).
+- Anonimowa ankieta 360°: formularz ocen kompetencji 1–5 dla osoby
+  z fikcyjnego zespołu; odpowiedź zapisuje się bez autora.
+  `hrmAgreguj360` liczy odpowiedzi i średnie, a wyniki pokazuje
+  dopiero od progu 3 odpowiedzi. Prawdziwa anonimowość wymagałaby
+  serwera — w panelu to demonstracja metody na danych fikcyjnych.
+- E-teczki: dokumenty (umowa, zgoda RODO, BHP, badania lekarskie,
+  szkolenie stanowiskowe) ze statusem kompletny/brak/termin,
+  kompletnością procentową i oznaczaniem dokumentu jako kompletny.
+  Umowy i wynagrodzenia są odczytywane z `js/hr-data.js`
+  (`hrP`), bez duplikowania płac.
+- Komunikacja rekrutacyjna: szablony zaproszenia, odmowy i oferty
+  generowane z danych kandydata (`hrmSzablonWiadomosci`) z kopiowaniem
+  do schowka. Panel niczego sam nie wysyła; poczta, kalendarz
+  i e-podpisy wymagają integracji zewnętrznej.
+- Czyste funkcje (`hrmLicznikiEtapow`, `hrmPrzesunEtap`,
+  `hrmAgreguj360`, `hrmKompletnoscEteczki`, `hrmSzablonWiadomosci`)
+  testuje `tools/test.js`, w tym escapowanie XSS nazwiska kandydata
+  z formularza i leniwą inicjalizację dla starych danych.

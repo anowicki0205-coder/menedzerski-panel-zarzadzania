@@ -846,3 +846,10 @@ body.previewing [data-act="new-task"], body.previewing [data-act="meeting-new"],
 .roz { padding-bottom: 96px; }
 .roz .tbl-wrap { scrollbar-width: thin; }
 @media (max-width: 900px) { .roz .tbl { min-width: 640px; } }
+/* moduł HRM demo (Etap 7) */
+.hrm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.hrm-tools, .hrm-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0 14px; }
+.hrm-tools .fld, .hrm-form .fld { flex: 1 1 160px; margin: 0; }
+.hrm-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.hrm-msg { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.5; }
+@media (max-width: 760px) { .hrm-tools .fld, .hrm-form .fld { flex: 1 1 100%; } .hrm-actions .btn { flex: 1 1 auto; justify-content: center; } }

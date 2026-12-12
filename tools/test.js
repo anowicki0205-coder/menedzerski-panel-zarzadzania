@@ -51,7 +51,7 @@ global.window = { addEventListener() {}, innerWidth: 1024, innerHeight: 768 };
 /* kolejność jak w index.html (ui.js daje m.in. firstName i btn;
    overview.js — taskStats/budgetInfo potrzebne symulacji, auth.js — hasła,
    sim.js — scenariusz dni, card.js — decyzje i załączniki) */
-const files = ['js/util.js', 'js/data.js', 'js/store.js', 'js/ui.js', 'js/dash-data.js', 'js/overview.js', 'js/auth.js', 'js/sim.js', 'js/card.js', 'js/rozwoj.js'];
+const files = ['js/util.js', 'js/data.js', 'js/store.js', 'js/ui.js', 'js/dash-data.js', 'js/overview.js', 'js/auth.js', 'js/sim.js', 'js/card.js', 'js/hr-data.js', 'js/rozwoj.js'];
 const bundle = files.map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n');
 
 const tests = `
@@ -424,6 +424,56 @@ ok(renderRekrutacjaView().includes('Lejek rekrutacyjny'), 'Etap 6: widok rekruta
 ok(renderAnalizaDanychView().includes('Drzewo decyzyjne'), 'Etap 6: widok analizy renderuje drzewo decyzyjne');
 ok(renderZmianaView().includes('Model Kottera'), 'Etap 6: widok zmiany renderuje model Kottera');
 ok(!renderRekrutacjaView().includes('<script'), 'Etap 6: widok rekrutacji nie wstrzykuje skryptów');
+
+
+/* ---------- 18. Etap 7: moduł HRM demo (ATS, 360°, e-teczki, szablony) ---------- */
+freeze();
+const hrm = ensureHrm();
+ok(!!hrm && Array.isArray(hrm.kandydaci) && hrm.kandydaci.length >= 8, 'HRM: ensureHrm tworzy bazę kandydatów demo');
+eq(ensureHrm(), hrm, 'HRM: ensureHrm jest idempotentne (nie nadpisuje danych)');
+const licznikiHrm = hrmLicznikiEtapow(hrm.kandydaci);
+eq(sum(Object.values(licznikiHrm)), hrm.kandydaci.length, 'HRM: liczniki etapów sumują się do liczby kandydatów');
+ok(HRM_ETAPY.every((e) => licznikiHrm[e] !== undefined), 'HRM: licznik istnieje dla każdego etapu lejka i odrzuconych');
+eq(hrmPrzesunEtap({ etap: 'Aplikacje', rodo: true }, 1).etap, 'Selekcja CV', 'HRM: przesunięcie dalej idzie na kolejny etap lejka');
+eq(hrmPrzesunEtap({ etap: 'Selekcja CV', rodo: true }, -1).etap, 'Aplikacje', 'HRM: cofnięcie wraca na poprzedni etap');
+ok(!hrmPrzesunEtap({ etap: 'Aplikacje', rodo: false }, 1).ok, 'HRM: kandydat bez zgody RODO nie przechodzi dalej');
+ok(hrmPrzesunEtap({ etap: 'Aplikacje', rodo: false }, 1).powod.includes('RODO'), 'HRM: blokada bez RODO ma czytelny powód');
+ok(!hrmPrzesunEtap({ etap: 'Odrzucony', rodo: true }, 1).ok, 'HRM: odrzucony kandydat nie przechodzi dalej');
+const aggKw = hrmAgreguj360(hrm.ankieta360, 'm_kw');
+ok(aggKw.liczba >= 3 && aggKw.widoczne, 'HRM 360: osoba demo ma co najmniej 3 odpowiedzi i widoczne wyniki');
+ok(aggKw.ogolna >= 1 && aggKw.ogolna <= 5, 'HRM 360: średnia ogólna mieści się w skali 1–5');
+const aggTz = hrmAgreguj360(hrm.ankieta360, 'm_tz');
+ok(aggTz.liczba < HRM_PROG_360 && !aggTz.widoczne, 'HRM 360: poniżej progu 3 odpowiedzi wyniki są ukryte');
+eq(hrmAgreguj360([], 'm_kw').liczba, 0, 'HRM 360: brak odpowiedzi daje zero, bez błędu');
+ok(hrm.ankieta360.every((o) => !('autor' in o) && !('by' in o) && !('who' in o)), 'HRM 360: odpowiedzi zapisane bez autora');
+const kompKw = hrmKompletnoscEteczki(hrm.eteczki.m_kw);
+eq(kompKw.procent, 100, 'HRM e-teczka: kompletna teczka to 100%');
+ok(hrmKompletnoscEteczki(hrm.eteczki.m_nd).procent < 100, 'HRM e-teczka: braki obniżają kompletność');
+eq(hrmKompletnoscEteczki({}).procent, 0, 'HRM e-teczka: pusta teczka to 0%');
+const szablonZap = hrmSzablonWiadomosci('zaproszenie', { imieNazwisko: 'Anna Przykładowa', stanowisko: 'Audytor terenowy', region: 'Śląsk' });
+ok(szablonZap.includes('Anna') && szablonZap.includes('Śląsk') && szablonZap.includes('rozmowę'), 'HRM szablon: zaproszenie zawiera imię, region i rozmowę');
+ok(hrmSzablonWiadomosci('odmowa', { imieNazwisko: 'Piotr Testowy' }).includes('Piotr'), 'HRM szablon: odmowa personalizuje imię');
+ok(hrmSzablonWiadomosci('oferta', null).includes('ofertę'), 'HRM szablon: oferta działa bez kandydata');
+const htmlHrm = renderRekrutacjaView();
+ok(htmlHrm.includes('Baza kandydatów (ATS demo)'), 'HRM: widok renderuje bazę kandydatów');
+ok(htmlHrm.includes('Anonimowa ankieta 360°'), 'HRM: widok renderuje ankietę 360°');
+ok(htmlHrm.includes('E-teczki pracowników'), 'HRM: widok renderuje e-teczki');
+ok(htmlHrm.includes('Umowy i kadry-płace'), 'HRM: widok renderuje umowy i kadry-płace');
+ok(htmlHrm.includes('Komunikacja rekrutacyjna'), 'HRM: widok renderuje komunikację rekrutacyjną');
+ok(htmlHrm.includes('brak zgody RODO'), 'HRM: kandydat bez RODO jest oznaczony ostrzegawczo');
+hrm.kandydaci.unshift({ id: 'hk_xss', imieNazwisko: '<script>alert(1)</' + 'script>', stanowisko: '<b>X</b>', region: 'Śląsk', etap: 'Aplikacje', ocena: 3, zrodlo: 'Test', rodo: true, data: '2026-12-12' });
+const htmlXss = renderRekrutacjaView();
+ok(!htmlXss.includes('<script>alert(1)'), 'HRM XSS: nazwisko kandydata z formularza jest escapowane');
+ok(htmlXss.includes('&lt;script&gt;alert(1)'), 'HRM XSS: escapowane nazwisko jest widoczne jako tekst');
+const eksportHrm = exportJSON();
+ok(eksportHrm.includes('Baza kandydatów') === false && eksportHrm.includes('kandydaci'), 'HRM: dane HRM przechodzą eksport JSON');
+ok(!eksportHrm.includes('"pw"') && !eksportHrm.includes('"auth"'), 'HRM: eksport nadal nie zawiera haseł ani auth');
+importJSON(eksportHrm);
+ok(!!S.meta.hrm && Array.isArray(S.meta.hrm.kandydaci), 'HRM: import JSON zachowuje dane HRM');
+freeze();
+delete S.meta.hrm;
+ok(!!ensureHrm() && S.meta.hrm.kandydaci.length >= 8, 'HRM: stare dane bez meta.hrm dostają moduł leniwie, bez zmiany SEED_VERSION');
+eq(S.meta.seeded.v, SEED_VERSION, 'HRM: leniwa inicjalizacja nie zmienia wersji danych');
 
 globalThis.__MPZ_TESTS = { asserts: __asserts, failures: __failures };
 if (__failures.length) throw new Error('Nie przeszło: ' + __failures.join(' | '));

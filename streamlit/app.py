@@ -112,7 +112,7 @@ def main() -> None:
     )
     kan["wsp_konwersji"] = kan["konwersje"] / kan["sesje"]
     kan["koszt_na_konwersje"] = kan["koszt_pln"] / kan["konwersje"]
-    st.dataframe(kan, use_container_width=True)
+    st.dataframe(kan, width='stretch')
     st.bar_chart(kan.set_index("kanal")["wsp_konwersji"])
 
     # ---------- drzewo decyzyjne ----------
@@ -143,7 +143,7 @@ def main() -> None:
     )
 
     with st.expander("Surowe dane (dane.csv)"):
-        st.dataframe(widok, use_container_width=True)
+        st.dataframe(widok, width='stretch')
 
 
 if __name__ == "__main__":

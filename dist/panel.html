@@ -886,6 +886,10 @@ body.previewing [data-act="new-task"], body.previewing [data-act="meeting-new"],
   .roz-branches { grid-template-columns: minmax(0, 1fr); }
   .roz-kf div { grid-template-columns: 84px 1fr; }
 }
+/* widoki rozwojowe: miejsce na pływające przyciski i czytelne tabele w wąskim oknie */
+.roz { padding-bottom: 96px; }
+.roz .tbl-wrap { scrollbar-width: thin; }
+@media (max-width: 900px) { .roz .tbl { min-width: 640px; } }
 
 </style>
 </head>
@@ -6383,7 +6387,7 @@ function renderRekrutacjaView() {
     </section>
     <section class="panel"><h2 class="ph">${ico('star')}Zarządzanie talentami <small>macierz wyniki × potencjał, sukcesja i ryzyko odejścia</small></h2>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Osoba</th><th>Kategoria</th><th>Wyniki</th><th>Potencjał</th><th>Ryzyko odejścia</th><th>Sukcesja</th><th>Plan rozwoju</th></tr></thead>
-      <tbody>${ROZ_TALENTY.map((t) => { const m = memberById(t.id); return `<tr><td class="nw">${avatar(t.id, 'xs')} <b>${esc(m ? m.name : t.id)}</b></td><td><span class="tag tag-acc">${esc(rozKategoriaTalentu(t))}</span></td><td class="nw">${t.wyniki.toFixed(1).replace('.', ',')} / 5</td><td class="nw">${t.potencjal.toFixed(1).replace('.', ',')} / 5</td><td><span class="tag ${t.ryzyko === 'wysokie' ? 'tag-bad' : t.ryzyko === 'średnie' ? 'tag-warn' : 'tag-ok'}">${esc(t.ryzyko)}</span></td><td>${esc(t.sukcesja)}</td><td>${esc(t.plan)}</td></tr>`; }).join('')}</tbody></table></div>
+      <tbody>${ROZ_TALENTY.map((t) => { const m = memberById(t.id); return `<tr><td class="nw" data-l="Osoba">${avatar(t.id, 'xs')} <b>${esc(m ? m.name : t.id)}</b></td><td data-l="Kategoria"><span class="tag tag-acc">${esc(rozKategoriaTalentu(t))}</span></td><td class="nw" data-l="Wyniki">${t.wyniki.toFixed(1).replace('.', ',')} / 5</td><td class="nw" data-l="Potencjał">${t.potencjal.toFixed(1).replace('.', ',')} / 5</td><td data-l="Ryzyko odejścia"><span class="tag ${t.ryzyko === 'wysokie' ? 'tag-bad' : t.ryzyko === 'średnie' ? 'tag-warn' : 'tag-ok'}">${esc(t.ryzyko)}</span></td><td data-l="Sukcesja">${esc(t.sukcesja)}</td><td data-l="Plan rozwoju">${esc(t.plan)}</td></tr>`; }).join('')}</tbody></table></div>
       <p class="hint">Najpilniejsze: wysokie ryzyko odejścia przy braku gotowego zastępcy oznacza lukę krytyczną — najpierw plan retencji i dokumentacja wiedzy, potem rekrutacja zapasowa. Oceny są fikcyjne i służą pokazaniu metody, nie ocenie prawdziwych osób.</p>
     </section>
     <section class="panel"><h2 class="ph">${ico('users')}Ocena 360° <small>samoocena, przełożony i zespół (skala 1–5)</small></h2>
@@ -6451,8 +6455,8 @@ function renderAnalizaDanychView() {
     <section class="panel"><h2 class="ph">${ico('table')}Określony zbiór danych <small>miesięczne sesje, użytkownicy, konwersje i koszt (demo)</small>
       <span class="grow"></span>${btn('roz-csv', `${ico('download')} Pobierz CSV`, 'sm')}</h2>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Miesiąc</th><th>Sesje</th><th>Użytkownicy</th><th>Konwersje</th><th>Wsp. konwersji</th><th>Koszt</th><th>Koszt / konwersja</th></tr></thead>
-      <tbody>${ROZ_GA.map((r) => `<tr><td class="nw">${esc(r.miesiac)}</td><td class="nw">${rozFmt(r.sesje)}</td><td class="nw">${rozFmt(r.uzytkownicy)}</td><td class="nw">${rozFmt(r.konwersje)}</td><td class="nw">${rozPct((r.konwersje / r.sesje) * 100, 2)}</td><td class="nw">${rozFmt(r.koszt)} zł</td><td class="nw">${(r.koszt / r.konwersje).toFixed(2).replace('.', ',')} zł</td></tr>`).join('')}
-      <tr class="closed"><td class="nw"><b>Razem 2026</b></td><td class="nw"><b>${rozFmt(sumaSesji)}</b></td><td class="nw"><b>${rozFmt(sum(ROZ_GA, (r) => r.uzytkownicy))}</b></td><td class="nw"><b>${rozFmt(sumaKonw)}</b></td><td class="nw"><b>${rozPct((sumaKonw / sumaSesji) * 100, 2)}</b></td><td class="nw"><b>${rozFmt(sumaKoszt)} zł</b></td><td class="nw"><b>${(sumaKoszt / sumaKonw).toFixed(2).replace('.', ',')} zł</b></td></tr></tbody></table></div>
+      <tbody>${ROZ_GA.map((r) => `<tr><td class="nw" data-l="Miesiąc">${esc(r.miesiac)}</td><td class="nw" data-l="Sesje">${rozFmt(r.sesje)}</td><td class="nw" data-l="Użytkownicy">${rozFmt(r.uzytkownicy)}</td><td class="nw" data-l="Konwersje">${rozFmt(r.konwersje)}</td><td class="nw" data-l="Wsp. konwersji">${rozPct((r.konwersje / r.sesje) * 100, 2)}</td><td class="nw" data-l="Koszt">${rozFmt(r.koszt)} zł</td><td class="nw" data-l="Koszt / konwersja">${(r.koszt / r.konwersje).toFixed(2).replace('.', ',')} zł</td></tr>`).join('')}
+      <tr class="closed"><td class="nw" data-l="Miesiąc"><b>Razem 2026</b></td><td class="nw" data-l="Sesje"><b>${rozFmt(sumaSesji)}</b></td><td class="nw" data-l="Użytkownicy"><b>${rozFmt(sum(ROZ_GA, (r) => r.uzytkownicy))}</b></td><td class="nw" data-l="Konwersje"><b>${rozFmt(sumaKonw)}</b></td><td class="nw" data-l="Wsp. konwersji"><b>${rozPct((sumaKonw / sumaSesji) * 100, 2)}</b></td><td class="nw" data-l="Koszt"><b>${rozFmt(sumaKoszt)} zł</b></td><td class="nw" data-l="Koszt / konwersja"><b>${(sumaKoszt / sumaKonw).toFixed(2).replace('.', ',')} zł</b></td></tr></tbody></table></div>
       <p class="hint">Źródło: dane demonstracyjne wygenerowane na potrzeby panelu (nie prawdziwe Google Analytics). Ten sam zbiór w rozbiciu na kanały leży w repo jako <b>streamlit/dane.csv</b> i zasila prototyp Streamlit z drzewem decyzyjnym scikit-learn.</p>
     </section>
     <section class="panel"><h2 class="ph">${ico('layers')}Drzewo decyzyjne <small>klasyfikacja kanałów regułami: konwersja, koszt, skala</small></h2>
@@ -6466,7 +6470,7 @@ function renderAnalizaDanychView() {
         </div>
       </div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Kanał</th><th>Sesje</th><th>Wsp. konwersji</th><th>Koszt / konwersja</th><th>Klasyfikacja drzewa</th><th>Ścieżka reguł</th></tr></thead>
-      <tbody>${kanaly.map((k) => `<tr><td class="nw"><b>${esc(k.kanal)}</b></td><td class="nw">${rozFmt(k.sesje)}</td><td class="nw">${rozPct(k.wsp * 100, 2)}</td><td class="nw">${k.kosztKonw ? k.kosztKonw.toFixed(2).replace('.', ',') + ' zł' : '0 zł'}</td><td><span class="tag ${k.drzewo.klasa.startsWith('Wysoka') ? 'tag-ok' : k.drzewo.klasa.startsWith('Niska') ? 'tag-bad' : 'tag-acc'}">${esc(k.drzewo.klasa)}</span></td><td><small>${esc(k.drzewo.sciezka.join(' → '))}</small></td></tr>`).join('')}</tbody></table></div>
+      <tbody>${kanaly.map((k) => `<tr><td class="nw" data-l="Kanał"><b>${esc(k.kanal)}</b></td><td class="nw" data-l="Sesje">${rozFmt(k.sesje)}</td><td class="nw" data-l="Wsp. konwersji">${rozPct(k.wsp * 100, 2)}</td><td class="nw" data-l="Koszt / konwersja">${k.kosztKonw ? k.kosztKonw.toFixed(2).replace('.', ',') + ' zł' : '0 zł'}</td><td data-l="Klasyfikacja drzewa"><span class="tag ${k.drzewo.klasa.startsWith('Wysoka') ? 'tag-ok' : k.drzewo.klasa.startsWith('Niska') ? 'tag-bad' : 'tag-acc'}">${esc(k.drzewo.klasa)}</span></td><td data-l="Ścieżka reguł"><small>${esc(k.drzewo.sciezka.join(' → '))}</small></td></tr>`).join('')}</tbody></table></div>
     </section>
     <section class="panel"><h2 class="ph">${ico('target')}Rekomendacja decyzji oparta na danych</h2>
       <p>Najlepszą jakość ruchu dają <b>${esc(najlepszy.kanal.toLowerCase())}</b> (wsp. konwersji ${rozPct(najlepszy.wsp * 100, 2)}), a najsłabszą kanał płatny (${rozPct(platne.wsp * 100, 2)} przy koszcie ${platne.kosztKonw.toFixed(0)} zł za konwersję). Rekomendacja: przenieść część budżetu płatnego na program poleceń i treści organiczne, a kampanie płatne zostawić tylko tam, gdzie koszt konwersji spadnie poniżej 15 zł. Decyzję warto zapisać w widoku „Do decyzji” i zweryfikować po miesiącu na tych samych wskaźnikach.</p>

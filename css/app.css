@@ -842,3 +842,7 @@ body.previewing [data-act="new-task"], body.previewing [data-act="meeting-new"],
   .roz-branches { grid-template-columns: minmax(0, 1fr); }
   .roz-kf div { grid-template-columns: 84px 1fr; }
 }
+/* widoki rozwojowe: miejsce na pływające przyciski i czytelne tabele w wąskim oknie */
+.roz { padding-bottom: 96px; }
+.roz .tbl-wrap { scrollbar-width: thin; }
+@media (max-width: 900px) { .roz .tbl { min-width: 640px; } }

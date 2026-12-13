@@ -61,6 +61,13 @@ const hrFirst = (id) => (id === 'boss' ? 'Szef' : firstName(id));
 const hrActive = (r) => r.status === 'approved' || r.status === 'pending';
 
 /* saldo urlopu w roku (zatwierdzone: wykorzystane do dziś i zaplanowane; osobno wnioski oczekujące) */
+/* zaległy urlop: w 2026 z danych kadrowych, w kolejnych latach to, co zostało z poprzedniego roku (zatwierdzone dni liczą się jako wykorzystane) */
+function hrCarried(id, year) {
+  const p = hrP(id); if (year <= 2026) return year === 2026 ? p.carried : 0;
+  const y0 = `${year - 1}-01-01`, y1 = `${year - 1}-12-31`; let taken = 0;
+  hrReqsOf(id).forEach((r) => { if (r.status !== 'approved' || !(LEAVE_TYPES[r.type] || {}).balance) return; const a = r.from < y0 ? y0 : r.from, b = r.to > y1 ? y1 : r.to; if (a <= b) taken += workdaysBetween(a, b); });
+  return Math.max(0, p.ent + hrCarried(id, year - 1) - taken);
+}
 function hrBalance(id, year = Number(todayStr().slice(0, 4))) {
   const p = hrP(id); const t = todayStr(); const y0 = `${year}-01-01`, y1 = `${year}-12-31`; let used = 0, planned = 0, pending = 0, demand = 0, sick = 0, other = 0;
   hrReqsOf(id).forEach((r) => {
@@ -72,8 +79,8 @@ function hrBalance(id, year = Number(todayStr().slice(0, 4))) {
     }
     else if (r.status === 'approved') { if (r.type === 'sick') sick += days; else other += days; }
   });
-  const total = p.ent + (year === 2026 ? p.carried : 0);
-  return { total, entitlement: p.ent, carried: year === 2026 ? p.carried : 0, used, planned, pending, left: total - used - planned, leftAfterPending: total - used - planned - pending, demand, demandLimit: 4, sick, other };
+  const carried = hrCarried(id, year); const total = p.ent + carried;
+  return { total, entitlement: p.ent, carried, used, planned, pending, left: total - used - planned, leftAfterPending: total - used - planned - pending, demand, demandLimit: 4, sick, other };
 }
 function hrStatusOn(id, date) { // tryb pracy lub nieobecność w danym dniu
   if (HR_HOLIDAYS.has(date)) return 'hol'; if (dowIdx(date) >= 5) return 'weekend';

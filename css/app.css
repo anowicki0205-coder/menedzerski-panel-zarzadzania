@@ -857,32 +857,42 @@ body.previewing [data-act="new-task"], body.previewing [data-act="meeting-new"],
 /* tapeta bąbelkowa różowo-fioletowa (jak tło Trello) — czysty CSS, bez pliku graficznego */
 .app {
   background:
-    radial-gradient(circle at 88% 8%, rgba(255,255,255,.95) 0 6px, rgba(216,180,254,.35) 7px 34px, rgba(168,85,247,.18) 35px 52px, transparent 54px),
-    radial-gradient(circle at 76% 22%, rgba(255,255,255,.9) 0 4px, rgba(249,168,212,.32) 5px 22px, rgba(236,72,153,.14) 23px 34px, transparent 36px),
-    radial-gradient(circle at 94% 38%, rgba(255,255,255,.9) 0 3px, rgba(196,181,253,.34) 4px 16px, transparent 26px),
-    radial-gradient(circle at 68% 6%, rgba(255,255,255,.85) 0 3px, rgba(244,114,182,.28) 4px 14px, transparent 22px),
-    radial-gradient(circle at 82% 72%, rgba(255,255,255,.9) 0 5px, rgba(216,180,254,.30) 6px 28px, rgba(168,85,247,.15) 29px 44px, transparent 46px),
-    radial-gradient(circle at 96% 88%, rgba(255,255,255,.95) 0 7px, rgba(249,168,212,.34) 8px 40px, rgba(236,72,153,.16) 41px 62px, transparent 64px),
-    radial-gradient(circle at 60% 92%, rgba(255,255,255,.85) 0 4px, rgba(196,181,253,.30) 5px 20px, transparent 30px),
-    radial-gradient(circle at 34% 14%, rgba(255,255,255,.75) 0 3px, rgba(233,213,255,.35) 4px 15px, transparent 23px),
+    radial-gradient(circle 90px at 90% 10%, transparent 62px, rgba(196,141,253,.35) 63px 70px, transparent 71px),
+    radial-gradient(circle 34px at 87% 6%, rgba(255,255,255,.95), transparent 70%),
+    radial-gradient(circle 60px at 78% 26%, transparent 40px, rgba(244,114,182,.32) 41px 47px, transparent 48px),
+    radial-gradient(circle 22px at 76% 23%, rgba(255,255,255,.9), transparent 70%),
+    radial-gradient(circle 44px at 95% 44%, transparent 28px, rgba(167,139,250,.34) 29px 35px, transparent 36px),
+    radial-gradient(circle 16px at 93% 42%, rgba(255,255,255,.9), transparent 70%),
+    radial-gradient(circle 70px at 84% 76%, transparent 48px, rgba(196,141,253,.32) 49px 56px, transparent 57px),
+    radial-gradient(circle 26px at 82% 72%, rgba(255,255,255,.92), transparent 70%),
+    radial-gradient(circle 100px at 97% 92%, transparent 70px, rgba(244,114,182,.34) 71px 79px, transparent 80px),
+    radial-gradient(circle 36px at 94% 87%, rgba(255,255,255,.95), transparent 70%),
+    radial-gradient(circle 50px at 62% 94%, transparent 33px, rgba(167,139,250,.30) 34px 40px, transparent 41px),
+    radial-gradient(circle 18px at 60% 92%, rgba(255,255,255,.88), transparent 70%),
     radial-gradient(1100px 620px at 12% 0%, #f3d9fb 0%, transparent 60%),
     radial-gradient(900px 620px at 100% 100%, #fbd3e7 0%, transparent 55%),
     linear-gradient(160deg, #f8ecfd, #fdf0f7);
 }
 .page-head {
   background:
-    radial-gradient(circle at 92% 18%, rgba(255,255,255,.95) 0 5px, rgba(216,180,254,.45) 6px 26px, transparent 38px),
-    radial-gradient(circle at 84% 78%, rgba(255,255,255,.9) 0 4px, rgba(249,168,212,.42) 5px 20px, transparent 30px),
-    radial-gradient(circle at 97% 72%, rgba(255,255,255,.9) 0 3px, rgba(196,181,253,.4) 4px 14px, transparent 22px),
+    radial-gradient(circle 46px at 93% 22%, transparent 30px, rgba(196,141,253,.45) 31px 37px, transparent 38px),
+    radial-gradient(circle 16px at 91% 14%, rgba(255,255,255,.95), transparent 70%),
+    radial-gradient(circle 34px at 85% 82%, transparent 21px, rgba(244,114,182,.42) 22px 27px, transparent 28px),
+    radial-gradient(circle 12px at 83% 76%, rgba(255,255,255,.9), transparent 70%),
     linear-gradient(100deg, #ece0ff 0%, #fadcf2 100%);
 }
 body.locked #login-root {
   background:
-    radial-gradient(circle at 12% 18%, rgba(255,255,255,.95) 0 8px, rgba(216,180,254,.45) 9px 52px, rgba(168,85,247,.20) 53px 78px, transparent 80px),
-    radial-gradient(circle at 88% 14%, rgba(255,255,255,.95) 0 7px, rgba(249,168,212,.45) 8px 46px, rgba(236,72,153,.18) 47px 70px, transparent 72px),
-    radial-gradient(circle at 78% 82%, rgba(255,255,255,.9) 0 6px, rgba(196,181,253,.42) 7px 38px, transparent 56px),
-    radial-gradient(circle at 18% 88%, rgba(255,255,255,.9) 0 5px, rgba(244,114,182,.38) 6px 30px, transparent 44px),
-    radial-gradient(circle at 50% 6%, rgba(255,255,255,.85) 0 4px, rgba(233,213,255,.45) 5px 22px, transparent 32px),
+    radial-gradient(circle 120px at 13% 20%, transparent 84px, rgba(196,141,253,.45) 85px 94px, transparent 95px),
+    radial-gradient(circle 44px at 9% 13%, rgba(255,255,255,.96), transparent 70%),
+    radial-gradient(circle 104px at 88% 16%, transparent 72px, rgba(244,114,182,.45) 73px 82px, transparent 83px),
+    radial-gradient(circle 38px at 85% 10%, rgba(255,255,255,.96), transparent 70%),
+    radial-gradient(circle 84px at 79% 84%, transparent 56px, rgba(167,139,250,.42) 57px 65px, transparent 66px),
+    radial-gradient(circle 30px at 76% 79%, rgba(255,255,255,.92), transparent 70%),
+    radial-gradient(circle 66px at 18% 90%, transparent 43px, rgba(244,114,182,.40) 44px 51px, transparent 52px),
+    radial-gradient(circle 24px at 15% 86%, rgba(255,255,255,.9), transparent 70%),
+    radial-gradient(circle 48px at 51% 7%, transparent 31px, rgba(216,180,254,.48) 32px 38px, transparent 39px),
+    radial-gradient(circle 17px at 49% 4%, rgba(255,255,255,.9), transparent 70%),
     radial-gradient(1100px 600px at 12% 0%, #e9c4f6 0%, transparent 60%),
     radial-gradient(900px 600px at 100% 100%, #f9c3dc 0%, transparent 55%),
     linear-gradient(160deg, #f6e8fb, #fdf0f7);

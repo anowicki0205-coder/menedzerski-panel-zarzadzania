@@ -861,11 +861,11 @@ body.locked #login-root {
 }
 .app {
   background:
-    linear-gradient(rgba(253,244,251,.82), rgba(253,244,251,.88)),
+    linear-gradient(rgba(253,244,251,.45), rgba(253,244,251,.58)),
     var(--babelki) center / cover no-repeat;
 }
 .page-head {
   background:
-    linear-gradient(100deg, rgba(236,224,255,.88) 0%, rgba(250,220,242,.82) 100%),
+    linear-gradient(100deg, rgba(236,224,255,.55) 0%, rgba(250,220,242,.48) 100%),
     var(--babelki) center 30% / cover no-repeat;
 }

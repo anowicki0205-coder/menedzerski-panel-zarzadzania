@@ -119,7 +119,7 @@ function renderOverviewView() {
   return `<div class="page-grid">
     <section class="hero">
       <div class="hero-main">
-        <div class="hero-top">${stateTag(stt.overall)}<span class="muted">${pj.start ? `Stan projektu · plan ${fmtShort(pj.start)} – ${fmtShort(pj.end)} ${parseYmd(pj.end).getFullYear()}` : ''}${daysLeft !== null ? ` · ${todayStr() < pj.start ? `start za ${diffDays(pj.start, todayStr())} ${plural(diffDays(pj.start, todayStr()), 'dzień', 'dni', 'dni')}` : daysLeft >= 0 ? `zostało ${daysLeft} ${plural(daysLeft, 'dzień', 'dni', 'dni')}` : 'po terminie planu'}` : ''}</span></div>
+        <div class="hero-top">${stateTag(stt.overall)}<span class="muted">${pj.start ? `Stan projektu · plan ${fmtShort(pj.start)} – ${fmtShort(pj.end)} ${parseYmd(pj.end).getFullYear()}` : ''}${daysLeft !== null ? ` · ${daysLeft >= 0 ? `zostało ${daysLeft} ${plural(daysLeft, 'dzień', 'dni', 'dni')}` : 'po terminie planu'}` : ''}</span></div>
         <h2 class="hero-h">${esc(pj.title || 'Stan projektu')}</h2>
         <p class="hero-p">${esc(stt.summary || 'Dodaj podsumowanie w Raporcie statusowym.')}</p>
         <div class="row gap wrap pt">${btn('goto-view', 'Raport statusowy', 'sm', 'data-v="report"')}${btn('goto-view', 'Karta projektu', 'sm', 'data-v="project"')}</div>

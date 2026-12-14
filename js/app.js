@@ -26,7 +26,7 @@ const VIEWS = {
   report: { hash: 'raport', label: 'Raport statusowy', icon: 'file', title: 'Raport statusowy', sub: () => `Stan na ${fmtLong(todayStr())}`, render: () => renderReportView() },
   dashboards: { hash: 'dashboardy', label: 'Dashboardy', icon: 'dash', title: 'Dashboardy', sub: () => 'Gotowe szablony i własne widżety, które pokazują dane w ciekawy sposób', render: () => renderDashView() },
   hr: { hash: 'kadry', label: 'Kadry i urlopy', icon: 'badge', title: 'Kadry i urlopy', sub: () => (isBoss() ? 'Zespół, wnioski urlopowe, nieobecności i płace (dane fikcyjne)' : 'Urlopy, tryb pracy, wynagrodzenie i umowa (dane fikcyjne)'), render: () => renderHrView() },
-  history: { hash: 'historia', label: 'Historia i plan', icon: 'trend', title: 'Historia i plan', sub: () => { const h = project().horizon || '2027-02-26'; return `Od stycznia 2026 do ${MONTHS_GEN[Number(h.slice(5, 7)) - 1]} ${h.slice(0, 4)}: co się wydarzyło i co zaplanowano`; }, render: () => renderHistoryView() },
+  history: { hash: 'historia', label: 'Historia i plan', icon: 'trend', title: 'Historia i plan', sub: () => 'Od stycznia 2026 do lutego 2027: co się wydarzyło i co zaplanowano', render: () => renderHistoryView() },
   strategy: { hash: 'analiza', label: 'PESTEL i SWOT', icon: 'layers', title: 'PESTEL i SWOT', sub: () => 'Otoczenie projektu i analiza sytuacji', render: () => renderStrategyView() },
   plan: { hash: 'plan', label: 'Plan działań', icon: 'flag', title: 'Plan działań', sub: () => 'Re-baseline 14–28 listopada 2026', render: () => renderPlanView() },
   project: { hash: 'projekt', label: 'Karta projektu', icon: 'briefcase', title: 'Karta projektu', sub: () => 'Cel, zakres MVP, wymagania i założenia', render: () => renderProjectView() },
@@ -219,7 +219,7 @@ async function connectShared() {
   P.admin = typeof admin === 'boolean' ? admin : null;
   const ok = await initShared(db, canWrite);
   P.ready = true;
-  if (ok) { simSync(); ensureDashboards(); ensureHr(); ensurePlanExt(); requestRender(); }
+  if (ok) { simSync(); ensureDashboards(); ensureHr(); requestRender(); }
   ensureLogin();
 }
 
@@ -233,7 +233,7 @@ function boot() {
   applyHash();
   setHash(viewHash());
   doRender({ all: true });
-  simSync(); ensureDashboards(); ensureHr(); ensurePlanExt(); if (typeof szReset === 'function') szReset();
+  simSync(); ensureDashboards(); ensureHr(); if (typeof szReset === 'function') szReset();
   renderLogin();
   connectShared();
   window.addEventListener('beforeunload', () => flush());

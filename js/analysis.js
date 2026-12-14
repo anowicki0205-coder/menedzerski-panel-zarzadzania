@@ -85,7 +85,7 @@ function anRisks() {
   const act = activeRisks();
   const mat = [5, 4, 3, 2, 1].map((p) => `<tr><th scope="row">${p}</th>${[1, 2, 3, 4, 5].map((w) => {
     const sc = p * w; const here = act.filter((r) => r.p === p && r.w === w);
-    return `<td class="mx rl-${riskLevel(sc)}" title="P=${p}, W=${w}, ocena ${sc}${here.length ? esc(': ' + here.map((r) => r.title).join('; ')) : ''}">${here.length ? `<b>${esc(here.map((r) => r.code).join(', '))}</b>` : ''}<small>${sc}</small></td>`;
+    return `<td class="mx rl-${riskLevel(sc)}" title="P=${p}, W=${w}, ocena ${sc}${here.length ? ': ' + here.map((r) => r.title).join('; ') : ''}">${here.length ? `<b>${here.map((r) => r.code).join(', ')}</b>` : ''}<small>${sc}</small></td>`;
   }).join('')}</tr>`).join('');
   return `<div class="risk-top"><div class="matrix-box"><h3>Macierz prawdopodobieństwa i wpływu</h3><div class="mx-wrap"><div class="mx-y">Prawdopodobieństwo (P)</div><table class="mx-tbl"><tbody>${mat}<tr><th></th>${[1, 2, 3, 4, 5].map((w) => `<th scope="col">${w}</th>`).join('')}</tr></tbody></table></div><div class="mx-x">Wpływ (W)</div></div>
     <div class="risk-notes"><p class="lead">Skala prawdopodobieństwa (P) i wpływu (W) wynosi od 1 do 5. Ocena = P × W: <b>1–4 niski</b>, <b>5–9 umiarkowany</b>, <b>10–14 wysoki</b>, <b>15–25 krytyczny</b>. Zmiana P lub W przelicza ocenę i macierz od razu. Kody ryzyk pokazują ich położenie według bieżącej oceny.</p>

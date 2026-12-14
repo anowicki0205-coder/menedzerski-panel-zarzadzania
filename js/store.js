@@ -186,9 +186,7 @@ const cardsOf = (lid) => sortBy(Object.values(S.cards).filter((c) => c.listId ==
 const isTask = (c) => !c.archived && !c.stage && !!S.lists[c.listId] && S.lists[c.listId].kind === 'status' && !S.lists[c.listId].archived;
 const allTasks = () => Object.values(S.cards).filter(isTask);
 /* okres zadania: historia (hist), plan po zakończeniu bieżącego badania (termin późniejszy niż koniec projektu) albo bieżące */
-const monthEnd = (s) => { const d = parseYmd(s); return ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0)); };
-const nowLimit = () => { const e = project().end, m = monthEnd(todayStr()); return e && e > m ? e : m; };
-const taskPeriod = (c) => { if (c.hist) return 'past'; return c.due && c.due > nowLimit() ? 'future' : 'now'; };
+const taskPeriod = (c) => { if (c.hist) return 'past'; const e = project().end; return c.due && e && c.due > e ? 'future' : 'now'; };
 const taskCards = () => allTasks().filter((c) => taskPeriod(c) === 'now');
 const tasksOfPeriod = (p) => (p === 'all' ? allTasks() : allTasks().filter((c) => taskPeriod(c) === p));
 const stageCards = () => sortBy(Object.values(S.cards).filter((c) => !c.archived && c.stage), (c) => c.stage);
